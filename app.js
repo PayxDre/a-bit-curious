@@ -1,6 +1,6 @@
 // Date the hand-maintained figures in this course were last checked against sources.
 // scripts/gen-seo-pages.py reads this for sitemap lastmod and for-bots metadata.
-const DATA_VERIFIED = '2026-11-14';
+const DATA_VERIFIED = '2026-12-12';
 
 // ═══════════════════════════════════════
 //   APP STATE & CONSTANTS
@@ -720,7 +720,7 @@ const searchIndex = [
   {s:'inflation',c:'I. The Problem with Money',k:'inflation cpi money printing m2 supply purchasing power prices rising fed federal reserve groceries expensive cost of living'},
   {s:'faithcredit',c:'I. The Problem with Money',k:'national debt deficit treasury bonds dollar backed government 40 trillion interest spending both parties republican democrat bipartisan presidents red blue who added more debt by president reagan obama trump biden'},
   {s:'year1971',c:'I. The Problem with Money',k:'1971 nixon gold standard gold window wtf happened wages stagnant productivity gap obesity suicide wealth gap inequality two incomes housing unaffordable college tuition healthcare costs society real wages cantillon effect boomers millennials cant afford house'},
-  {s:'deflation',c:'I. The Problem with Money',k:'deflation falling prices technology savings cheaper saver'},
+  {s:'deflation',c:'I. The Problem with Money',k:'deflation falling prices technology savings cheaper saver ai artificial intelligence productivity dividend money printing m2 cpi 2% target why not zero stolen purchasing power'},
   {s:'fiatgraveyard',c:'I. The Problem with Money',k:'fiat currency collapse hyperinflation weimar zimbabwe venezuela argentina failed currencies history paper money'},
   {s:'pizza',c:'II. The Origin Story',k:'pizza day laszlo 10000 btc first purchase real transaction may 22'},
   {s:'digimoney',c:'II. The Origin Story',k:'digicash hashcash bmoney bit gold rpow ecash before bitcoin predecessors attempts cypherpunk'},
