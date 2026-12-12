@@ -552,3 +552,118 @@ EXTRA_DEMOS.locks = {
   draw();
   window._sendLabAddressProblem = addressProblem; // exposed for tests
 })();
+
+// ═══════════════ AI DIVIDEND EXPOSÉ (Deflation lesson) ═══════════════
+// Rates as published through Dec 12, 2026 - see reference [47].
+(function(){
+  const rateBox = document.getElementById('aiRateChart');
+  const ppBox = document.getElementById('aiPPChart');
+  if(!rateBox || !ppBox) return;
+  const M2 = 5.9, CPI = 3.7, TARGET = 2.0, REAL_GROWTH = 2.0;
+  let ai = 1.5;
+  const $ = function(i){ return document.getElementById(i); };
+  const esc = function(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
+  const money = function(n){ return '$' + Math.round(n).toLocaleString('en-US'); };
+
+  function drawRates(){
+    const honestNow = -REAL_GROWTH, honestAI = -(REAL_GROWTH + ai);
+    const rows = [
+      {k:'Money supply growth (M2)', v:M2, c:'#f87171', note:'printed'},
+      {k:'Consumer prices (CPI)', v:CPI, c:'#f59e0b', note:'what you paid'},
+      {k:'The Fed\'s official goal', v:TARGET, c:'#fbbf24', note:'"stable" means rising'},
+      {k:'Honest money, today\'s productivity', v:honestNow, c:'#4ade80', note:'prices should fall'},
+      {k:'Honest money + AI (' + (ai === 0.2 ? 'measured' : ai === 1.5 ? 'forecast' : 'bold') + ')', v:honestAI, c:'#22c55e', note:'your AI dividend'}
+    ];
+    const narrow = rateBox.clientWidth < 520;
+    const W = narrow ? 360 : 680, rowH = narrow ? 58 : 46, top = 26, H = top + rows.length * rowH + 10;
+    const labelW = narrow ? 0 : 250, min = -6, max = 7, x0 = narrow ? 44 : labelW + 20, x1 = W - (narrow ? 50 : 70);
+    const sx = function(v){ return x0 + (v - min) / (max - min) * (x1 - x0); };
+    let g = '';
+    (narrow ? [-4,0,4] : [-4,-2,0,2,4,6]).forEach(function(t){
+      const x = sx(t);
+      g += '<line x1="' + x + '" y1="' + (top - 6) + '" x2="' + x + '" y2="' + (H - 6) + '" stroke="' + (t === 0 ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.08)') + '" stroke-width="' + (t === 0 ? 1.5 : 1) + '"/>'
+        + '<text x="' + x + '" y="14" text-anchor="middle" font-size="12" fill="#8888b8" font-family="Space Mono, monospace">' + (t > 0 ? '+' : '') + t + '%</text>';
+    });
+    g += '<text x="' + (sx(0) - 6) + '" y="' + (H - 2) + '" text-anchor="end" font-size="12" fill="#4ade80">&#8592; prices fall</text>'
+       + '<text x="' + (sx(0) + 6) + '" y="' + (H - 2) + '" font-size="12" fill="#f87171">prices rise &#8594;</text>';
+    rows.forEach(function(r, i){
+      const y = top + i * rowH + (narrow ? 26 : 8), h = narrow ? 20 : 24;
+      const xa = sx(Math.min(0, r.v)), xb = sx(Math.max(0, r.v));
+      g += (narrow ? '<text x="4" y="' + (y - 7) + '" font-size="13" fill="#e2e2f0">' + esc(r.k) + '</text>' : '<text x="' + labelW + '" y="' + (y + 16) + '" text-anchor="end" font-size="13" fill="#e2e2f0">' + esc(r.k) + '</text>')
+        + '<rect x="' + xa + '" y="' + y + '" width="' + Math.max(2, xb - xa) + '" height="' + h + '" rx="5" fill="' + r.c + '" opacity="0.9"/>'
+        + '<text x="' + (r.v >= 0 ? xb + 6 : xa - 6) + '" y="' + (y + 17) + '" text-anchor="' + (r.v >= 0 ? 'start' : 'end') + '" font-size="13" font-weight="700" fill="' + r.c + '" font-family="Space Mono, monospace">' + (r.v > 0 ? '+' : '') + r.v.toFixed(1) + '%</text>';
+    });
+    rateBox.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + g + '</svg>';
+  }
+
+  function drawPP(){
+    const amt = Math.max(100, parseFloat($('aiAmt').value) || 10000);
+    const years = parseInt($('aiYears').value, 10);
+    $('aiYearsV').textContent = years;
+    const g = (REAL_GROWTH + ai) / 100;
+    const series = [
+      {k:'Honest money + AI', c:'#4ade80', f:function(n){ return amt / Math.pow(1 - g, n); }},
+      {k:'Fed target (2%)', c:'#fbbf24', f:function(n){ return amt / Math.pow(1 + TARGET / 100, n); }},
+      {k:'Today\'s inflation (3.7%)', c:'#f87171', f:function(n){ return amt / Math.pow(1 + CPI / 100, n); }}
+    ];
+    const narrow = ppBox.clientWidth < 520;
+    const W = narrow ? 360 : 680, H = narrow ? 260 : 300, L = narrow ? 50 : 64, R = narrow ? 14 : 150, T = 16, B = 34;
+    const vals = []; series.forEach(function(s){ for(let n = 0; n <= years; n++) vals.push(s.f(n)); });
+    let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    const pad = (hi - lo) * 0.08 || amt * 0.05; lo -= pad; hi += pad;
+    const sx = function(n){ return L + n / years * (W - L - R); };
+    const sy = function(v){ return T + (hi - v) / (hi - lo) * (H - T - B); };
+    let out = '';
+    for(let i = 0; i <= 4; i++){
+      const v = lo + (hi - lo) * i / 4, y = sy(v);
+      out += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="rgba(255,255,255,0.07)"/>'
+        + '<text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8888b8" font-family="Space Mono, monospace">' + (v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : '$' + Math.round(v / 1000) + 'k') + '</text>';
+    }
+    const ticks = narrow ? Math.min(years, 4) : (years <= 10 ? years : 6);
+    for(let i = 0; i <= ticks; i++){ const n = Math.round(i * years / ticks), x = sx(n); out += '<text x="' + x + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" fill="#8888b8">' + (n === 0 ? 'now' : 'yr ' + n) + '</text>'; }
+    out += '<line x1="' + L + '" y1="' + sy(amt) + '" x2="' + (W - R) + '" y2="' + sy(amt) + '" stroke="rgba(255,255,255,0.35)" stroke-dasharray="4 4"/>';
+    // shaded gap between honest money and today's inflation
+    let area = '';
+    for(let n = 0; n <= years; n++) area += (n ? 'L' : 'M') + sx(n) + ' ' + sy(series[0].f(n));
+    for(let n = years; n >= 0; n--) area += 'L' + sx(n) + ' ' + sy(series[2].f(n));
+    out += '<path d="' + area + 'Z" fill="rgba(248,113,113,0.12)"/>';
+    const ends = [];
+    series.forEach(function(s){
+      let d = ''; for(let n = 0; n <= years; n++) d += (n ? 'L' : 'M') + sx(n) + ' ' + sy(s.f(n));
+      out += '<path d="' + d + '" fill="none" stroke="' + s.c + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+      ends.push({s: s, y: sy(s.f(years))});
+    });
+    ends.sort(function(a, b){ return a.y - b.y; });
+    for(let i = 1; i < ends.length; i++) if(ends[i].y - ends[i - 1].y < 34) ends[i].y = ends[i - 1].y + 34;
+    if(narrow){
+      ends.forEach(function(e){ out += '<circle cx="' + sx(years) + '" cy="' + sy(e.s.f(years)) + '" r="4" fill="' + e.s.c + '"/>'; });
+    } else ends.forEach(function(e){
+      out += '<circle cx="' + sx(years) + '" cy="' + sy(e.s.f(years)) + '" r="4" fill="' + e.s.c + '"/>'
+        + '<text x="' + (sx(years) + 10) + '" y="' + (e.y - 2) + '" font-size="12" fill="' + e.s.c + '" font-weight="700">' + esc(e.s.k) + '</text>'
+        + '<text x="' + (sx(years) + 10) + '" y="' + (e.y + 13) + '" font-size="13" fill="#e2e2f0" font-family="Space Mono, monospace">' + money(e.s.f(years)) + '</text>';
+    });
+    ppBox.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + out + '</svg>';
+    const honest = series[0].f(years), target = series[1].f(years), today = series[2].f(years);
+    $('aiPPStats').innerHTML =
+        '<div><strong style="color:#4ade80;">' + money(honest) + '</strong><span>what ' + money(amt) + ' would buy in ' + years + ' years if prices fell with productivity</span></div>'
+      + '<div><strong style="color:#fbbf24;">' + money(target) + '</strong><span>if the Fed hits its 2% goal every year</span></div>'
+      + '<div><strong style="color:#f87171;">' + money(today) + '</strong><span>at today\'s 3.7% inflation</span></div>'
+      + '<div class="gap">The shaded gap is your <strong style="color:#f87171;">stolen dividend: ' + money(honest - today) + '</strong> of purchasing power on ' + money(amt) + ' over ' + years + ' years. You did nothing wrong. You saved. The productivity gains happened. They were diluted away before they reached you.</div>';
+    $('aiPPChart').setAttribute('aria-label', 'After ' + years + ' years, ' + money(amt) + ' buys ' + money(honest) + ' with honest money and AI productivity, ' + money(target) + ' at the Fed target, and ' + money(today) + ' at today\'s inflation.');
+  }
+
+  document.querySelectorAll('.ai-scen button').forEach(function(b){
+    b.addEventListener('click', function(){
+      ai = parseFloat(b.dataset.ai);
+      document.querySelectorAll('.ai-scen button').forEach(function(x){ x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+      drawRates(); drawPP();
+    });
+  });
+  $('aiYears').addEventListener('input', drawPP);
+  $('aiAmt').addEventListener('input', drawPP);
+  let rz; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ drawRates(); drawPP(); }, 150); });
+  // Draw once the lesson is visible, since hidden elements report zero width
+  const sec = document.getElementById('sec-deflation');
+  if(sec) new MutationObserver(function(){ if(sec.classList.contains('active')){ drawRates(); drawPP(); } }).observe(sec, {attributes: true, attributeFilter: ['class']});
+  drawRates(); drawPP();
+})();

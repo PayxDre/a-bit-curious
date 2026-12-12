@@ -1556,6 +1556,28 @@
   .send-tl span{font-size:13px;color:var(--text3);line-height:1.5;}
   .send-ico{font-size:20px;width:28px;text-align:center;flex-shrink:0;}
   @media(max-width:640px){.send-fees{grid-template-columns:1fr;}}
+
+  /* ── AI dividend exposé ── */
+  .ai-expose-receipts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 20px;}
+  .ai-expose-receipts>div{padding:12px;border-radius:12px;background:rgba(0,0,0,0.3);border:1px solid var(--glass-border);text-align:center;}
+  .ai-expose-receipts strong{display:block;font-family:'Space Mono',monospace;font-size:22px;}
+  .ai-expose-receipts span{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px;}
+  .ai-expose-label{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin:6px 0 10px;}
+  .ai-rate-chart svg,.ai-pp-chart svg{display:block;width:100%;height:auto;}
+  .ai-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
+  .ai-scen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+  .ai-scen button{font:inherit;font-size:13px;font-weight:600;color:var(--text2);text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--glass-border);background:rgba(0,0,0,0.25);cursor:pointer;line-height:1.35;}
+  .ai-scen button span{font-weight:400;font-size:12px;color:var(--muted);}
+  .ai-scen button.on{border-color:#4ade80;color:#4ade80;background:rgba(74,222,128,0.07);}
+  .ai-pp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+  .ai-pp-stats>div{padding:12px;border-radius:12px;background:rgba(0,0,0,0.3);border:1px solid var(--glass-border);}
+  .ai-pp-stats strong{display:block;font-family:'Space Mono',monospace;font-size:18px;}
+  .ai-pp-stats span{display:block;font-size:12px;color:var(--muted);line-height:1.45;}
+  .ai-pp-stats .gap{grid-column:1/-1;border-color:rgba(248,113,113,0.45);background:rgba(248,113,113,0.06);font-size:14px;color:var(--text2);line-height:1.6;}
+  .ai-why{margin-top:20px;padding:16px;border-radius:14px;background:rgba(245,158,11,0.05);border:1px solid rgba(245,158,11,0.3);}
+  .ai-why p,.ai-fair p{font-size:13px;line-height:1.75;color:var(--text3);margin:0;}
+  .ai-fair{margin-top:12px;padding:14px 16px;border-radius:12px;border:1px dashed var(--glass-border);font-size:13px;}
+  @media(max-width:640px){.ai-expose-receipts,.ai-pp-stats{grid-template-columns:1fr 1fr;}.ai-scen{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -3356,29 +3378,73 @@
         <div class="text-sm font-bold mb-3" style="color:var(--orange);">&#9878;&#65039; The Equation They Don't Want You to See</div>
         <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:12px 0;">
           <div style="text-align:center;padding:14px 18px;border-radius:12px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);">
-            <div style="font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:#4ade80;">-5%</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Tech Deflation</div>
-            <div style="font-size:12px;color:#4ade80;">(things should get cheaper)</div>
+            <div style="font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:#4ade80;">-2.2%</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Hidden Deflation</div>
+            <div style="font-size:12px;color:#4ade80;">(abundance that should cut prices)</div>
           </div>
           <div style="font-size:24px;color:var(--muted);font-weight:700;">+</div>
           <div style="text-align:center;padding:14px 18px;border-radius:12px;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);">
-            <div style="font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:#f87171;">+7%</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Money Printing</div>
+            <div style="font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:#f87171;">+5.9%</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Money Printing (M2)</div>
             <div style="font-size:12px;color:#f87171;">(steals the savings)</div>
           </div>
           <div style="font-size:24px;color:var(--muted);font-weight:700;">=</div>
           <div style="text-align:center;padding:14px 18px;border-radius:12px;background:rgba(245,158,11,0.15);border:2px solid var(--orange);">
-            <div style="font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:var(--orange);">+2%</div>
+            <div style="font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:var(--orange);">&asymp; +3.7%</div>
             <div style="font-size:12px;color:var(--muted);margin-top:2px;">Reported CPI</div>
-            <div style="font-size:12px;color:var(--orange);">("low and stable")</div>
+            <div style="font-size:12px;color:var(--orange);">(nearly double the target)</div>
           </div>
         </div>
-        <div class="text-xs text-center mt-2" style="color:var(--muted);">The 5% of productivity gains that should make your life cheaper are <span style="color:#f87171;font-weight:700;">intercepted by the money printer</span> and reported as "only 2% inflation."</div>
+        <div class="text-xs text-center mt-2" style="color:var(--muted);">Today's published numbers: the money supply grew 5.9% in the year to October 2026 and consumer prices rose 3.7% in the year to November. The gap between them is the extra output the economy produced - abundance that should have made your life cheaper, <span style="color:#f87171;font-weight:700;">absorbed by the money printer</span> instead.<sup><a href="#ref-47" style="color:var(--orange);text-decoration:none;font-size:10px;">[47]</a></sup></div>
       </div>
 
-      <p class="body-text">But you don't experience this. Groceries, rent, education, healthcare - all cost more. Why? Because the fiat system is <span class="tooltip-word" tabindex="0">printing money faster than technology can deflate prices<span class="tooltip-box">If technology creates 5% deflation but central banks create 7% monetary inflation, you experience 2% price increases. That's the "2% inflation target" central banks celebrate. They're stealing 5% of your productivity gains.</span></span>. Here's the hidden math: technology makes goods 5% cheaper (deflation), but money printing causes 7% inflation. You experience <strong style="color:#f87171;">2% price increases</strong> - exactly what the government reports as "low and stable." They're not maintaining stability. They're <em>stealing your productivity gains</em>.</p>
+      <p class="body-text">But you don't experience this. Groceries, rent, education, healthcare - all cost more. Why? Because the fiat system is <span class="tooltip-word" tabindex="0">printing money faster than technology can deflate prices<span class="tooltip-box">If productivity would push prices down about 2% but the money supply grows about 6%, you experience roughly 4% price increases instead of falling prices. The difference between the two is your productivity gain, captured before it reaches you.</span></span>. Here's the hidden math, using this year's official numbers: the economy produced roughly 2% more goods and services, which on its own would make each dollar buy more. But the money supply grew 5.9%. You experience <strong style="color:#f87171;">3.7% price increases</strong> - and even the official goal is that prices rise 2% every year, never fall. They're not maintaining stability. They're <em>stealing your productivity gains</em>.</p>
 
       <p class="body-text">This is <span class="tooltip-word" tabindex="0">Jeff Booth's<span class="tooltip-box">Author of "The Price of Tomorrow." Booth argues that technology's exponential deflationary force is on a collision course with the inflationary requirements of debt-based fiat. One must win. Bitcoin is his answer.</span></span><sup><a href="#ref-23" style="color:var(--orange);text-decoration:none;font-size:10px;">[23]</a></sup> thesis: technology is an exponentially deflationary force, but fiat <em>requires</em> inflation to service ever-growing debt. Every year, technology pushes prices down; money printing pushes them up. The winners? Banks and governments. The losers? Everyone else - workers, savers, the poor - who should be enjoying cheaper goods but instead watch prices climb.</p>
+
+      <!-- ── Exposé: the stolen AI dividend ── -->
+      <div class="glass p-5 my-6 ai-expose" style="border:2px solid rgba(248,113,113,0.35);">
+        <div class="text-sm font-bold mb-2" style="color:#f87171;">&#128269; Exposed: Where the AI Dividend Is Going</div>
+        <div class="text-xs mb-4" style="color:var(--muted);">Figures as published through December 12, 2026.<sup><a href="#ref-47" style="color:var(--orange);text-decoration:none;font-size:10px;">[47]</a></sup></div>
+
+        <p style="font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:14px;">Artificial intelligence is the most powerful price-cutting technology in history. The cost of getting the same task done by an AI model fell by roughly <strong style="color:#4ade80;">13 times in a single year</strong>, according to Epoch AI. Work that cost a professional an hour is starting to cost cents. A technology like that should be dragging prices <em>down</em> across the economy. Instead prices are rising faster than the official goal, and the money supply is growing faster still.</p>
+
+        <div class="ai-expose-receipts">
+          <div><strong style="color:#4ade80;">&divide;13</strong><span>AI cost per task in one year</span></div>
+          <div><strong style="color:#f87171;">+5.9%</strong><span>money supply, year to Oct 2026</span></div>
+          <div><strong style="color:var(--orange);">+3.7%</strong><span>consumer prices, year to Nov 2026</span></div>
+          <div><strong style="color:#fbbf24;">+2%</strong><span>the Fed's goal: prices up, every year</span></div>
+        </div>
+
+        <div class="ai-expose-label">Every year, in one picture</div>
+        <div id="aiRateChart" class="ai-rate-chart" role="img" aria-label="Annual rates: money supply plus 5.9 percent, consumer prices plus 3.7 percent, Federal Reserve target plus 2 percent, honest money with today's productivity about minus 2 percent, honest money with AI productivity about minus 3.5 percent"></div>
+        <p style="font-size:13px;color:var(--text3);line-height:1.7;margin:10px 0 18px;">Green bars are what prices would do if the money supply stopped growing and the economy kept producing more: prices would <strong style="color:#4ade80;">fall</strong>, by about as much as output grows. The red and orange bars are what happens instead. Notice that even the official target sits <strong style="color:#fbbf24;">above zero</strong>. Falling prices are treated as a failure to be prevented, not a reward to be shared.</p>
+
+        <div class="ai-expose-label">What it does to your savings</div>
+        <div class="ai-controls">
+          <label class="demo-desc" for="aiAmt" style="margin:0;">Savings <input id="aiAmt" type="number" class="demo-input" value="10000" min="100" step="100" style="width:130px;display:inline-block;margin-left:6px;"/></label>
+          <label class="demo-desc" for="aiYears" style="margin:0;">Years: <strong id="aiYearsV" style="color:var(--orange);">10</strong></label>
+          <input id="aiYears" type="range" min="1" max="30" value="10" style="flex:1;min-width:140px;accent-color:var(--orange);" aria-label="Years"/>
+        </div>
+        <div class="demo-desc" style="margin:10px 0 6px;">How much will AI lift productivity?</div>
+        <div class="ai-scen" role="radiogroup" aria-label="AI productivity scenario">
+          <button type="button" role="radio" aria-checked="false" data-ai="0.2">Measured so far<br/><span>+0.2 points a year</span></button>
+          <button type="button" role="radio" aria-checked="true" data-ai="1.5" class="on">Goldman Sachs forecast<br/><span>+1.5 points a year</span></button>
+          <button type="button" role="radio" aria-checked="false" data-ai="3">Bold case<br/><span>+3 points a year</span></button>
+        </div>
+        <div id="aiPPChart" class="ai-pp-chart" role="img" aria-label="Purchasing power of your savings over time under honest money, the Fed target, and today's inflation"></div>
+        <div id="aiPPStats" class="ai-pp-stats" aria-live="polite"></div>
+
+        <div class="ai-why">
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:var(--text);margin-bottom:6px;">Why the target is 2%, not zero</div>
+          <p>The United States owes more than $40 trillion and pays over $1 trillion a year in interest. Debts are fixed in dollars. If prices fell, every one of those dollars would get heavier to repay, for the government, for banks and for every borrower. Rising prices do the opposite: they quietly shrink the real weight of the debt, and savers pay for it. That is why money keeps being created even when technology is pushing costs down. The Fed stopped shrinking its balance sheet in late 2025 and has been buying Treasury bills since, about $250 billion in the first half of 2026, with fresh purchases starting again this month. A debt system can live with almost anything except falling prices.</p>
+        </div>
+
+        <div class="ai-fair">
+          <div style="font-weight:700;color:var(--text2);margin-bottom:4px;">The other side, stated fairly</div>
+          <p>Most economists would say inflation has many causes besides the money supply, including energy, housing and tariffs, and that money growth and prices do not move in lockstep. Official data so far show only a small economy-wide productivity boost from AI, about 0.1 to 0.2 percentage points a year, even though gains inside companies that use it are large. The green bars are a counterfactual built on a simple rule, that prices fall as output grows when the money supply is fixed. The direction is sound economics. The exact size is an estimate.</p>
+        </div>
+      </div>
 
       <!-- ── Why Fiat CANNOT Allow Deflation ── -->
       <div class="glass p-5 my-6" style="border-left:3px solid #f87171;">
@@ -7810,6 +7876,10 @@
           <div id="ref-46" style="display:flex;gap:10px;padding:10px 12px;border-radius:8px;border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);">
             <div style="min-width:28px;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--orange);">[46]</div>
             <div style="font-size:12px;color:var(--text2);line-height:1.6;">Coldcard entropy vulnerability (July 2026): Coinkite security advisory and technical backgrounder, blog.coinkite.com, July 30-31, 2026 (libngu preprocessor fallback to the MicroPython "Yasmarang" PRNG instead of the STM32 hardware TRNG, introduced in firmware 4.0.1, March 2021; effective entropy ~40 bits on Mk2/Mk3 and ~72 bits on Mk4/Q/Mk5 against 128 expected; patched in Mk3 4.2.0, Mk4/Mk5 5.6.0, Q 1.5.0Q, Edge 6.6.0X/6.6.0QX); independent analysis by Block Engineering, "Predictable RNG Fallback and 32-Bit Reseed in COLDCARD Firmware"; on-chain sweep forensics from Galaxy Research (three waves, July 30 - August 1, 2026, 1,367.05 BTC across 4,585 addresses); CoinDesk, Decrypt and The Hacker News coverage</div>
+          </div>
+          <div id="ref-47" style="display:flex;gap:10px;padding:10px 12px;border-radius:8px;border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);">
+            <div style="min-width:28px;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--orange);">[47]</div>
+            <div style="font-size:12px;color:var(--text2);line-height:1.6;">AI dividend: US Bureau of Labor Statistics, Consumer Price Index news release, December 10, 2026 (all items +3.7% over 12 months to November 2026; core +2.9%); Federal Reserve H.6 money stock, M2 seasonally adjusted via FRED series M2SL (+5.9% year over year, October 2026); Federal Reserve statement on longer-run goals (2% PCE inflation target); Federal Reserve Monetary Policy Report, July 2026, and New York Fed reserve management purchase announcements, 2026 (runoff ended November 2025, Treasury bill purchases since December 2025); Epoch AI, cost per task at fixed capability, September 2026 (about 13x decline per year); Goldman Sachs Research, AI adoption tracker, August 2026, and long-run estimate of +1.5 percentage points to annual US labor productivity; US Treasury, Debt to the Penny. Honest-money counterfactual uses the equation of exchange with constant velocity and long-run real growth of about 2% a year.</div>
           </div>
         </div>
       </div>
