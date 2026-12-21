@@ -110,10 +110,10 @@ async function teacher(browser, base){
   await page.context().close();
 }
 
-// Every hands-on lab mounts when its prediction is skipped
+// Every lab opens ready to use, with no questions in front of it, and every lesson stays short
 async function labs(browser, base){
   const page = await open(browser, base, {});
-  const ids = await page.evaluate(() => Array.from(document.querySelectorAll('.inline-demo')).map(e => e.closest('.section-content').id.slice(4)));
+  const ids = await page.evaluate(() => Array.from(document.querySelectorAll(LAB_SEL)).map(e => e.closest('.section-content').id.slice(4)));
   for(const id of ids){
     await page.evaluate(i => { showSection(i); document.querySelector('#sec-' + i + ' .inline-demo').scrollIntoView(); }, id);
     const ok = await page.waitForFunction(function(i){
@@ -123,11 +123,29 @@ async function labs(browser, base){
     check(ok, 'lab did not load: ' + id);
     // A fixed-height card with taller contents spills over its neighbours and cannot be read
     const spill = await page.evaluate(function(i){
-      const host = document.querySelector('#sec-' + i + ' .inline-demo'), skip = host.querySelector('.lab-skip');
-      if(skip) skip.click();
+      const host = document.querySelector('#sec-' + i + ' .inline-demo');
+      host.querySelectorAll('details').forEach(d => { d.open = true; });
       return Array.from(host.querySelectorAll('.lab-body *')).filter(function(e){ const c = getComputedStyle(e); return e.clientHeight > 20 && c.overflowY === 'visible' && c.display !== 'inline' && (e.scrollHeight - e.clientHeight > 14 || e.scrollWidth - e.clientWidth > 8); }).map(e => e.id || e.className).slice(0, 3);
     }, id);
     check(!spill.length, id + ': contents spill out of ' + spill);
+  }
+  check(!(await page.locator('.lab-predict, #quickCheck, .lab-body.locked').count()), 'a lab still asks a question');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(800); // the sidebars slide away first
+  const lessonIds = await page.evaluate(() => sectionOrder.filter(i => !/welcome|finalexam|bibliography/.test(i)));
+  for(const id of lessonIds){
+    await page.evaluate(i => showSection(i), id);
+    await page.waitForFunction(i => { const s = document.getElementById('sec-' + i), l = s.querySelector(LAB_SEL); return s.classList.contains('active') && (!l || l.dataset.mounted); }, id);
+    const r = await page.evaluate(function(i){
+      const s = document.getElementById('sec-' + i), rows = Array.from(s.querySelectorAll('.more > .more-row'));
+      s.querySelectorAll('details').forEach(d => { d.open = false; });
+      const tall = s.scrollHeight / 844;
+      // Nothing may be lost: every row has a title and something inside
+      const empty = rows.filter(d => !d.querySelector('summary').textContent.trim() || d.querySelector('.more-body').textContent.trim().length < 40 && !d.querySelector('.inline-demo, .inline-read')).length;
+      return { tall: tall, parts: Array.from(s.children).map(e => e.className + ' ' + e.offsetHeight).join(', '), rows: rows.length, empty: empty };
+    }, id);
+    check(r.tall < 3.2, id + ': ' + r.tall.toFixed(1) + ' phone screens long before anything is opened: ' + r.parts);
+    check(r.rows > 0 && !r.empty, id + ': ' + r.rows + ' rows, ' + r.empty + ' empty');
   }
   await page.context().close();
 }
@@ -135,7 +153,6 @@ async function labs(browser, base){
 const skipTo = async function(page, id){
   await page.evaluate(i => showSection(i), id);
   await page.waitForSelector('#sec-' + id + ' .lab-body *', { state: 'attached' });
-  await page.evaluate(function(i){ const s = document.querySelector('#sec-' + i + ' .lab-skip'); if(s) s.click(); }, id);
 };
 
 // The homepage opening plays from start to finish, and Escape leaves it
@@ -157,6 +174,22 @@ async function opening(browser, base){
   await page.evaluate(() => showSection('welcome'));
   await page.click('#openingPlay'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Escape');
   check((await state(page)).active === 'sec-welcome' && !(await page.locator('#opening').count()), 'opening: keyboard leaked into the page behind');
+  await page.context().close();
+}
+
+// The scam drill shows one message at a time and reaches a score
+async function drill(browser, base){
+  const page = await open(browser, base, { phone: true, hash: '#scamdrill' });
+  for(let i = 0; i < 8; i++){
+    check(await page.locator('#scamGame > .demo-step:visible').count() === 1, 'scam drill: more than one message on screen');
+    await page.click('#scamGame .sd-opt:visible >> nth=0');
+    if(i < 7) await page.click('#scamGame .sd-next:visible');
+  }
+  check(/\/ 8/.test(await page.textContent('#scamScore')), 'scam drill: no score at the end');
+  // An optional quiz opens inside its row
+  await page.evaluate(() => showSection('tulips'));
+  await page.click('#sec-tulips summary:has-text("Optional quiz")');
+  check(await page.locator('#sec-tulips .lab-body button:visible').count() > 0, 'optional quiz does not open');
   await page.context().close();
 }
 
@@ -250,7 +283,7 @@ async function content(browser, base){
   await new Promise(r => server.listen(0, r));
   const base = 'http://localhost:' + server.address().port;
   const browser = await chromium.launch();
-  await Promise.all([lessons(browser, base, true), lessons(browser, base, false), labs(browser, base), opening(browser, base), payment(browser, base), play(browser, base), (async () => { await navigation(browser, base); await figures(browser, base); await teacher(browser, base); await content(browser, base); })()]);
+  await Promise.all([lessons(browser, base, true), lessons(browser, base, false), labs(browser, base), opening(browser, base), payment(browser, base), drill(browser, base), play(browser, base), (async () => { await navigation(browser, base); await figures(browser, base); await teacher(browser, base); await content(browser, base); })()]);
   await browser.close(); server.close();
   failures.forEach(f => console.log('FAIL: ' + f));
   console.log(failures.length ? `${failures.length} of ${checks} checks failed` : `OK: ${checks} browser checks passed`);

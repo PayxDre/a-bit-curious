@@ -221,8 +221,8 @@
 <script src="/app.js" defer></script>
 <script src="/js/demos.js" defer></script>
 <script src="/js/labs.js" defer></script>
-<script src="/js/engage.js" defer></script>
 <script src="/js/figures.js" defer></script>
+<script src="/js/engage.js" defer></script>
 <script src="/js/opening.js" defer></script>
 <style>
   :root {
@@ -1253,7 +1253,7 @@
   /* ── Accessibility floor: readable text and finger-sized targets ── */
   .text-xs{font-size:13px;}
   @media (pointer:coarse){
-    button:not([style*="padding:0"]),.nav-item,.btn-orange,.demo-btn,.qc-opt,.security-check,select,input[type="checkbox"],input[type="radio"]{min-height:44px;}
+    button:not([style*="padding:0"]),.nav-item,.btn-orange,.demo-btn,.security-check,select,input[type="checkbox"],input[type="radio"]{min-height:44px;}
     .modal-close,#hamburger-btn,#navSearchBtn,.mob-nav-btn{min-width:44px;min-height:44px;}
     .tooltip-word{padding:6px 0;}
     input[type="range"]{min-height:32px;}
@@ -1329,33 +1329,13 @@
   .inline-demo:empty{display:none;}
   .lab{border:1px solid rgba(245,158,11,0.35);border-radius:18px;background:linear-gradient(180deg,rgba(245,158,11,0.05),rgba(0,0,0,0.18));padding:20px;}
   .lab-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px;}
-  .lab-tag{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);border:1px solid rgba(245,158,11,0.4);border-radius:999px;padding:3px 10px;}
   .lab-title{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--text);flex:1;min-width:160px;}
   .lab-badge{font-size:13px;font-weight:700;color:#4ade80;border:1px solid rgba(74,222,128,0.45);background:rgba(74,222,128,0.08);border-radius:999px;padding:3px 10px;}
-  .lab-rail{list-style:none;display:flex;gap:6px;margin:0 0 16px;padding:0;flex-wrap:wrap;}
-  .lab-rail-step{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);padding:5px 12px 5px 5px;border-radius:999px;border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);transition:all .25s;}
-  .lab-rail-num{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;background:rgba(255,255,255,0.06);}
-  .lab-rail-step.active{color:var(--orange);border-color:var(--orange);}
-  .lab-rail-step.active .lab-rail-num{background:var(--orange);color:#000;}
-  .lab-rail-step.done{color:#4ade80;border-color:rgba(74,222,128,0.4);}
-  .lab-rail-step.done .lab-rail-num{background:rgba(74,222,128,0.18);color:#4ade80;}
-  .lab-predict{margin-bottom:16px;}
-  .lab-predict-q{font-size:15px;font-weight:600;line-height:1.55;color:var(--text);margin-bottom:12px;}
-  .lab-predict-label{display:block;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#a78bfa;margin-bottom:6px;font-weight:400;}
-  .lab-predict-opts{display:grid;gap:8px;}
-  .lab-opt{text-align:left;font:inherit;font-size:14px;line-height:1.45;color:var(--text2);background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.35);border-radius:12px;padding:12px 14px;cursor:pointer;transition:all .15s;}
-  .lab-opt:hover,.lab-opt:focus-visible{border-color:#a78bfa;background:rgba(167,139,250,0.14);color:var(--text);outline:none;}
-  .lab-skip{margin-top:10px;background:none;border:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 0;}
-  .lab-predict-done{font-size:13px;color:var(--text3);padding:10px 14px;border-radius:10px;background:rgba(167,139,250,0.07);border:1px solid rgba(167,139,250,0.25);}
-  .lab-body{position:relative;transition:opacity .3s,filter .3s;}
-  .lab-body.locked{opacity:.28;filter:blur(2px);pointer-events:none;user-select:none;max-height:260px;overflow:hidden;}
+  .lab-body{position:relative;}
+  .lab-body > .demo-title,.lab-body > .text-lg.font-bold{display:none;} .lab-body .more-row{margin-top:14px;} .lab-body .more-row + .more-row{margin-top:0;}
   .lab-why{margin-top:16px;padding:16px;border-radius:14px;background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.3);}
   .lab-why-label{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#4ade80;margin-bottom:8px;}
   .lab-why p{font-size:14px;line-height:1.7;color:var(--text2);margin:0;}
-  .lab-verdict{font-size:14px;line-height:1.55;margin-bottom:10px;color:var(--text2);}
-  .lab-verdict.ok{color:#4ade80;font-weight:600;}
-  .lab-verdict.no strong{color:var(--orange);}
-  .lab-check #quickCheck{margin-bottom:0;}
   @media(max-width:640px){.lab{padding:14px;border-radius:14px;}.lab-title{font-size:16px;}}
 
   /* ── Newer demos (js/demos.js) ── */
@@ -1400,7 +1380,6 @@
   @media(prefers-reduced-motion:reduce){.xd-flash{animation:none;}.xd-bar-you,.xd-bar-them{transition:none;}}
 
   /* ── Lesson scaffolding ── */
-  .lesson-goal{margin:14px 0 4px;padding:12px 16px;border-radius:12px;border-left:3px solid #a78bfa;background:rgba(167,139,250,0.07);font-size:15px;line-height:1.55;color:var(--text);}
   .teacher-toggle{margin-top:14px;background:none;border:0;padding:6px 0;color:var(--text3);font-size:13px;text-decoration:underline;text-align:left;cursor:pointer;}
   .embed-box{margin:20px 0;padding:14px 16px;border:1px solid var(--glass-border);border-radius:12px;font-size:14px;color:var(--text2);}
   .embed-box summary{cursor:pointer;font-weight:600;}
@@ -1425,26 +1404,36 @@
   .fig-big{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;color:var(--orange);line-height:1.2;}
   .fig-good{border-color:rgba(74,222,128,0.45);background:rgba(74,222,128,0.07);}
   .fig-bad{border-color:rgba(248,113,113,0.45);background:rgba(248,113,113,0.07);}
-  .lesson-goal-label{display:block;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#a78bfa;margin-bottom:3px;}
-  .lesson-recap{margin:28px 0;padding:18px 20px;border-radius:14px;background:rgba(96,165,250,0.06);border:1px solid rgba(96,165,250,0.3);}
-  .lesson-recap-label{font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#60a5fa;margin-bottom:8px;}
-  .lesson-recap p{font-size:15px;line-height:1.75;color:var(--text2);margin:0;}
-
-  /* ── Journey strip ── */
-  .journey{margin:16px 0 6px;padding:16px;border-radius:16px;background:linear-gradient(135deg,rgba(245,158,11,0.09),rgba(0,0,0,0.3) 60%);border:1px solid rgba(245,158,11,0.35);}
+  .lesson-recap{margin:18px 0 22px;}
+  .lesson-recap-label{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--orange);margin-bottom:6px;}
+  .lesson-recap p{font-size:18px;line-height:1.65;color:var(--text);margin:0;}
+  /* ── Rows below each lesson ── */
+  .more{margin:34px 0 28px;}
+  .more-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px;}
+  .more-head h3{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;margin:0;}
+  .more-all{min-height:44px;background:none;border:none;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;}
+  .more-row{border-top:1px solid var(--glass-border);} .more > .more-row:last-of-type{border-bottom:1px solid var(--glass-border);}
+  .more-row > summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;padding:10px 2px;cursor:pointer;list-style:none;font-size:16px;font-weight:600;line-height:1.4;color:var(--text);}
+  .more-row > summary::-webkit-details-marker{display:none;}
+  .more-row > summary small{display:block;font-size:13px;font-weight:400;color:var(--muted);}
+  .more-row > summary::after{content:'';flex:none;width:9px;height:9px;margin-right:6px;border-right:2px solid var(--orange);border-bottom:2px solid var(--orange);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;}
+  .more-row[open] > summary::after{transform:rotate(225deg) translate(-3px,-3px);}
+  .more-row > summary:hover,.more-row[open] > summary{color:var(--orange);}
+  .more-body{padding:2px 0 20px;} .more-body > :first-child{margin-top:0!important;} .more-body > :last-child{margin-bottom:0!important;}
+  .more-group > .more-body{padding-left:16px;} .in-row{display:none!important;}
+  .bridge{padding:0!important;border:none!important;background:none!important;} .bridge > :not(button){display:none;} .bridge button{width:100%;max-width:420px;}
+  .journey{margin:0 0 18px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(245,158,11,0.09),rgba(0,0,0,0.3) 60%);border:1px solid rgba(245,158,11,0.35);}
   .journey.settled{border-color:rgba(74,222,128,0.5);background:linear-gradient(135deg,rgba(74,222,128,0.09),rgba(0,0,0,0.3) 60%);}
-  .slip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .journey{display:flex;align-items:flex-start;gap:12px;} .journey details{flex:1;min-width:0;}
+  .slip{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;} .slip::-webkit-details-marker{display:none;}
+  .slip-t{display:flex;flex-direction:column;min-width:0;line-height:1.4;} .slip-t b{font-size:15px;color:var(--text);} .journey .slip-body{margin-top:12px;}
   .pay-art{flex:none;border-radius:10px;background:#0b0b18;padding:5px;border:1px solid rgba(245,158,11,0.5);box-sizing:border-box;}
   .pay-art.none{color:var(--muted);border-color:transparent;background:none;padding:0;}
-  .slip-body{flex:1 1 190px;min-width:0;}
-  .slip-amt{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;color:var(--text);margin-bottom:6px;}
   .slip-line{display:flex;gap:10px;font-size:13px;line-height:1.65;color:var(--muted);}
   .slip-line span{flex:none;width:84px;}
   .slip-line b{font-family:'Space Mono',monospace;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .slip-line.on b{color:var(--orange-bright);}
-  .slip-stamp{flex:none;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;padding:8px 14px;border-radius:8px;border:2px solid currentColor;color:var(--orange);transform:rotate(-3deg);}
-  .slip-stamp[data-at="key"]{color:var(--muted);}
-  .slip-stamp[data-at="done"]{color:#4ade80;}
+  .slip-stamp{font-size:14px;color:var(--orange);} .journey.settled .slip-stamp{color:#4ade80;}
   .journey-steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);}
   .journey-step button{position:relative;width:100%;min-height:44px;padding:20px 2px 2px;background:none;border:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-align:center;}
   .journey-step button::before{content:'';position:absolute;top:8px;left:0;right:0;height:2px;background:rgba(255,255,255,0.14);}
@@ -1453,8 +1442,7 @@
   .journey-step.got button{color:#4ade80;} .journey-step.got i{background:#4ade80;border-color:#4ade80;}
   .journey-step.got button::before{background:rgba(74,222,128,0.6);}
   .journey-step.next button{color:var(--orange);font-weight:600;} .journey-step.next i{border-color:var(--orange);box-shadow:0 0 0 4px rgba(245,158,11,0.2);}
-  .journey-next{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;font:inherit;font-size:14px;font-weight:600;color:#1a1000;background:var(--orange);border:none;cursor:pointer;}
-  .journey-fin{margin:12px 0 0;font-size:14px;line-height:1.6;color:var(--text2);}
+  .journey-next{flex:none;min-height:44px;padding:0 16px;border-radius:12px;font:inherit;font-size:15px;font-weight:700;color:#1a1000;background:var(--orange);border:none;cursor:pointer;}
   #payBar{position:fixed;left:50%;bottom:18px;z-index:45;display:flex;align-items:center;gap:12px;width:min(420px,calc(100vw - 24px));padding:8px 10px;border-radius:14px;background:#14142e;border:1px solid rgba(245,158,11,0.5);box-shadow:0 8px 28px rgba(0,0,0,0.55);transform:translate(-50%,0);transition:transform .25s,opacity .25s,visibility .25s;}
   .slip-seen #payBar{transform:translate(-50%,24px);opacity:0;visibility:hidden;}
   #payBar .pay-art{padding:3px;border-radius:7px;}
@@ -1463,24 +1451,11 @@
   #payBar button{flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:none;background:var(--orange);color:#1a1000;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
   #payBar em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:#4ade80;padding-right:6px;}
   .has-paybar #main-content{padding-bottom:84px;}
-  @media(max-width:640px){#payBar{bottom:calc(76px + env(safe-area-inset-bottom));} .has-paybar #abcToast{bottom:148px;} .slip-stamp{font-size:13px;padding:6px 10px;}}
+  @media(max-width:640px){#payBar{bottom:calc(76px + env(safe-area-inset-bottom));} .has-paybar #abcToast{bottom:148px;}}
   @media(min-width:641px){.has-paybar #abcToast{bottom:92px;}}
   .journey-note{margin-bottom:14px;padding:10px 14px;border-radius:10px;background:rgba(96,165,250,0.07);border:1px solid rgba(96,165,250,0.3);font-size:13px;line-height:1.6;color:var(--text2);}
   .journey-note code{font-family:'Space Mono',monospace;font-size:13px;color:#60a5fa;}
   .journey-link{background:none;border:none;padding:0;font:inherit;color:var(--orange);text-decoration:underline;cursor:pointer;}
-  /* ── Go deeper ── */
-  [data-depth="deep"]{display:none;}
-  [data-depth="deep"].deep-open,.depth-deep [data-depth="deep"]{display:block;}
-  .deep-toggle{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:18px 0 0;padding:12px 16px;border-radius:12px;border:1px dashed rgba(167,139,250,0.45);background:rgba(167,139,250,0.05);color:var(--text2);font:inherit;font-size:14px;cursor:pointer;transition:all .2s;}
-  .deep-toggle:hover,.deep-toggle:focus-visible{border-style:solid;background:rgba(167,139,250,0.1);outline:none;}
-  .deep-plus{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(167,139,250,0.2);color:#a78bfa;font-weight:700;flex-shrink:0;}
-  .deep-label{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#a78bfa;flex-shrink:0;}
-  .deep-title{font-weight:600;}
-  .depth-deep .deep-toggle{display:none;}
-  .depth-switch{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 4px;font-size:13px;color:var(--muted);}
-  .depth-switch span{margin-right:4px;}
-  .depth-switch button{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--glass-border);background:none;color:var(--muted);cursor:pointer;}
-  .depth-switch button[aria-pressed="true"]{border-color:#a78bfa;color:#a78bfa;background:rgba(167,139,250,0.1);}
   /* ── Progress ── */
   .nav-group-label{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .ch-prog{display:inline-flex;flex-shrink:0;}
@@ -1795,7 +1770,7 @@
     <!-- ════ WALLETS ════ -->
     <div class="section-content" id="sec-wallets">
       <h2 class="section-title">&#128188; <span class="glow-text">Wallets</span></h2>
-      <div class="section-subtitle">// Your front door to Bitcoin  ·  ~3 min read</div>
+      <div class="section-subtitle">// Your front door to Bitcoin</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>what a wallet really holds.</div>
 
       <!-- Section illustration: Wallet types -->
@@ -1867,12 +1842,12 @@
 
       <p class="body-text">The phrase <em>"not your keys, not your coins"</em> means this: if someone else (like an exchange) is holding your Bitcoin for you, they actually control it, not you. It's like letting a stranger hold your wallet and trusting they won't run away. When you control your own wallet and private key, you truly own your Bitcoin - no bank, no government, no company can freeze or seize it. That's the whole superpower of Bitcoin.</p>
       <div class="neon-divider"></div>
-      <div class="mb-4">
+      <div data-keep class="mb-4">
         <h3 class="section-title text-xl mb-2">&#128273; Generate Your First Wallet</h3>
         <p class="body-text text-sm">Click below to see how a real Bitcoin wallet is created. This is just for education - don't use these on mainnet!</p>
         <button class="btn-orange" id="generateWalletBtn">Generate Demo Wallet &#8383;</button>
       </div>
-      <div id="walletOutput" class="hidden mt-4 glass p-5" aria-live="polite">
+      <div data-keep id="walletOutput" class="hidden mt-4 glass p-5" aria-live="polite">
         <div class="text-xs mb-2" style="color:var(--muted);font-family:'Space Mono',monospace;">YOUR 12-WORD SEED PHRASE (keep this secret!)</div>
         <div id="seedWords" class="flex flex-wrap gap-2 mb-4"></div>
         <div class="text-xs mb-1" style="color:var(--muted);font-family:'Space Mono',monospace;">YOUR BITCOIN ADDRESS (share this to receive BTC)</div>
@@ -1991,7 +1966,7 @@
     <!-- ════ YOUR FIRST $10 ════ -->
     <div class="section-content" id="sec-firstbitcoin">
       <h2 class="section-title">&#128640; <span class="glow-text">Your First $10, Safely</span></h2>
-      <div class="section-subtitle">// From understanding Bitcoin to actually holding some - the training-wheels path  ·  ~6 min read</div>
+      <div class="section-subtitle">// From understanding Bitcoin to actually holding some - the training-wheels path</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>how to take your first real step with ten dollars.</div>
 
       <p class="body-text">Knowledge that never becomes action is trivia. This lesson is the bridge: a step-by-step path to owning your first ten dollars of bitcoin with essentially zero risk, and graduating to real self-custody only when you have practiced every move with amounts that do not matter.</p>
@@ -2102,7 +2077,7 @@
 
       <p class="body-text">One crucial tip: <strong style="color:#f87171;">always double-check the address before sending!</strong> Bitcoin transactions are irreversible - there's no "undo" button and no customer service to call.<sup><a href="#ref-48" style="color:var(--orange);text-decoration:none;font-size:12px;">[48]</a></sup> A handy trick: always send a tiny test amount first, confirm the recipient got it, then send the full amount. Think of it like dialing a phone number and saying "Can you hear me?" before starting a long conversation.</p>
       <div class="neon-divider"></div>
-      <div class="glass p-6 lab-like">
+      <div data-keep class="glass p-6 lab-like">
         <div class="text-sm font-bold mb-1" style="color:var(--orange);">&#128228; Practice: send a payment</div>
         <p class="demo-desc" style="margin:0 0 12px;">A practice wallet with pretend coins. The address check, the fee maths and the order of events are the real thing. Try the typo button, try to overspend, and compare the fee levels.</p>
         <div id="sendLab" class="lab"></div>
@@ -2218,7 +2193,7 @@
       </div>
 
       <div class="neon-divider"></div>
-      <div class="glass p-5">
+      <div data-keep class="glass p-5">
         <div class="text-sm font-bold mb-3" style="color:var(--orange);">&#128737; Security Checklist</div>
         <div id="securityChecklist" class="space-y-2" role="group" aria-label="Security checklist"></div>
       </div>
@@ -2238,7 +2213,7 @@
     <!-- ════ NATURE OF MONEY ════ -->
     <div class="section-content" id="sec-money">
       <h2 class="section-title">&#128128; <span class="glow-text">The Nature of Money</span></h2>
-      <div class="section-subtitle">// The foundation of everything that follows  ·  ~5 min read</div>
+      <div class="section-subtitle">// The foundation of everything that follows</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>why some things become money and others never do.</div>
       <!-- Section illustration: Evolution of money -->
       <div style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.15);">
@@ -2870,7 +2845,7 @@
       <p class="body-text">The money in your bank account derives its value from a promise made by an entity that is <strong style="color:#f87171;">mathematically insolvent</strong>. Not in theory. Right now.</p>
 
       <!-- ── Live Debt Clock ── -->
-      <div class="glass p-5 my-6" style="border:2px solid rgba(248,113,113,0.3);">
+      <div data-keep class="glass p-5 my-6" style="border:2px solid rgba(248,113,113,0.3);">
         <div class="text-sm font-bold mb-2" style="color:#f87171;">&#9201; U.S. National Debt - Live Estimate</div>
         <div class="text-xs mb-3" style="color:var(--muted);" id="debtBasis">Based on $40.55 trillion (early November 2026) growing at approximately $7 billion per day, the average pace since March 2025.</div>
         <div style="text-align:center;padding:20px 0;overflow:hidden;">
@@ -3070,7 +3045,7 @@
     <!-- ════ 1971: THE YEAR MONEY BROKE ════ -->
     <div class="section-content" id="sec-year1971">
       <h2 class="section-title">&#128201; <span class="glow-text">1971: The Year Money Broke</span></h2>
-      <div class="section-subtitle">// One decision. Five decades of fallout.  ·  ~6 min read</div>
+      <div class="section-subtitle">// One decision. Five decades of fallout.</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>what changed when the dollar lost its link to gold.</div>
 
       <!-- Section illustration: productivity and pay diverging at 1971 -->
@@ -3122,7 +3097,7 @@
         <div class="text-xs text-center mt-3" style="color:var(--muted);">Net productivity vs. hourly compensation of the typical US worker, inflation-adjusted. Source: Economic Policy Institute, BLS data.</div>
       </div>
 
-      <p class="body-text">Where did the difference go? Into asset prices. When money can be printed, the new money flows first to those who own things - stocks, real estate, businesses - and reaches wage earners last, after prices have already risen. Economists call it the <strong style="color:var(--orange);">Cantillon effect</strong>. Families call it "we both work and we're still behind."</p>
+      <p data-with class="body-text">Where did the difference go? Into asset prices. When money can be printed, the new money flows first to those who own things - stocks, real estate, businesses - and reaches wage earners last, after prices have already risen. Economists call it the <strong style="color:var(--orange);">Cantillon effect</strong>. Families call it "we both work and we're still behind."</p>
 
       <!-- ── Income vs everything table ── -->
       <div class="glass p-5 my-6" style="border:2px solid rgba(248,113,113,0.2);">
@@ -3188,7 +3163,7 @@
         </div>
       </div>
 
-      <p class="body-text">Read that again. Priced in gold - the money the dollar used to be tied to - <strong style="color:var(--orange);">the median American house is cheaper than it was in 1971</strong>. Houses didn't get expensive. Cars didn't get expensive. College didn't get expensive. The ruler you measure them with got shorter, every single year.</p>
+      <p data-with class="body-text">Read that again. Priced in gold - the money the dollar used to be tied to - <strong style="color:var(--orange);">the median American house is cheaper than it was in 1971</strong>. Houses didn't get expensive. Cars didn't get expensive. College didn't get expensive. The ruler you measure them with got shorter, every single year.</p>
 
       <!-- ── The societal scoreboard ── -->
       <div class="glass p-5 my-6" style="border:2px solid rgba(248,113,113,0.25);">
@@ -3261,7 +3236,7 @@
     <!-- ════ DEFLATION VS FIAT ════ -->
     <div class="section-content" id="sec-deflation">
       <h2 class="section-title">&#9878;&#65039; <span class="glow-text">Deflation vs Fiat Inflation</span></h2>
-      <div class="section-subtitle">// The invisible war for your prosperity  ·  ~4 min read</div>
+      <div class="section-subtitle">// The invisible war for your prosperity</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>why falling prices are not the enemy.</div>
       <!-- Section illustration: Technology vs Money Printing -->
       <div style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.15);">
@@ -3545,10 +3520,10 @@
 
       <p class="body-text">That anonymity may be the most important design decision in Bitcoin. It means there is no CEO to subpoena, no founder to pressure, no figurehead to arrest. Even if Satoshi came back tomorrow, they could not change the protocol. The system runs on math, not authority.</p>
 
-      <p class="body-text">Here's what we <em>do</em> know about the person (or people) behind the pseudonym:</p>
+      <p data-row="The profile of a ghost" class="body-text">Here's what we <em>do</em> know about the person (or people) behind the pseudonym:</p>
 
       <!-- ── What We Know ── -->
-      <div class="glass p-5 my-6" style="border:2px solid rgba(245,158,11,0.3);">
+      <div data-with class="glass p-5 my-6" style="border:2px solid rgba(245,158,11,0.3);">
         <div class="text-sm font-bold mb-4" style="color:var(--orange);">&#128270; The Profile of a Ghost</div>
         <p class="text-xs mb-4" style="color:var(--muted);">Satoshi left enough breadcrumbs to sketch a profile - but not enough to identify a person.</p>
 
@@ -3635,7 +3610,7 @@
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>the handful of ideas the whole system rests on.</div>
 
       <!-- Section illustration -->
-      <div style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.15);">
+      <div data-keep style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.15);">
         <div style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(18,18,42,0.9));padding:40px 24px;text-align:center;">
           <div style="font-size:48px;margin-bottom:12px;">&#128220;</div>
           <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px;">Bitcoin: A Peer-to-Peer Electronic Cash System</div>
@@ -3646,16 +3621,16 @@
 
       <p class="body-text">On Halloween 2008, a pseudonymous figure named Satoshi Nakamoto published a <strong style="color:var(--orange);">9-page paper</strong> to a cryptography mailing list.<sup><a href="#ref-48" style="color:var(--orange);text-decoration:none;font-size:12px;">[48]</a></sup> No venture capital. No marketing. No hype. Just a technical proposal that would go on to create a trillion-dollar asset class and challenge the foundations of modern finance.</p>
 
-      <div class="inline-demo" data-demo="whitepaper"></div>
+      <div class="inline-demo" data-demo="whitepaper" data-optional data-row="Optional quiz: match the sections"></div>
 
-      <p class="body-text">The paper is brilliant but dense. Below, we break down <strong style="color:var(--orange);">every section</strong> of the whitepaper into plain English so anyone can understand what Satoshi actually proposed - and why each piece matters.</p>
+      <p data-row="Every section, in plain English" class="body-text">The paper is brilliant but dense. Below, we break down <strong style="color:var(--orange);">every section</strong> of the whitepaper into plain English so anyone can understand what Satoshi actually proposed - and why each piece matters.</p>
 
       <div class="neon-divider"></div>
 
       <!-- Whitepaper Sections Accordion -->
-      <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">&#9660; Click each section to explore</div>
+      <div data-with style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">&#9660; Click each section to explore</div>
 
-      <div id="whitepaperAccordion" style="display:flex;flex-direction:column;gap:8px;">
+      <div data-with id="whitepaperAccordion" style="display:flex;flex-direction:column;gap:8px;">
 
         <!-- Abstract -->
         <div class="wp-section" data-wp="abstract">
@@ -3870,7 +3845,7 @@
       <div class="neon-divider"></div>
 
       <!-- Key Insight -->
-      <div style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:24px 20px;text-align:center;margin:20px 0;">
+      <div data-row="What was actually new" style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:24px 20px;text-align:center;margin:20px 0;">
         <div style="font-size:24px;margin-bottom:8px;">&#128161;</div>
         <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:8px;">The genius of the whitepaper</div>
         <p style="font-size:13px;color:var(--text3);max-width:560px;margin:0 auto;line-height:1.7;">None of the individual components were new. Digital signatures, hash chains, proof-of-work, peer-to-peer networks - all existed before. Satoshi&rsquo;s breakthrough was <strong style="color:var(--orange);">combining them into a system where the incentives align</strong> so that rational self-interest produces honest behavior. It&rsquo;s not just computer science - it&rsquo;s game theory, economics, and cryptography woven together into 9 pages.</p>
@@ -3953,10 +3928,10 @@
 
       <div class="inline-demo" data-demo="altcoins"></div>
 
-      <p class="body-text">For each of the top cryptocurrencies, ask yourself: <strong style="color:var(--orange);">Who created it? Who controls it? Can they change the rules? Can they freeze your funds?</strong> Bitcoin's answers are unique: no one, no one, no, and no. Let's go through the biggest names one by one.</p>
+      <p class="body-text">For each of the top cryptocurrencies, ask yourself: <strong style="color:var(--orange);">Who created it? Who controls it? Can they change the rules? Can they freeze your funds?</strong> Bitcoin's answers are unique: no one, no one, no, and no.</p>
 
       <!-- ── 1. Ethereum ── -->
-      <div class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
+      <div data-group="Look up another coin" class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <span style="font-size:22px;color:#6b7280;">&#9830;</span>
           <span style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:17px;">Ethereum (ETH)</span>
@@ -3966,7 +3941,7 @@
       </div>
 
       <!-- ── 2. Tether ── -->
-      <div class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
+      <div data-group="Look up another coin" class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <span style="font-size:22px;color:#6b7280;">&#8366;</span>
           <span style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:17px;">Tether (USDT)</span>
@@ -3976,7 +3951,7 @@
       </div>
 
       <!-- ── 3. XRP ── -->
-      <div class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
+      <div data-group="Look up another coin" class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <span style="font-size:22px;color:#6b7280;">&#10687;</span>
           <span style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:17px;">XRP (Ripple)</span>
@@ -3986,7 +3961,7 @@
       </div>
 
       <!-- ── 4. BNB ── -->
-      <div class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
+      <div data-group="Look up another coin" class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <span style="font-size:22px;color:#6b7280;">&#9670;</span>
           <span style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:17px;">BNB (Binance)</span>
@@ -3996,7 +3971,7 @@
       </div>
 
       <!-- ── 5. Solana ── -->
-      <div class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
+      <div data-group="Look up another coin" class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <span style="font-size:22px;color:#6b7280;">&#9678;</span>
           <span style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:17px;">Solana (SOL)</span>
@@ -4006,7 +3981,7 @@
       </div>
 
       <!-- ── 6. USDC ── -->
-      <div class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
+      <div data-group="Look up another coin" class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <span style="font-size:22px;color:#6b7280;">&#9673;</span>
           <span style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:17px;">USDC (Circle)</span>
@@ -4016,7 +3991,7 @@
       </div>
 
       <!-- ── 7. Dogecoin ── -->
-      <div class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
+      <div data-group="Look up another coin" class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <span style="font-size:22px;color:#6b7280;">&#208;</span>
           <span style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:17px;">Dogecoin (DOGE)</span>
@@ -4026,7 +4001,7 @@
       </div>
 
       <!-- ── 8. Cardano ── -->
-      <div class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
+      <div data-group="Look up another coin" class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <span style="font-size:22px;color:#6b7280;">&#9675;</span>
           <span style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:17px;">Cardano (ADA)</span>
@@ -4036,7 +4011,7 @@
       </div>
 
       <!-- ── 9. TRON ── -->
-      <div class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
+      <div data-group="Look up another coin" class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <span style="font-size:22px;color:#6b7280;">&#9683;</span>
           <span style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:17px;">TRON (TRX)</span>
@@ -4046,7 +4021,7 @@
       </div>
 
       <!-- ── 10. Litecoin ── -->
-      <div class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
+      <div data-group="Look up another coin" class="glass p-4 my-4" style="border-left:3px solid #6b7280;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
           <span style="font-size:22px;color:#6b7280;">&#321;</span>
           <span style="font-family:'Syne',sans-serif;font-weight:800;color:#f87171;font-size:17px;">Litecoin (LTC)</span>
@@ -4199,7 +4174,7 @@
       </div>
 
       <!-- ── The Compounding Problem ── -->
-      <div class="highlight-box" style="border-left-color:#f87171;background:rgba(248,113,113,0.08);">
+      <div data-with class="highlight-box" style="border-left-color:#f87171;background:rgba(248,113,113,0.08);">
         <span class="font-bold" style="color:#f87171;">&#128200; The compounding problem:</span> In Proof of Stake, staking rewards function like interest - your tokens generate more tokens. A validator staking 1,000,000 ETH earns proportionally more than someone staking 1,000 ETH. Those rewards are then re-staked, earning even more. Over time, this creates a compounding effect where the largest holders capture an ever-growing share of the total supply. This dynamic mirrors the traditional financial system, where those with the most capital earn the highest returns and accumulate wealth at a faster rate than smaller participants.
       </div>
 
@@ -4303,7 +4278,7 @@
     <!-- ════ 5 BITCOIN MYTHS DEBUNKED ════ -->
     <div class="section-content" id="sec-myths">
       <h2 class="section-title">&#128165; <span class="glow-text">6 Bitcoin Myths Debunked</span></h2>
-      <div class="section-subtitle">// The lies you've been told, corrected  ·  ~4 min read</div>
+      <div class="section-subtitle">// The lies you've been told, corrected</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>how to check a scary Bitcoin headline for yourself.</div>
 
       <!-- Section illustration: Myths shattered -->
@@ -4486,7 +4461,7 @@
     <!-- ════ BITCOIN VS TULIP MANIA ════ -->
     <div class="section-content" id="sec-tulips">
       <h2 class="section-title">&#127799; <span class="glow-text">Bitcoin vs Tulip Mania</span></h2>
-      <div class="section-subtitle">// The laziest comparison in finance  ·  ~4 min read</div>
+      <div class="section-subtitle">// The laziest comparison in finance</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>why Bitcoin does not behave like a bubble.</div>
 
       <!-- Section illustration -->
@@ -4510,12 +4485,12 @@
 
       <p class="body-text">"Bitcoin is just Tulip Mania" is the most common comparison critics make. It sounds clever. It makes the speaker seem historically literate. And it falls apart completely under even 30 seconds of analysis. Let's actually look at what happened in the Dutch Republic in the 1630s - and why Bitcoin is the <strong style="color:var(--orange);">exact opposite</strong>.</p>
 
-      <div class="inline-demo" data-demo="tulips"></div>
+      <div class="inline-demo" data-demo="tulips" data-optional data-row="Optional quiz: tulip or bitcoin?"></div>
 
       <div class="neon-divider"></div>
 
       <!-- What Actually Happened -->
-      <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">What Actually Happened</div>
+      <div data-label data-row="What actually happened" style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">What Actually Happened</div>
 
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div style="background:rgba(248,113,113,0.04);border:1px solid rgba(248,113,113,0.15);border-radius:12px;padding:16px;">
@@ -4532,7 +4507,7 @@
       <div class="neon-divider"></div>
 
       <!-- Side-by-Side Comparison -->
-      <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">The Comparison Falls Apart</div>
+      <div data-label data-row="Where the comparison falls apart" style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">The Comparison Falls Apart</div>
 
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -4599,7 +4574,7 @@
       <div class="neon-divider"></div>
 
       <!-- The Real Lesson -->
-      <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">The Real Lesson</div>
+      <div data-label data-row="The real lesson" style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">The Real Lesson</div>
 
       <p class="body-text">Here's what's ironic: the people who compare Bitcoin to tulips are actually making an argument <strong style="color:var(--orange);">for</strong> Bitcoin, not against it. Tulip Mania teaches us that assets without <strong style="color:#f87171;">mathematical scarcity</strong>, <strong style="color:#f87171;">utility</strong>, and <strong style="color:#f87171;">a decentralized network</strong> eventually collapse. Bitcoin has all three. It's the anti-tulip.</p>
 
@@ -4641,7 +4616,7 @@
     <!-- ════ THE QUANTUM QUESTION ════ -->
     <div class="section-content" id="sec-quantum">
       <h2 class="section-title">&#9883;&#65039; <span class="glow-text">The Quantum Question</span></h2>
-      <div class="section-subtitle">// Will quantum computers break Bitcoin? (Not yet, and here's the plan.)  ·  ~5 min read</div>
+      <div class="section-subtitle">// Will quantum computers break Bitcoin? (Not yet, and here's the plan.)</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>how real the quantum threat is, and what would be done about it.</div>
       <!-- Section illustration: Quantum vs Bitcoin -->
       <div style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.15);">
@@ -4688,8 +4663,6 @@
       </div>
 
       <p class="body-text">Every few months, a headline screams: <em>"Quantum computers will destroy Bitcoin!"</em> It gets clicks. It generates fear. And it's based on a fundamental misunderstanding of where quantum computing actually is versus where it would need to be.</p>
-
-      <p class="body-text">Let's break it down with real numbers.</p>
 
       <!-- ── The Gap ── -->
       <div class="glass p-5 my-6" style="border:2px solid rgba(96,165,250,0.3);">
@@ -4850,7 +4823,7 @@
     <!-- ════ THE CASE AGAINST BITCOIN ════ -->
     <div class="section-content" id="sec-caseagainst">
       <h2 class="section-title">&#9876;&#65039; <span class="glow-text">The Case Against Bitcoin</span></h2>
-      <div class="section-subtitle">// The strongest arguments against Bitcoin, presented at full strength  ·  ~7 min read</div>
+      <div class="section-subtitle">// The strongest arguments against Bitcoin, presented at full strength</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>the strongest honest arguments against owning bitcoin.</div>
 
       <p class="body-text">Every other page on this site makes the case <em>for</em> Bitcoin. This one does the opposite, and it does it honestly. No strawmen, no "myths to debunk." These are the six strongest arguments against Bitcoin, presented the way a smart critic would present them. Some of them are partly right. If your conviction cannot survive this page, it was never conviction.</p>
@@ -4916,10 +4889,10 @@
         </div>
       </div>
 
-      <div class="glass p-5 my-6 text-center">
+      <div data-row="Optional quiz: the honest skeptic" class="glass p-5 my-6 text-center">
         <div class="text-sm font-bold mb-2" style="color:var(--orange);">&#127919; Interactive: The Honest Skeptic</div>
         <p style="color:var(--text3);font-size:13px;margin:0 auto 16px;max-width:440px;line-height:1.6;">Five criticisms, one question each: is it overstated, fair, or understated? See how your judgment compares with the evidence.</p>
-      <div class="inline-demo" data-demo="caseagainst"></div>
+      <div class="inline-demo" data-demo="caseagainst" data-optional></div>
       </div>
 
       <div class="neon-divider" style="margin-top:40px;"></div>
@@ -4936,7 +4909,7 @@
     <!-- ════ BITCOIN vs GOLD ════ -->
     <div class="section-content" id="sec-goldvsbtc">
       <h2 class="section-title">&#129351; <span class="glow-text">Bitcoin vs Gold</span></h2>
-      <div class="section-subtitle">// Measuring digital scarcity against 5,000 years of physical scarcity  ·  ~6 min read</div>
+      <div class="section-subtitle">// Measuring digital scarcity against 5,000 years of physical scarcity</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>where bitcoin beats gold and where it does not.</div>
 
       <!-- Section illustration: Gold vs Bitcoin -->
@@ -4970,12 +4943,12 @@
 
       <p class="body-text">Every culture that has ever kept records - Sumer, Egypt, Lydia, Rome, the Islamic caliphates, imperial China, the British Empire - eventually converged on <strong style="color:var(--orange);">gold</strong> as its benchmark money. Not because kings decreed it. Because gold, uniquely among the hundred-plus elements on the periodic table, happens to be rare, durable, divisible, fungible, and hard to counterfeit. It is the only asset that has held its purchasing power across every collapse, every empire, every currency experiment. An ounce of gold bought a decent toga in Caesar's Rome, a tailored suit in 1920s London, and a tailored suit today. That isn't a coincidence - it's the consequence of physics.</p>
 
-      <div class="inline-demo" data-demo="goldvsbtc"></div>
+      <div class="inline-demo" data-demo="goldvsbtc" data-optional data-row="Optional quiz: gold or bitcoin?"></div>
 
       <div class="neon-divider"></div>
 
       <!-- Why Gold Won -->
-      <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">Why Gold Ruled for 5,000 Years</div>
+      <div data-label data-row="Why gold ruled for 5,000 years" style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">Why Gold Ruled for 5,000 Years</div>
 
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px;">
         <div style="background:rgba(245,158,11,0.04);border:1px solid rgba(245,158,11,0.15);border-radius:10px;padding:14px;">
@@ -5009,7 +4982,7 @@
       <div class="neon-divider"></div>
 
       <!-- Side-by-Side: Property Comparison -->
-      <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">How Bitcoin Competes on Every Property</div>
+      <div data-label data-row="How bitcoin compares, property by property" style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">How Bitcoin Competes on Every Property</div>
 
       <div style="display:flex;flex-direction:column;gap:8px;">
         <!-- Scarcity -->
@@ -5098,7 +5071,7 @@
         </div>
       </div>
 
-      <div class="highlight-box" style="border-left-color:#f87171;background:rgba(248,113,113,0.06);margin-top:24px;">
+      <div data-row="The day the US took the gold" class="highlight-box" style="border-left-color:#f87171;background:rgba(248,113,113,0.06);margin-top:24px;">
         <span class="font-bold" style="color:#f87171;">The story gold investors don't like to remember.</span> On April 5, 1933, President Roosevelt signed Executive Order 6102, making it <em>illegal for American citizens to own gold</em>. Every person had to surrender their gold to the Federal Reserve at $20.67 per ounce. After the government collected it, they revalued gold to $35 per ounce, a 69% overnight devaluation of every citizen who complied. This was legal. It happened in the United States. And it could not happen to twelve words memorized in your head.
       </div>
 
@@ -5107,15 +5080,15 @@
       <div class="neon-divider"></div>
 
       <!-- Measuring in Gold -->
-      <div style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">Why You Should Measure Bitcoin in Gold, Not Dollars</div>
+      <div data-label data-row="Why measure bitcoin in gold" style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:16px;">Why You Should Measure Bitcoin in Gold, Not Dollars</div>
 
-      <div class="glass p-5 my-4" style="border-left:3px solid var(--orange);">
+      <div data-with class="glass p-5 my-4" style="border-left:3px solid var(--orange);">
         <div class="text-sm font-bold mb-3" style="color:var(--orange);">&#128202; The problem with pricing Bitcoin in USD</div>
         <p class="body-text" style="margin-bottom:10px;">When you look at a Bitcoin chart in dollars, you are measuring two things that are <em>both moving</em>. Bitcoin's purchasing power is changing - and the dollar's purchasing power is silently being debased underneath it. Since 2020 alone, roughly <strong style="color:#f87171;">40% of all dollars that have ever existed</strong> were created.<sup><a href="#ref-10" style="color:var(--orange);text-decoration:none;font-size:12px;">[10]</a></sup> A rising BTC/USD chart exaggerates Bitcoin's real gains, because part of the rise is just the ruler shrinking.</p>
         <p class="body-text" style="margin-bottom:0;">It's like trying to measure a child's height with a rubber yardstick that stretches every year. You can't tell how tall they really are.</p>
       </div>
 
-      <div class="glass p-5 my-4" style="border-left:3px solid var(--orange);">
+      <div data-with class="glass p-5 my-4" style="border-left:3px solid var(--orange);">
         <div class="text-sm font-bold mb-3" style="color:var(--orange);">&#129351; Gold is the closest thing we have to a stable ruler</div>
         <p class="body-text" style="margin-bottom:10px;">Gold isn't perfect, but it is the strongest money humans have ever used, and <strong style="color:var(--orange);">no one can make meaningfully more of it</strong>. Its supply grows ~1.5% a year whether the Fed is printing or not. Pricing Bitcoin in ounces of gold strips out almost all of the inflation, interest-rate games, and currency debasement that muddy a BTC/USD chart. What's left is something much closer to <em>pure monetary adoption</em>: how many ounces of the hardest physical money in history is the market willing to pay for one unit of the hardest digital money ever created?</p>
         <p class="body-text" style="margin-bottom:0;">That ratio - <strong style="color:var(--orange);">BTC priced in ounces of gold</strong> - is the cleanest single chart for tracking Bitcoin's progress as money. It tells you whether Bitcoin is genuinely gaining monetary ground against the reigning champion, not just floating up on a rising tide of freshly printed dollars.</p>
@@ -5162,7 +5135,7 @@
       </div>
 
       <!-- The mental model -->
-      <div style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:24px 20px;margin:20px 0;">
+      <div data-with style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:24px 20px;margin:20px 0;">
         <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;color:var(--orange);">&#128161; The mental model to carry with you</div>
         <p style="font-size:13px;color:var(--text2);line-height:1.7;margin:0 0 10px 0;">Bitcoin is competing to be the world's apex monetary asset. The incumbent is gold - an <strong style="color:var(--orange);">~$18 trillion</strong><sup><a href="#ref-38" style="color:var(--orange);text-decoration:none;font-size:12px;">[38]</a></sup> market that has held that title for five millennia. If Bitcoin is succeeding, you should see it gaining ground on gold, not just on depreciating fiat.</p>
         <p style="font-size:13px;color:var(--text2);line-height:1.7;margin:0;">Every time you see the BTC/USD price jump, ask the cleaner question: <strong style="color:var(--orange);">"How many ounces of gold does one Bitcoin buy now, versus a year ago?"</strong> That number tells you whether the world is genuinely reallocating its hardest money from the old standard to the new one - or whether you're just watching dollars melt in real time.</p>
@@ -5350,15 +5323,15 @@
     <!-- ════ THE SCAM DRILL ════ -->
     <div class="section-content" id="sec-scamdrill">
       <h2 class="section-title">&#127907; <span class="glow-text">The Scam Drill</span></h2>
-      <div class="section-subtitle">// The #1 way beginners lose bitcoin is not hacking. It is being asked nicely  ·  ~8 min drill</div>
+      <div class="section-subtitle">// The #1 way beginners lose bitcoin is not hacking. It is being asked nicely</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>how to recognise a scam before it costs you.</div>
 
       <p class="body-text">Nobody breaks Bitcoin's cryptography. They break YOU - with urgency, authority, and greed. Billions of dollars are stolen every year through messages exactly like the ones below.<sup><a href="#ref-58" style="color:var(--orange);text-decoration:none;font-size:12px;">[58]</a></sup> Some of these are scams. Some are legitimate. Your job: tell them apart, before it costs you.</p>
 
-      <div id="scamGame"></div>
-      <div id="scamScore" class="demo-result hidden" aria-live="polite"></div>
+      <div data-keep id="scamGame"></div>
+      <div data-keep id="scamScore" class="demo-result hidden" aria-live="polite"></div>
 
-      <div class="highlight-box" style="margin:32px 0;">
+      <div data-keep class="highlight-box" style="margin:32px 0;">
         <div class="text-sm font-bold mb-2" style="color:var(--orange);">&#128274; The five red flags, forever</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.9;">
           1. <strong>Anyone asking for your seed phrase is a thief.</strong> No exceptions, no support teams, no "validations."<br/>
@@ -5649,7 +5622,7 @@
       <p class="body-text">The blockchain grows by one block roughly every 10 minutes, 24/7, forever. Each block contains hundreds or thousands of transactions. As of 2026, the blockchain is hundreds of gigabytes<sup><a href="#ref-31" style="color:var(--orange);text-decoration:none;font-size:12px;">[31]</a></sup> and contains billions of transactions - all permanently, immutably, and transparently recorded.</p>
 
       <!-- ── Live Blockchain Explorer CTA ── -->
-      <div class="glass p-5 my-5" style="border:2px solid var(--orange);text-align:center;">
+      <div data-row="See the real blockchain right now" class="glass p-5 my-5" style="border:2px solid var(--orange);text-align:center;">
         <div style="font-size:28px;margin-bottom:8px;">&#9939;</div>
         <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;margin-bottom:8px;">Want to See the Blockchain Right Now?</div>
         <p style="font-size:13px;color:var(--text2);line-height:1.7;max-width:500px;margin:0 auto 16px;">You can watch Bitcoin blocks being mined in real-time, see every transaction ever made, and explore the mempool (the waiting room for unconfirmed transactions). It's all public, all transparent, all the time.</p>
@@ -6298,7 +6271,7 @@
     <!-- ════ PRIVATE KEYS ════ -->
     <div class="section-content" id="sec-privatekeys">
       <h2 class="section-title">&#128374; <span class="glow-text">Private Keys</span></h2>
-      <div class="section-subtitle">// The secret that controls everything  ·  ~4 min read</div>
+      <div class="section-subtitle">// The secret that controls everything</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>what a private key is and why randomness is everything.</div>
       <!-- Section illustration: Private key security visualization -->
       <div style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.15);">
@@ -6517,7 +6490,7 @@
 
       <p class="body-text">The network is <strong style="color:var(--orange);">Signet</strong>, Bitcoin's official test network.<sup><a href="#ref-57" style="color:var(--orange);text-decoration:none;font-size:12px;">[57]</a></sup> It runs the same software, the same cryptography, and the same rules as Bitcoin - but its coins are free and worthless by design. That makes it the perfect gym: real weights, zero risk.</p>
 
-      <div class="highlight-box" style="border-color:rgba(248,113,113,0.4);margin:24px 0;">
+      <div data-keep class="highlight-box" style="border-color:rgba(248,113,113,0.4);margin:24px 0;">
         <div class="text-sm font-bold mb-2" style="color:#f87171;">&#9888;&#65039; The two rules of the lab</div>
         <div style="font-size:13px;color:var(--text2);line-height:1.8;">
           1. Test coins only. The wallet you create here is for Signet. <strong>Never send real bitcoin to it.</strong><br/>
@@ -6637,7 +6610,7 @@
 
       <p class="body-text">Bitcoin has no CEO, no board of directors, no foundation with veto power. Yet its code has been upgraded dozens of times since 2009. How? Through a process called <strong style="color:var(--orange);">rough consensus</strong> - a messy, slow, beautiful system where changes only happen when nearly everyone agrees.</p>
 
-      <div class="inline-read" data-read="consensus"></div>
+      <div data-row="What SegWit and Taproot changed" class="inline-read" data-read="consensus"></div>
 
       <p class="body-text">Most tech companies push updates overnight. Bitcoin's upgrade process is <em>deliberately</em> slow and conservative. That's not a bug - it's what makes it trustworthy as a monetary protocol.</p>
 
@@ -6841,7 +6814,7 @@
     <!-- ════ LIGHTNING NETWORK ════ -->
     <div class="section-content" id="sec-lightning">
       <h2 class="section-title">&#9889; <span class="glow-text">The Lightning Network</span></h2>
-      <div class="section-subtitle">// Bitcoin's instant payment layer  ·  ~4 min read</div>
+      <div class="section-subtitle">// Bitcoin's instant payment layer</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>how Bitcoin can handle everyday payments.</div>
       <!-- Section illustration: Layer 1 and Layer 2 -->
       <div style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.15);">
@@ -7040,7 +7013,7 @@
     <!-- ════ AM I TOO LATE? ════ -->
     <div class="section-content" id="sec-toolate">
       <h2 class="section-title">&#9203; <span class="glow-text">Am I Too Late?</span></h2>
-      <div class="section-subtitle">// Bitcoin's market cap is still a rounding error  ·  ~5 min read</div>
+      <div class="section-subtitle">// Bitcoin's market cap is still a rounding error</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>how to think about whether you have missed it.</div>
       <!-- Section illustration: Bitcoin tiny slice vs global assets -->
       <div style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.15);">
@@ -7070,7 +7043,7 @@
 
       <p class="body-text">People have been saying "it's too late to buy Bitcoin" since it was <strong style="color:var(--orange);">$1</strong>. Then $100. Then $1,000. Then $10,000. Every time, they were wrong. Here's why that might still be true today.</p>
 
-      <div class="highlight-box" style="border-left-color:var(--orange);">
+      <div data-row="Where are we on the adoption curve?" class="highlight-box" style="border-left-color:var(--orange);">
         <span class="font-bold" style="color:var(--orange);">Where are we on the adoption curve?</span> Less than 5% of the global population holds any Bitcoin. For comparison, the internet hit 5% adoption around 1997. Email hit 5% around 1995. Smartphones hit 5% around 2008. In each case, the next decade brought 50%+ adoption. If Bitcoin follows the same S-curve, you are reading this at the equivalent of dial-up internet. The infrastructure is being built. The institutions are arriving. But the average person has not yet bought their first satoshi.
       </div>
 
@@ -7154,7 +7127,7 @@
         <div class="text-xs mt-3" style="color:var(--muted);text-align:center;">Bitcoin is the thin orange line. It hasn't even started yet.</div>
       </div>
 
-      <p class="body-text">Think about that. Every other asset on this list has serious drawbacks as a store of value:</p>
+      <p data-with class="body-text">Think about that. Every other asset on this list has serious drawbacks as a store of value:</p>
 
       <!-- ── Why Bitcoin beats each asset ── -->
       <div class="glass p-5 my-6">
@@ -7254,7 +7227,7 @@
         </div>
       </div>
 
-      <p class="body-text">Even the "Digital Gold" scenario - where Bitcoin simply matches gold's market cap - puts the price at roughly <strong style="color:var(--orange);">$450,000 per coin</strong>. And that's the <em>conservative</em> case. Gold can't do what Bitcoin does. It can't be sent over the internet, programmed into smart contracts, or divided into 100 million pieces.</p>
+      <p data-with class="body-text">Even the "Digital Gold" scenario - where Bitcoin simply matches gold's market cap - puts the price at roughly <strong style="color:var(--orange);">$450,000 per coin</strong>. And that's the <em>conservative</em> case. Gold can't do what Bitcoin does. It can't be sent over the internet, programmed into smart contracts, or divided into 100 million pieces.</p>
 
       <p class="body-text">Michael Saylor puts it simply: <em style="color:var(--orange-bright);">"Bitcoin is a swarm of cyber hornets serving the goddess of wisdom, feeding on the fire of truth, exponentially growing ever smarter, faster, and stronger behind a wall of encrypted energy."</em> Dramatic? Sure. But the math checks out. Every dollar that flows out of inferior stores of value and into Bitcoin reprices it higher - and there are <strong>hundreds of trillions</strong> of dollars in assets with worse properties than Bitcoin.</p>
 
@@ -7268,7 +7241,7 @@
     <!-- ════ A ₿IT NEW PERSPECTIVE ════ -->
     <div class="section-content" id="sec-perspective">
       <h2 class="section-title">&#127775; <span class="glow-text">A &#8383;it New Perspective</span></h2>
-      <div class="section-subtitle">// What happens when saving is rewarded again  ·  ~5 min read</div>
+      <div class="section-subtitle">// What happens when saving is rewarded again</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>what changes when money holds its value.</div>
       <!-- Section illustration: Two contrasting monetary futures -->
       <div style="margin:24px 0;border-radius:16px;overflow:hidden;border:1px solid rgba(245,158,11,0.15);">
@@ -7328,13 +7301,14 @@
 
       <div class="neon-divider"></div>
 
+      <div class="inline-demo" data-demo="perspective"></div>
+
       <!-- Completion celebration -->
-      <div style="text-align:center;padding:32px 0 16px;">
+      <div data-keep style="text-align:center;padding:32px 0 16px;">
         <div style="font-size:48px;margin-bottom:12px;" id="perspectiveCelebration" aria-hidden="true">&#127775;</div>
         <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:8px;">You did it. <span class="glow-text">You're no longer just a &#8383;it curious.</span></div>
         <p style="color:var(--text3);font-size:14px;max-width:480px;margin:0 auto 24px;line-height:1.7;">You now understand money, Bitcoin, and the cryptography that powers it - from first principles. That puts you ahead of almost everyone.</p>
       </div>
-      <div class="inline-demo" data-demo="perspective"></div>
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>If money cannot be diluted, saving is rewarded and long-term planning makes sense again. That is the case for Bitcoin in one sentence, and it is why people care about it beyond the price.</p></div>
 
     </div>
@@ -7541,7 +7515,7 @@
       </div>
 
       <p class="body-text">Every "$1 = 1,309 BTC" and every lost hard drive is a reminder that we're still in the early chapters of this story. The protocol is 17 years old. The dollar is 250. Gold is 5,000. Bitcoin is just getting started.</p>
-      <div class="inline-demo" data-demo="lore"></div>
+      <div class="inline-demo" data-demo="lore" data-optional data-row="Optional quiz: Bitcoin history"></div>
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>Bitcoin has a history as well as a design: the pizzas, the lost hard drive, the first transaction to Hal Finney. The stories carry the culture that keeps the rules from being bent.</p></div>
 
     </div>

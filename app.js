@@ -1194,25 +1194,6 @@ document.getElementById('modalOverlay').addEventListener('click', function(e){
 });
 document.getElementById('modalCloseBtn').addEventListener('click', closeModalDirect);
 
-// Quick Check answer handling (delegated - survives modal content swaps)
-document.getElementById('modalContent').addEventListener('click', function(e){
-  const btn = e.target.closest('.qc-opt');
-  if(!btn || btn.disabled) return;
-  const box = btn.closest('#quickCheck');
-  const ok = btn.dataset.ok === '1';
-  box.querySelectorAll('.qc-opt').forEach(function(b){
-    b.disabled = true;
-    b.style.cursor = 'default';
-    if(b.dataset.ok === '1'){ b.style.borderColor = '#4ade80'; b.style.color = '#4ade80'; b.style.background = 'rgba(74,222,128,0.08)'; }
-  });
-  if(!ok){ btn.style.borderColor = '#f87171'; btn.style.color = '#f87171'; btn.style.background = 'rgba(248,113,113,0.08)'; }
-  const ex = box.querySelector('.qc-explain');
-  ex.classList.remove('hidden');
-  ex.style.background = ok ? 'rgba(74,222,128,0.06)' : 'rgba(248,113,113,0.06)';
-  ex.style.border = '1px solid ' + (ok ? 'rgba(74,222,128,0.35)' : 'rgba(248,113,113,0.35)');
-  ex.innerHTML = (ok ? '<strong style="color:#4ade80;">Correct.</strong> ' : '<strong style="color:#f87171;">Not quite.</strong> ') + box.dataset.why;
-});
-
 function closeModalDirect(){
   const overlay = document.getElementById('modalOverlay');
   if(!overlay.classList.contains('open')) return;
@@ -1283,7 +1264,7 @@ function sha256Hex(str){
 // ═══════════════════════════════════════
 //   MODAL CONTENT GENERATOR
 // ═══════════════════════════════════════
-// ── Quick Check: one retrieval question at the end of each core demo ──
+// ── Quick checks: questions that feed the final exam pool ──
 const quickChecks = {
   mining: {q:'Your laptop found a winning nonce after 80,000 tries. Why can everyone else trust it instantly?', ok:'Anyone can recompute one hash and see it matches - verifying is free, only finding was expensive', wrong:['The mining pool vouches for it','Bitcoin HQ signs off on each block'], why:'Proof of work is expensive to produce but nearly free to verify. That asymmetry is the entire trick: no trust needed, just one SHA-256 computation.'},
   blockchain: {q:'You secretly edit block #1 in a 5-block chain. What do the other nodes see?', ok:'Blocks 1 through 5 all become invalid on your copy - and their copies are untouched', wrong:['Only block #1 shows as modified','Nothing, if you re-mine block #1 quickly'], why:'Each block locks in the hash of the one before it, so one edit cascades through every later block - and you only ever edited YOUR copy. Everyone else still holds the original.'},
@@ -1299,21 +1280,6 @@ const quickChecks = {
   caseagainst: {q:'A friend asks how much of their savings to put into Bitcoin. Best answer?', ok:'Only what they can watch drop 70% without flinching - drawdowns like that have happened four times', wrong:['Everything - it only goes up over four-year cycles','Nothing - it is guaranteed to go to zero'], why:'Both extremes ignore the evidence. Bitcoin has recovered from four crashes above 75%, and it has also never promised it will again. Position sizing IS the risk management.'},
   locks: {q:'What actually enforces that only your key can spend your coins?', ok:'Mathematics, checked identically by every node - not any person or company', wrong:['The wallet company holds them for you','Miners decide who owns what'], why:'A coin is locked by a script. Spending requires a signature that satisfies it, and every node verifies the math independently. Ownership is enforced by computation, not custody.'}
 };
-function quickCheckHTML(section){
-  const qc = quickChecks[section];
-  if(!qc) return '';
-  const opts = [{t: qc.ok, ok: true}].concat(qc.wrong.map(function(w){ return {t: w, ok: false}; }));
-  opts.sort(function(){ return Math.random() - 0.5; });
-  return '<div class="demo-step" id="quickCheck" data-why="' + qc.why.replace(/"/g, '&quot;') + '" style="margin-top:18px;border-color:rgba(167,139,250,0.45);">'
-    + '<div style="font-size:13px;font-weight:700;color:#a78bfa;font-family:Syne,sans-serif;letter-spacing:.1em;margin-bottom:8px;">🧠 QUICK CHECK</div>'
-    + '<div style="font-size:14px;color:var(--text);font-weight:600;line-height:1.5;margin-bottom:12px;">' + qc.q + '</div>'
-    + '<div style="display:grid;gap:8px;">'
-    + opts.map(function(o){ return '<button class="qc-opt demo-btn demo-btn-ghost" data-ok="' + (o.ok ? '1' : '0') + '" style="font-size:13px;padding:12px 14px;text-align:left;justify-content:flex-start;line-height:1.45;">' + o.t + '</button>'; }).join('')
-    + '</div>'
-    + '<div class="qc-explain demo-desc hidden" style="padding:12px 14px;border-radius:10px;margin-top:10px;line-height:1.6;"></div>'
-    + '</div>';
-}
-
 function getModalContent(section){
   const contents = {
     money: `
@@ -1887,7 +1853,7 @@ function getModalContent(section){
         </div>
       </div>`
   };
-  return contents[section] ? contents[section] + quickCheckHTML(section) : '<p>Coming soon!</p>';
+  return contents[section] || '<p>Coming soon!</p>';
 }
 
 // ═══════════════════════════════════════
@@ -4645,8 +4611,8 @@ document.getElementById('certDownloadBtn')?.addEventListener('click', function()
   MSGS.sort(function(){ return Math.random() - 0.5; });
   MSGS.forEach(function(m, i){
     const card = document.createElement('div');
-    card.className = 'demo-step' + (i === 0 ? ' active' : '');
-    card.innerHTML = '<div style="font-size:13px;color:var(--muted);font-family:Space Mono,monospace;margin-bottom:6px;">' + m.from + '</div>'
+    card.className = 'demo-step active' + (i === 0 ? '' : ' hidden');
+    card.innerHTML = '<div style="font-size:14px;color:var(--orange);font-weight:700;margin-bottom:8px;">Message ' + (i + 1) + ' of ' + MSGS.length + '</div><div style="font-size:13px;color:var(--muted);font-family:Space Mono,monospace;margin-bottom:6px;">' + m.from + '</div>'
       + '<div style="padding:14px;border-radius:10px;background:rgba(0,0,0,0.35);border:1px solid var(--glass-border);font-size:13px;color:var(--text);line-height:1.7;margin-bottom:12px;">' + m.msg + '</div>'
       + '<div style="display:grid;gap:8px;grid-template-columns:1fr 1fr;">'
       + '<button class="sd-opt demo-btn demo-btn-red" data-v="scam" style="font-size:13px;padding:12px;">🚨 Scam</button>'
@@ -4667,12 +4633,17 @@ document.getElementById('certDownloadBtn')?.addEventListener('click', function()
         why.style.background = correct ? 'rgba(74,222,128,0.06)' : 'rgba(248,113,113,0.06)';
         why.style.border = '1px solid ' + (correct ? 'rgba(74,222,128,0.35)' : 'rgba(248,113,113,0.35)');
         why.innerHTML = '<strong style="color:' + (correct ? '#4ade80' : '#f87171') + ';">' + (correct ? 'Correct - ' : 'Missed it - ') + (m.scam ? 'SCAM.' : 'LEGITIMATE.') + '</strong> ' + m.why;
-        if(idx === MSGS.length){
+        if(idx < MSGS.length){
+          const next = document.createElement('button');
+          next.type = 'button'; next.className = 'demo-btn sd-next'; next.style.cssText = 'width:100%;margin-top:12px;'; next.innerHTML = 'Next message &rarr;';
+          next.addEventListener('click', function(){ card.classList.add('hidden'); card.nextElementSibling.classList.remove('hidden'); });
+          card.appendChild(next);
+        } else {
           const sc = document.getElementById('scamScore');
           sc.classList.remove('hidden');
           sc.className = 'demo-result ' + (right >= 7 ? 'demo-result-ok' : 'demo-result-fail');
           sc.innerHTML = '<div class="demo-result-title">' + right + ' / ' + MSGS.length + ' caught</div><div class="demo-result-detail">'
-            + (right === MSGS.length ? 'Perfect. You are harder to rob than 99% of the internet.' : right >= 7 ? 'Strong. Review the ones you missed - real scammers only need you to miss once.' : 'This drill just saved you real money. Read every explanation above, then run it again - in the wild there are no second chances.')
+            + (right === MSGS.length ? 'Perfect. You are harder to rob than 99% of the internet.' : right >= 7 ? 'Strong. Review the ones you missed - real scammers only need you to miss once.' : 'This drill just saved you real money. Reload the page and run it again - in the wild there are no second chances.')
             + '</div>';
         }
       });
