@@ -1,8 +1,8 @@
 // A Bit Curious - offline support.
 // HTML and scripts: network first (so a deploy is picked up immediately),
 // falling back to cache when offline. Fonts and images: cache first.
-const CACHE = 'abc-v2';
-const SHELL = ['/', '/app.js', '/js/engage.js', '/js/demos.js', '/js/figures.js', '/manifest.webmanifest',
+const CACHE = 'abc-v3';
+const SHELL = ['/', '/app.js', '/js/engage.js', '/js/demos.js', '/js/labs.js', '/js/opening.js', '/js/figures.js', '/manifest.webmanifest',
   '/fonts/inter-latin-400-normal.woff2', '/fonts/inter-latin-500-normal.woff2',
   '/fonts/syne-latin-700-normal.woff2', '/fonts/syne-latin-800-normal.woff2',
   '/fonts/space-mono-latin-400-normal.woff2', '/fonts/space-mono-latin-700-normal.woff2'];

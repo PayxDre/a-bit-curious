@@ -121,7 +121,114 @@ async function labs(browser, base){
       return body && body.textContent.trim().length > 40;
     }, id, { timeout: 5000 }).then(() => true, () => false);
     check(ok, 'lab did not load: ' + id);
+    // A fixed-height card with taller contents spills over its neighbours and cannot be read
+    const spill = await page.evaluate(function(i){
+      const host = document.querySelector('#sec-' + i + ' .inline-demo'), skip = host.querySelector('.lab-skip');
+      if(skip) skip.click();
+      return Array.from(host.querySelectorAll('.lab-body *')).filter(function(e){ const c = getComputedStyle(e); return e.clientHeight > 20 && c.overflowY === 'visible' && c.display !== 'inline' && (e.scrollHeight - e.clientHeight > 14 || e.scrollWidth - e.clientWidth > 8); }).map(e => e.id || e.className).slice(0, 3);
+    }, id);
+    check(!spill.length, id + ': contents spill out of ' + spill);
   }
+  await page.context().close();
+}
+
+const skipTo = async function(page, id){
+  await page.evaluate(i => showSection(i), id);
+  await page.waitForSelector('#sec-' + id + ' .lab-body *', { state: 'attached' });
+  await page.evaluate(function(i){ const s = document.querySelector('#sec-' + i + ' .lab-skip'); if(s) s.click(); }, id);
+};
+
+// The homepage opening plays from start to finish, and Escape leaves it
+async function opening(browser, base){
+  const page = await open(browser, base, { phone: true });
+  await page.click('#openingPlay');
+  const next = () => page.click('#opening .op-1');
+  await next();
+  for(let i = 0; i < 6; i++) await next();
+  const left = await page.locator('.op-basket svg:not(.gone)').count();
+  check(left === 9, 'opening: ' + left + ' of 20 items left after printing');
+  await next(); await next();
+  check(/said no/.test(await page.textContent('.op-text')), 'opening: bitcoin could be printed');
+  await next(); await next();
+  await page.waitForSelector('.op-chain .won', { timeout: 60000 });
+  check(/^0000/.test(await page.textContent('.op-hash')), 'opening: block hash has no proof of work');
+  await next(); await next();
+  check((await state(page)).active === 'sec-money' && !(await page.locator('#opening').count()), 'opening: did not hand over to the first lesson');
+  await page.evaluate(() => showSection('welcome'));
+  await page.click('#openingPlay'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Escape');
+  check((await state(page)).active === 'sec-welcome' && !(await page.locator('#opening').count()), 'opening: keyboard leaked into the page behind');
+  await page.context().close();
+}
+
+// One payment, key to block, in lesson order, then the finish and the certificate
+async function payment(browser, base){
+  const page = await open(browser, base, {});
+  const steps = () => page.evaluate(() => JOURNEY.filter(s => engage.journey[s.k]).map(s => s.k).join());
+  await skipTo(page, 'network'); await page.click('#netDoubleSpendBtn');
+  check(await steps() === '', 'payment: sent before it existed');
+  await skipTo(page, 'keys'); await page.click('#seedShuffleBtn');
+  await page.waitForFunction(() => engage.journey.addr);
+  await skipTo(page, 'transactions');
+  await page.evaluate(function(){
+    const coins = Array.from(document.querySelectorAll('#txCoins .demo-coin'));
+    coins.forEach(function(c){ if(/0\.(18|22)/.test(c.textContent)) c.click(); });
+    const ch = document.getElementById('txChange'); ch.value = '0.0995'; ch.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('broadcastTxBtn').click();
+  });
+  await page.waitForFunction(() => engage.journey.tx, null, { timeout: 15000 });
+  await skipTo(page, 'signatures'); await page.waitForTimeout(300); await page.click('#signMsgBtn');
+  await page.waitForFunction(() => engage.journey.sig);
+  await skipTo(page, 'network'); await page.click('#netDoubleSpendBtn');
+  await skipTo(page, 'mining'); await page.click('#mineBtn');
+  await page.waitForSelector('#mineResult:not(.hidden)', { timeout: 60000 });
+  await page.waitForTimeout(100);
+  check(await steps() === 'key,addr,tx,sig,sent,block', 'payment: finished with ' + await steps());
+  check(/^0000/.test(await page.evaluate(() => engage.journey.blockHash || '')), 'payment: block hash was not kept');
+  check(/Locked in a block/.test(await page.textContent('#sec-mining .slip-stamp')), 'payment: slip does not show the block');
+  check(!(await page.evaluate(() => courseState().complete)), 'course counted as finished without the labs or exam');
+  await page.evaluate(function(){
+    sectionOrder.forEach(s => abcVisited.add(s)); checkCompletion();
+  });
+  check(!(await page.locator('#abcCloseCardBtn').count()), 'opening every page still counts as finishing');
+  await page.evaluate(function(){
+    document.querySelectorAll('.inline-demo').forEach(h => { engage.done[h.dataset.demo] = true; });
+    localStorage.setItem('abc_exam_v1', JSON.stringify({ passed: true, score: 24, date: '2026-12-21' })); checkCompletion();
+  });
+  check(await page.locator('#abcCloseCardBtn').count() === 1, 'finishing everything did not count');
+  await page.click('#abcCloseCardBtn');
+  await page.evaluate(() => { showSection('finalexam'); document.getElementById('certArea').classList.remove('hidden'); });
+  check(await page.locator('#finishCard li.ok').count() === 3, 'finish card is not all ticked');
+  await page.click('#certMintBtn'); await page.waitForSelector('#certOutput:not(.hidden)');
+  check((await page.textContent('#certHash')).length === 64, 'certificate has no ID');
+  await page.context().close();
+}
+
+// The rebuilt labs reach their endings
+async function play(browser, base){
+  const page = await open(browser, base, { phone: true });
+  const text = s => page.textContent(s);
+  await skipTo(page, 'fiatgraveyard');
+  for(let i = 0; i < 7; i++) await page.click('[data-c=print]');
+  check(/currency is dead/.test(await text('#cbEvent')), 'central bank: always printing should kill the currency');
+  await page.click('#cbAgain');
+  for(let i = 0; i < 5; i++) await page.click('[data-c=tax]');
+  check(/Voted out/.test(await text('#cbEvent')), 'central bank: always taxing should lose the voters');
+  await skipTo(page, 'blockchain'); await page.click('#fgSteal');
+  check(await page.locator('.fg-block.bad').count() === 4, 'blockchain: one edit should break blocks 2 to 5');
+  check(await page.locator('.fg-block button:visible').count() === 1, 'blockchain: only the first broken block can be redone');
+  for(let i = 0; i < 4; i++){ await page.click('.fg-block button:not(.hidden)'); await page.waitForFunction(() => !document.querySelector('.fg-block.work')); }
+  check(await page.locator('.fg-block.bad').count() === 0 && /Carol keeps/.test(await text('#fgMsg')), 'blockchain: a full forgery should still lose');
+  await skipTo(page, 'lightning'); await page.click('#lnOpen'); await page.waitForSelector('#lnPay1', { state: 'visible' });
+  await page.click('#lnPay10'); await page.waitForTimeout(400); await page.click('#lnRefund'); await page.click('#lnClose');
+  await page.waitForFunction(() => /Settled/.test(document.getElementById('lnMsg').textContent));
+  check(/82,000/.test(await text('#lnYou')) && await text('#lnCount') === '11' && await text('#lnChain') === '2', 'lightning: wrong balances ' + await text('#lnYou') + ' ' + await text('#lnCount') + ' ' + await text('#lnChain'));
+  await skipTo(page, 'attackvectors'); await page.click('#avGo'); await page.waitForSelector('#avGo:not([disabled])', { timeout: 60000 });
+  check(/got away|ran out/.test(await text('#avMsg')), 'attack: no ending');
+  const odds = await page.evaluate(function(){ let w = 0; for(let i = 0; i < 40000; i++) if(attackRun(0.3, 2)) w++; return [w / 40000, attackerSuccess(0.3, 2), attackRun(0.55, 6)]; });
+  check(Math.abs(odds[0] - odds[1]) < 0.04 && odds[2], 'attack: simulation is far from the whitepaper: ' + odds);
+  check(await page.evaluate(() => labStops.length) > 0, 'labs do not register their timers');
+  await page.evaluate(() => showSection('welcome')); await page.waitForTimeout(100);
+  check(await page.evaluate(() => labStops.length) === 0, 'lab timers keep running after leaving');
   await page.context().close();
 }
 
@@ -143,7 +250,7 @@ async function content(browser, base){
   await new Promise(r => server.listen(0, r));
   const base = 'http://localhost:' + server.address().port;
   const browser = await chromium.launch();
-  await Promise.all([lessons(browser, base, true), lessons(browser, base, false), labs(browser, base), (async () => { await navigation(browser, base); await figures(browser, base); await teacher(browser, base); await content(browser, base); })()]);
+  await Promise.all([lessons(browser, base, true), lessons(browser, base, false), labs(browser, base), opening(browser, base), payment(browser, base), play(browser, base), (async () => { await navigation(browser, base); await figures(browser, base); await teacher(browser, base); await content(browser, base); })()]);
   await browser.close(); server.close();
   failures.forEach(f => console.log('FAIL: ' + f));
   console.log(failures.length ? `${failures.length} of ${checks} checks failed` : `OK: ${checks} browser checks passed`);

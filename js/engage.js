@@ -26,19 +26,16 @@ const LABS = {
   money: {title:'See inflation eat a mattress', q:'You hide $10,000 under a mattress for 30 years while prices rise 3% a year. What can it buy at the end?', opts:['About the same as today','About $7,000 worth','About $4,100 worth'], a:2, why:'Inflation compounds. Three percent a year sounds harmless, yet it removes more than half of your purchasing power over a working lifetime. Money that can be printed leaks value while you sleep.'},
   inflation: {title:'Find your real inflation rate', q:'If prices really rise 7% a year instead of the official 3%, how long until your money buys half as much?', opts:['About 10 years','About 23 years','About 35 years'], a:0, why:'Divide 72 by the inflation rate to get the halving time. At 3% your savings halve in 24 years. At 7% it takes about 10. A few points of hidden inflation changes your whole life plan.'},
   deflation: {title:'Play tug of war with prices', q:'Technology makes a product 5% cheaper to produce every year, while the money supply grows 7% a year. What happens to its price?', opts:['It falls 5% a year','It stays flat','It rises about 2% a year'], a:2, why:'Prices are a tug of war between falling costs and a growing money supply. The printing wins, so the gains technology should have handed you never reach the price tag.'},
-  fiatgraveyard: {title:'Run a currency into the ground', q:'Across the hundreds of paper currencies ever issued, roughly how long did the average one last?', opts:['About 27 years','About 100 years','About 250 years'], a:0, why:'Every paper currency follows the same arc: a promise, a temptation to print, then a slide. The dollar is old for a paper currency, not immune.'},
+  fiatgraveyard: {title:'Run a country\'s money', q:'Your government has a bill it cannot pay. Which way out upsets the fewest voters today?', opts:['Raise taxes','Cut spending','Print the money'], a:2, why:'Printing pays today\'s bill and sends the cost to everyone who holds the currency. It also makes next year\'s bill bigger, so the pressure to print again grows. Nobody has to be wicked for this to happen. They only have to want to keep their job.'},
   pizza: {title:'Slice a bitcoin', q:'One bitcoin can be divided into how many of its smallest unit, the satoshi?', opts:['1,000','1 million','100 million'], a:2, why:'You never need to buy a whole coin. A fixed supply can serve the whole world because each coin divides into 100 million satoshis, and you can hold as few as you like.'},
-  digimoney: {title:'Walk the road to Bitcoin', q:'DigiCash, e-gold and the other digital monies before Bitcoin all died. What did they have in common?', opts:['Their cryptography was broken','Nobody wanted digital money','Each depended on one company or server that could be shut down'], a:2, why:'Every earlier attempt had a centre: a company, a server, a founder. Remove the centre and there is nothing to shut down. That single design choice is what Bitcoin changed.'},
-  satoshi: {title:'Profile the creator', q:'Roughly 1.1 million bitcoin are believed to belong to Satoshi. What has happened to them?', opts:['They were sold in the 2013 rally','They have never moved','They were donated to developers'], a:1, why:'The creator walked away from one of the largest fortunes on Earth and has never touched it. Bitcoin has no founder to pressure, subpoena or bribe.'},
   whitepaper: {title:'Match the whitepaper', q:'How long is the document that launched Bitcoin?', opts:['9 pages','90 pages','900 pages'], a:0, why:'Nine pages. Almost every idea in it already existed. The breakthrough was the arrangement: incentives that make honest behaviour the profitable choice.'},
   altcoins: {title:'Put the alternatives to the test', q:'Which of these has Bitcoin never had?', opts:['A public ledger','A stash of coins set aside for insiders before launch','Open-source code'], a:1, why:'Most other coins launched with a team, a treasury and coins reserved for insiders. Whoever holds those can change the rules. Bitcoin has no such party.'},
-  myths: {title:'Bust the myths', q:'What share of cryptocurrency transaction volume is linked to illicit activity?', opts:['Less than 1%','About 25%','More than half'], a:0, why:'Most Bitcoin myths were true of a headline once and false of the data since. Checking the number yourself is the habit this course is trying to build.'},
   tulips: {title:'Tulip or Bitcoin?', q:'Dutch tulip mania is the classic bubble. How long did it last before collapsing for good?', opts:['About 3 years','About 17 years','About 50 years'], a:0, why:'A bubble pops once and stays popped. Bitcoin has fallen more than 75% four times and gone on to a new high each time. Whatever it is, it does not behave like tulips.'},
   caseagainst: {title:'Weigh the case against', q:'How many times has the price of bitcoin fallen more than 75% from a peak?', opts:['Never','Once','Four times'], a:2, why:'The strongest criticisms are real and you should be able to state them. Understanding the risks is what lets you size a position you can actually hold through a crash.'},
   network: {title:'Try to spend the same coin twice', q:'You broadcast the same coin to two different shops at the same instant. What happens?', opts:['Both payments go through','Whichever one gets mined first wins and the other is dropped','Both are cancelled and the coin is frozen'], a:1, why:'There is no referee. Nodes relay what they hear first, and the next block settles which version becomes history. That is why a merchant waits for a confirmation.'},
   node: {title:'Be the referee', q:'A miner with enormous hash power sends your node a block that pays itself double the allowed reward. What does your node do?', opts:['Accepts it, because miners set the rules','Rejects it','Waits for other nodes to vote'], a:1, why:'Miners propose blocks. Nodes decide whether they are valid. Hash power cannot buy an exception to the rules, because every node checks every block alone.'},
-  mining: {title:'Mine a block yourself', q:'You change a single letter of the text fed into SHA-256. How much of the hash changes?', opts:['Just one character','About half of it, with no pattern','Nothing, until a whole word changes'], a:1, why:'A hash cannot be steered, so the only way to find one that starts with zeros is to guess. Finding it costs real work. Checking it costs one hash. That asymmetry is proof of work.'},
-  blockchain: {title:'Tamper with history', q:'You secretly edit one transaction in block 2 of a five-block chain. Which blocks become invalid?', opts:['Only block 2','Blocks 2, 3, 4 and 5','All five'], a:1, why:'Each block contains the hash of the one before it. Change anything and every later block stops matching, so rewriting history means redoing all the work since, faster than everyone else combined.'},
+  mining: {title:'Race for the block', q:'You own a quarter of all the mining power. How often will you win the next block?', opts:['Every time, if you started first','About one time in four','Never, because bigger miners always win'], a:1, why:'Every guess is a fresh lottery ticket. Nobody makes progress towards a block, so a small miner can win the next one and a giant can lose it. Over time each gets the share they paid for in electricity. Finding the hash is expensive, and checking it takes one try.'},
+  blockchain: {title:'Steal your payment back', q:'You secretly edit one payment in block 2 of a five-block chain. Which blocks become invalid?', opts:['Only block 2','Blocks 2, 3, 4 and 5','All five'], a:1, why:'Each block contains the hash of the one before it. Change anything and every later block stops matching, so rewriting history means redoing all the work since, faster than everyone else combined.'},
   blocks: {title:'Edit a block header', q:'A block can hold thousands of transactions. How big is the part miners actually hash?', opts:['80 bytes','About 1 megabyte','The whole block, up to 4 megabytes'], a:0, why:'Six fields, eighty bytes. The merkle root stands in for every transaction, so a tiny header commits to the entire block and to all history before it.'},
   difficulty: {title:'Break the network, watch it heal', q:'Half the world\'s miners switch off overnight. What happens to block times?', opts:['Nothing, blocks keep arriving every 10 minutes','They slow to about 20 minutes, then return to 10 after the next adjustment','The network halts until the miners return'], a:1, why:'No committee sets the pace. Every 2,016 blocks the protocol measures how long they took and retunes the puzzle, so Bitcoin keeps time no matter who joins or leaves.'},
   transactions: {title:'Build a transaction', q:'You spend a 0.5 BTC coin to pay someone 0.3 BTC, and forget to add a change output. What happens to the other 0.2?', opts:['It stays in your wallet','The miner keeps it as the fee','It bounces back automatically'], a:1, why:'A transaction spends whole coins. Whatever the outputs do not claim becomes the fee. Wallets handle this for you, but now you know what they are doing.'},
@@ -48,11 +45,10 @@ const LABS = {
   privatekeys: {title:'Make a key from pure randomness', q:'How many possible Bitcoin private keys are there?', opts:['About a trillion','About as many as grains of sand on Earth','More than the atoms in our galaxy'], a:2, why:'A private key is just a very large random number. Nobody guards the key space. It is safe only because it is too vast to search, which is why real randomness matters so much.'},
   publickeys: {title:'Go one way only', q:'Someone knows your public key. Can they work out your private key?', opts:['Yes, with a fast enough computer','No, the maths only runs in one direction','Only after you have spent from it'], a:1, why:'Multiplying on the curve is easy. Undoing it would take longer than the age of the universe. That one-way street is what lets you publish an address without risk.'},
   signatures: {title:'Sign it, then forge it', q:'You sign a message, then change one character of the message. Does the old signature still verify?', opts:['Yes','No','On some nodes but not others'], a:1, why:'A signature covers the exact message. It proves the key holder approved precisely this, without ever revealing the key. Change anything and it fails everywhere.'},
-  consensus: {title:'Upgrade without a boss', q:'In 2017 Bitcoin gained a major upgrade, SegWit, without forcing anyone to update. How?', opts:['A soft fork: old nodes still see the new blocks as valid','Exchanges held a vote','Developers pushed an automatic update'], a:0, why:'Nobody can push an update to your node. Changes that tighten the rules stay compatible with old software, so upgrades spread only as fast as users choose to adopt them.'},
   perspective: {title:'Simulate a hard-money future', q:'Under a money with a fixed supply, as the economy grows more productive, prices would tend to...', opts:['Rise','Stay flat','Fall'], a:2, why:'If money cannot be diluted, productivity gains show up as lower prices. Saving is rewarded instead of punished. That is the change this whole course has been building toward.'},
   lightning: {title:'Open a payment channel', q:'You buy 50 coffees through one Lightning channel. How many transactions end up on the blockchain?', opts:['50','2','None'], a:1, why:'Only the open and the close touch the blockchain. Everything between is two parties re-signing who owns what. The base layer stays small and secure while payments become instant.'},
   powvpos: {title:'Take the new-node test', q:'A brand-new node is offered two competing histories. Under proof of work, how does it pick the real one without trusting anybody?', opts:['It asks a well-known server','It follows the chain with the most accumulated work','It follows the chain with the most signatures'], a:1, why:'Work is the one kind of evidence that cannot be faked after the fact. A node can weigh two histories alone, with no trusted party, because forging the heavier one means actually spending the energy.'},
-  attackvectors: {title:'Play the attacker', q:'An attacker controls 10% of all hash power. You wait for 6 confirmations. What are the odds they can reverse your payment?', opts:['About 1 in 4','About 1 in 100','About 1 in 4,000'], a:2, why:'A minority attacker is in a race they lose a little more with every block. Confirmations are not bureaucracy. Each one is another layer of work an attacker would have to redo.'},
+  attackvectors: {title:'Win a 51% attack', q:'An attacker controls 10% of all hash power. You wait for 6 confirmations. What are the odds they can reverse your payment?', opts:['About 1 in 4','About 1 in 100','About 1 in 4,000'], a:2, why:'A minority attacker is in a race they lose a little more with every block. Confirmations are not bureaucracy. Each one is another layer of work an attacker would have to redo.'},
   exchanges: {title:'Start a run on the exchange', q:'An exchange shows every customer a full balance but holds only 60% of the coins. When does anybody find out?', opts:['Straight away, balances are checked against the blockchain','Only when enough customers try to withdraw at once','Never, the exchange can always buy more'], a:1, why:'A balance on an exchange is a promise. It looks identical whether the coins are there or not, right up to the moment withdrawals stop. Coins you hold the keys to are not in that queue.'},
   goldvsbtc: {title:'Score gold against bitcoin', q:'Gold\'s supply grows every year as more is mined. By roughly how much?', opts:['It does not grow at all','About 1.5 to 2% a year','About 10% a year'], a:1, why:'Gold earned its place by being hard to make more of. Bitcoin takes the same idea to its limit, and adds the things gold cannot do. What gold still has is five thousand years of proof.'},
   lore: {title:'Test your Bitcoin history', q:null, why:'You now know the folklore as well as the mechanics.'}
@@ -81,15 +77,24 @@ function setRail(host, active, doneList){
 
 function unmountLab(){
   if(!mountedLab) return;
-  if(_timers.mining){ clearInterval(_timers.mining); _timers.mining = null; }
-  if(_timers.remine){ clearInterval(_timers.remine); _timers.remine = null; }
+  labStopAll();
   mountedLab.innerHTML = '';
   delete mountedLab.dataset.mounted;
   mountedLab = null;
 }
 
+// Comparisons that are worth seeing but are not something you do: shown as plain reading
+function mountRead(sec){
+  const el = sec && sec.querySelector('.inline-read');
+  if(!el || el.dataset.mounted) return;
+  el.dataset.mounted = '1';
+  el.innerHTML = getModalContent(el.dataset.read);
+  if(modalInitFns[el.dataset.read]) modalInitFns[el.dataset.read]();
+}
+
 function mountLab(sectionId){
   const sec = document.getElementById('sec-' + sectionId);
+  mountRead(sec);
   const host = sec && sec.querySelector('.inline-demo');
   if(mountedLab && mountedLab !== host) unmountLab();
   if(!host || host.dataset.mounted) return;
@@ -206,7 +211,7 @@ function completeLab(host, id){
 
 // Quick check answers inside an inline lab (the modal has its own handler in app.js)
 document.addEventListener('click', function(e){
-  const btn = e.target.closest('.inline-demo .qc-opt');
+  const btn = e.target.closest('.inline-demo .qc-opt, .inline-read .qc-opt');
   if(!btn || btn.disabled) return;
   const box = btn.closest('#quickCheck');
   const ok = btn.dataset.ok === '1';
@@ -221,7 +226,7 @@ document.addEventListener('click', function(e){
   ex.style.border = '1px solid ' + (ok ? 'rgba(74,222,128,0.35)' : 'rgba(248,113,113,0.35)');
   ex.innerHTML = (ok ? '<strong style="color:#4ade80;">Correct.</strong> ' : '<strong style="color:#f87171;">Not quite.</strong> ') + box.dataset.why;
   const host = btn.closest('.inline-demo');
-  completeLab(host, host.dataset.demo);
+  if(host) completeLab(host, host.dataset.demo);
 });
 
 // ── Mount the lab whenever its lesson becomes the visible one ──
@@ -244,32 +249,53 @@ function mountWhenVisible(id){
 //   -> broadcast it -> mine it. Each lab picks up what the last made.
 // ═══════════════════════════════════════════════════════════════
 const JOURNEY = [
-  {k:'key',  label:'Key',         icon:'&#128273;', lab:'keys',         hint:'Create a seed phrase'},
-  {k:'addr', label:'Address',     icon:'&#128236;', lab:'keys',         hint:'Derive your address'},
-  {k:'tx',   label:'Transaction', icon:'&#129534;', lab:'transactions', hint:'Build a payment'},
-  {k:'sig',  label:'Signature',   icon:'&#9997;&#65039;', lab:'signatures', hint:'Sign it'},
-  {k:'sent', label:'Broadcast',   icon:'&#128225;', lab:'network',      hint:'Send it to the network'},
-  {k:'block',label:'Block',       icon:'&#9935;&#65039;', lab:'mining', hint:'Mine it into a block'}
+  {k:'key',  label:'Key',       icon:'&#128273;', lab:'keys',         hint:'Create a seed phrase', go:'Make a key', done:'You made a key. This payment is yours now.'},
+  {k:'addr', label:'Address',   icon:'&#128236;', lab:'keys',         hint:'Derive your address', go:'Get an address', done:'Your key has an address. Look for its picture.'},
+  {k:'tx',   label:'Built',     icon:'&#129534;', lab:'transactions', hint:'Build a payment', go:'Build it', done:'Payment built. It still needs your signature.'},
+  {k:'sig',  label:'Signed',    icon:'&#9997;&#65039;', lab:'signatures', hint:'Sign it', go:'Sign it', done:'Signed. Nobody can change it now.'},
+  {k:'sent', label:'Sent',      icon:'&#128225;', lab:'network',      hint:'Send it to the network', go:'Send it', done:'Your payment is out on the network.'},
+  {k:'block',label:'Block',     icon:'&#9935;&#65039;', lab:'mining', hint:'Get it mined into a block', go:'Mine it', done:'Your payment is in a block.'}
 ];
-const JOURNEY_LESSONS = ['network','node','mining','blockchain','blocks','difficulty','transactions','outputs','locks','keys','privatekeys','publickeys','signatures'];
+const JOURNEY_LESSONS = ['keys','privatekeys','publickeys','transactions','outputs','locks','signatures','network','node','mining','blockchain','blocks','difficulty','attackvectors'];
 
 function journeySet(k, value){
   const first = !engage.journey[k];
+  // The steps only make sense in order: an unsigned payment cannot be sent
+  if(first && journeyNext().k !== k) return;
   engage.journey[k] = value || true;
   engageSave();
   renderJourney(currentSection);
   if(first){
     const step = JOURNEY.filter(function(j){ return j.k === k; })[0];
     const left = JOURNEY.filter(function(j){ return !engage.journey[j.k]; });
-    toast(step.icon + ' ' + step.label + ' added to your journey' + (left.length ? '' : '. You have taken a payment from seed phrase to block.'));
+    toast(step.icon + ' ' + (left.length ? step.done : 'Your payment is in a block. You took it there from nothing.'));
     renderHome();
+    checkCompletion();
   }
 }
+
+// A small picture drawn from the address, so every learner's payment looks like their own
+function payArt(size){
+  const h = sha256Hex(engage.journey.address || 'no key yet'), on = !!engage.journey.address, cell = 100 / 7;
+  let out = '';
+  for(let y = 0; y < 7; y++) for(let x = 0; x < 4; x++){
+    const v = parseInt(h[y * 4 + x], 16); if(v < 8) continue;
+    const fill = v > 12 ? '#fcd34d' : v > 10 ? '#d97706' : '#f59e0b';
+    [x, 6 - x].forEach(function(px, i){ if(i && px === x) return; out += '<rect x="' + (px * cell).toFixed(2) + '" y="' + (y * cell).toFixed(2) + '" width="' + (cell + 0.3).toFixed(2) + '" height="' + (cell + 0.3).toFixed(2) + '" fill="' + fill + '"/>'; });
+  }
+  return '<svg class="pay-art' + (on ? '' : ' none') + '" width="' + size + '" height="' + size + '" viewBox="0 0 100 100" aria-hidden="true">' + (on ? out : '<rect x="2" y="2" width="96" height="96" rx="14" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="8 7"/><path d="M50 34v32M34 50h32" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>') + '</svg>';
+}
+function payStatus(){
+  const n = journeyNext();
+  return !n ? 'Locked in a block' : {key: 'Not started', addr: 'You hold the key', tx: 'Ready to build', sig: 'Built, not signed yet', sent: 'Signed, not sent yet', block: 'Sent, waiting for a miner'}[n.k];
+}
+function journeyNext(){ return JOURNEY.filter(function(s){ return !engage.journey[s.k]; })[0]; }
 
 function renderJourney(sectionId){
   const sec = document.getElementById('sec-' + sectionId);
   if(!sec) return;
   let strip = sec.querySelector('.journey');
+  renderPayBar(sectionId);
   if(JOURNEY_LESSONS.indexOf(sectionId) < 0){ if(strip) strip.remove(); return; }
   if(!strip){
     strip = document.createElement('div');
@@ -277,19 +303,44 @@ function renderJourney(sectionId){
     const anchor = sec.querySelector('.lesson-goal') || sec.querySelector('.section-subtitle');
     anchor.insertAdjacentElement('afterend', strip);
   }
-  const j = engage.journey;
-  const next = JOURNEY.filter(function(s){ return !j[s.k]; })[0];
-  strip.innerHTML = '<div class="journey-head"><span>Your payment, start to finish</span>'
-    + (next ? '<button type="button" class="journey-next" data-section="' + next.lab + '">Next: ' + next.hint + ' &rarr;</button>' : '<span class="journey-done">&#10003; Complete</span>') + '</div>'
+  const j = engage.journey, next = journeyNext();
+  strip.classList.toggle('settled', !next);
+  const line = function(k, v, on){ return '<div class="slip-line' + (on ? ' on' : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; };
+  strip.innerHTML = '<div class="slip">' + payArt(72)
+    + '<div class="slip-body"><div class="slip-amt">' + (j.tx ? '0.3000 BTC to Carol' : 'Your payment') + '</div>'
+    + line('From', j.address ? short(j.address, 7) : 'no key yet', j.address)
+    + line('Payment ID', j.txid ? short(j.txid, 6) : 'not built', j.txid)
+    + line('Block', j.blockHash ? short(j.blockHash, 6) : (j.block ? 'mined' : 'none yet'), j.block) + '</div>'
+    + '<div class="slip-stamp" data-at="' + (next ? next.k : 'done') + '">' + payStatus() + '</div></div>'
     + '<ol class="journey-steps">' + JOURNEY.map(function(s){
         const got = j[s.k];
-        const detail = typeof got === 'string' ? got : '';
-        return '<li class="journey-step' + (got ? ' got' : '') + (next && next.k === s.k ? ' next' : '') + '">'
-          + '<button type="button" data-section="' + s.lab + '" title="' + (got ? 'Done' : s.hint) + '">'
-          + '<span class="journey-ico" aria-hidden="true">' + s.icon + '</span><span class="journey-lab">' + s.label + '</span>'
-          + (detail ? '<span class="journey-val">' + detail + '</span>' : '') + '</button></li>';
-      }).join('') + '</ol>';
+        return '<li class="journey-step' + (got ? ' got' : '') + (next && next.k === s.k ? ' next' : '') + '"><button type="button" data-section="' + s.lab + '" aria-label="' + s.label + ': ' + (got ? 'done' : s.hint) + '"><i></i>' + s.label + '</button></li>';
+      }).join('') + '</ol>'
+    + (next ? '<button type="button" class="journey-next" ' + (next.lab === sectionId ? 'data-golab="1"' : 'data-section="' + next.lab + '"') + '>' + (next.lab === sectionId ? 'Do it now: ' : 'Next step: ') + next.hint.toLowerCase() + (next.lab === sectionId ? ' &darr;' : ' &rarr;') + '</button>'
+        : '<p class="journey-fin">Your key made it, your signature approved it, and real hashes sealed it. ' + (sectionId === 'blockchain' ? 'Now try to steal it back.' : '<button type="button" class="journey-link" data-section="blockchain">Now try to steal it back</button>.') + '</p>');
+  if(window.IntersectionObserver){
+    if(renderJourney._io) renderJourney._io.disconnect();
+    renderJourney._io = new IntersectionObserver(function(es){ document.body.classList.toggle('slip-seen', es[0].isIntersecting); });
+    renderJourney._io.observe(strip);
+  }
 }
+
+// The payment stays on screen while the learner scrolls and moves between lessons
+function renderPayBar(sectionId){
+  let bar = document.getElementById('payBar');
+  const show = JOURNEY_LESSONS.indexOf(sectionId) >= 0 && !!engage.journey.key;
+  document.body.classList.toggle('has-paybar', show);
+  if(!show){ if(bar) bar.remove(); return; }
+  if(!bar){ bar = document.createElement('div'); bar.id = 'payBar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Your payment'); document.body.appendChild(bar); }
+  const next = journeyNext(), here = next && next.lab === sectionId;
+  bar.innerHTML = payArt(34) + '<div class="pb-t"><b>' + (engage.journey.tx ? '0.3 BTC to Carol' : 'Your payment') + '</b><span>' + payStatus() + '</span></div>'
+    + (next ? '<button type="button" ' + (here ? 'data-golab="1"' : 'data-section="' + next.lab + '"') + '>' + next.go + (here ? ' &darr;' : ' &rarr;') + '</button>' : '<em>&#10003; Done</em>');
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('[data-golab]')) return;
+  const lab = document.querySelector('#sec-' + currentSection + ' .inline-demo');
+  if(lab) lab.scrollIntoView({behavior: calm() ? 'auto' : 'smooth', block: 'start'});
+});
 
 function short(h, n){ n = n || 6; return h.length > n * 2 + 3 ? h.slice(0, n) + '...' + h.slice(-n) : h; }
 
@@ -307,23 +358,26 @@ function journeyApply(id, host){
     mo.observe(el, {childList:true, subtree:true, attributes:true, characterData:true});
   };
 
+  // Arrived early? The lab still works, but say what is missing before it can carry their own payment
+  const mine = JOURNEY.filter(function(s){ return s.lab === id; })[0], next = journeyNext();
+  if(mine && next && JOURNEY.indexOf(next) < JOURNEY.indexOf(mine)) note('To use your own payment in this lab, first <button type="button" class="journey-link" data-section="' + next.lab + '">' + next.hint.toLowerCase() + '</button>.');
   if(id === 'keys'){
     const grab = function(){
       const a = $('seedAddr'); if(!a || !a.textContent.trim()) return;
+      if(j.tx) return; // the payment is already built around the first address
       engage.journey.address = a.textContent.trim(); engageSave();
       journeySet('key'); journeySet('addr', short(engage.journey.address));
     };
     host.querySelector('.lab-body').addEventListener('input', function(){ setTimeout(grab, 50); });
     host.querySelector('.lab-body').addEventListener('click', function(){ setTimeout(grab, 50); });
-    if(j.address) note('This is where your journey begins. The address you make here is the one your later labs will pay change back to.');
+    if(j.address) note('This is where your payment begins. Later labs pay your change back to the address you make here.');
   }
   if(id === 'transactions'){
-    note(j.address
-      ? 'Change from this payment returns to <strong>your address</strong> from the seed phrase lab: <code>' + short(j.address, 10) + '</code>'
-      : 'Tip: do the <button type="button" class="journey-link" data-section="keys">seed phrase lab</button> first and your change will come back to an address you made yourself.');
+    if(j.address) note('Change from this payment returns to <strong>your address</strong> from the seed phrase lab: <code>' + short(j.address, 10) + '</code>');
     watch($('txBroadcastResult'), function(){ return /confirmed/i.test($('txBroadcastResult').textContent); }, function(){
       const change = ($('txChange') && $('txChange').value) || '0';
       const text = 'Pay Carol 0.3000 BTC, change ' + parseFloat(change).toFixed(4) + ' BTC to ' + (j.address ? short(j.address, 8) : 'me');
+      if(j.sig) return; // once signed, this payment is fixed
       engage.journey.txText = text; engage.journey.txid = sha256Hex(sha256Hex(text)); engageSave();
       journeySet('tx', short(engage.journey.txid));
     });
@@ -336,7 +390,7 @@ function journeyApply(id, host){
     watch($('sigOutput'), function(){ return !$('sigOutput').classList.contains('hidden'); }, function(){ journeySet('sig', j.txid ? 'tx ' + short(j.txid, 4) : true); });
   }
   if(id === 'network'){
-    if(j.txid) note('Click any node to broadcast. Imagine it is <strong>your transaction</strong> <code>' + short(j.txid, 8) + '</code> leaving your wallet.');
+    if(j.txid) note('Click any node to broadcast. You are sending <strong>your transaction</strong> <code>' + short(j.txid, 8) + '</code> leaving your wallet.');
     const sent = function(){ journeySet('sent'); };
     if($('netCanvas')) $('netCanvas').addEventListener('click', sent);
     if($('netDoubleSpendBtn')) $('netDoubleSpendBtn').addEventListener('click', sent);
@@ -344,11 +398,11 @@ function journeyApply(id, host){
   if(id === 'mining'){
     if(j.txText && $('mineData')){
       $('mineData').value = j.txText + ' [' + short(j.txid, 6) + ']';
-      $('mineData').dispatchEvent(new Event('input', {bubbles:true}));
-      note('The block data in step 2 is <strong>your own transaction</strong>. Mine it and it becomes history.');
+      note('All four miners in step 2 are carrying <strong>your own payment</strong>. Whoever wins, it gets confirmed.');
     }
     watch($('mineResult'), function(){ return !$('mineResult').classList.contains('hidden'); }, function(){
       const h = ($('mineHash') && $('mineHash').textContent.trim()) || '';
+      if(!engage.journey.blockHash && h){ engage.journey.blockHash = h; engageSave(); }
       journeySet('block', h ? short(h, 6) : true);
     });
   }
@@ -468,8 +522,9 @@ function renderHome(){
   if(!sec) return;
   const labsTotal = document.querySelectorAll('.inline-demo').length;
   const labsDone = Object.keys(engage.done).filter(function(k){ return document.querySelector('.inline-demo[data-demo="' + k + '"]'); }).length;
-  const seen = Math.min(abcVisited.size, sectionOrder.length);
-  const started = seen > 1 || labsDone > 0;
+  const total = sectionOrder.length - 1; // the welcome page is not a lesson
+  const seen = sectionOrder.filter(function(x){ return x !== 'welcome' && abcVisited.has(x); }).length;
+  const started = seen > 0 || labsDone > 0;
   let card = document.getElementById('homeProgress');
   if(!started){ if(card) card.remove(); return; }
   if(!card){
@@ -485,9 +540,9 @@ function renderHome(){
   const ch = chapters();
   const jDone = JOURNEY.filter(function(j){ return engage.journey[j.k]; }).length;
   card.innerHTML = '<div class="home-prog-head">Welcome back</div>'
-    + '<div class="home-prog-stats"><div><strong>' + seen + '</strong><span>of ' + sectionOrder.length + ' lessons read</span></div>'
+    + '<div class="home-prog-stats"><div><strong>' + seen + '</strong><span>of ' + total + ' lessons read</span></div>'
     + '<div><strong>' + labsDone + '</strong><span>of ' + labsTotal + ' labs completed</span></div>'
-    + '<div><strong>' + jDone + '</strong><span>of 6 journey steps</span></div></div>'
+    + '<div><strong>' + jDone + '</strong><span>of 6 payment steps</span></div></div>'
     + '<div class="home-prog-ch">' + ch.map(function(c){
         const s = chapterStats(c), frac = (s.seen + s.labsDone) / (s.total + s.labs);
         return '<button type="button" class="home-ch' + (s.complete ? ' complete' : '') + '" data-section="' + (c.lessons.filter(function(l){ return !abcVisited.has(l); })[0] || c.lessons[0]) + '" title="' + c.name + '">'
@@ -500,6 +555,29 @@ function renderHome(){
 }
 
 // Hooks called by the lab framework above
+// Finishing means doing the work: the payment, the labs and the exam. Opening pages does not count.
+function courseState(){
+  const labs = Array.prototype.map.call(document.querySelectorAll('.inline-demo'), function(h){ return h.dataset.demo; });
+  const labsDone = labs.filter(function(k){ return engage.done[k]; });
+  const steps = JOURNEY.filter(function(s){ return engage.journey[s.k]; }).length;
+  let exam = null; try { exam = JSON.parse(localStorage.getItem('abc_exam_v1') || 'null'); } catch(e){}
+  const passed = !!(exam && exam.passed);
+  return {labs: labs.length, labsDone: labsDone.length, nextLab: labs.filter(function(k){ return !engage.done[k]; })[0], steps: steps, passed: passed, complete: labsDone.length === labs.length && steps === JOURNEY.length && passed};
+}
+function renderFinish(){
+  const at = document.getElementById('examIntro'); if(!at) return;
+  let el = document.getElementById('finishCard');
+  if(!el){ el = document.createElement('div'); el.id = 'finishCard'; at.insertAdjacentElement('beforebegin', el); }
+  const s = courseState(), next = journeyNext();
+  // Labs are listed in page order, which is not lesson order
+  const lab = sectionOrder.map(labOf).filter(function(k){ return k && !engage.done[k]; })[0];
+  const row = function(ok, name, detail, btn){ return '<li class="' + (ok ? 'ok' : '') + '"><i aria-hidden="true">' + (ok ? '&#10003;' : '') + '</i><div><b>' + name + '</b><span>' + detail + '</span></div>' + (ok ? '' : btn) + '</li>'; };
+  el.innerHTML = '<h3>' + (s.complete ? 'You finished the course' : 'What finishing looks like') + '</h3><ul>'
+    + row(!next, 'Your payment, from key to block', s.steps + ' of ' + JOURNEY.length + ' steps', next ? '<button type="button" data-section="' + next.lab + '">' + next.go + ' &rarr;</button>' : '')
+    + row(s.labsDone === s.labs, 'Every hands-on lab', s.labsDone + ' of ' + s.labs + ' done', lab ? '<button type="button" data-section="' + lab + '">Next lab &rarr;</button>' : '')
+    + row(s.passed, 'The final exam', s.passed ? 'Passed' : '20 of 25 to pass', '') + '</ul>'
+    + '<p>' + (s.complete ? 'Your certificate carries your own key, payment and block.' : 'You can take the exam at any time. Do the rest and your certificate shows your own key, payment and block.') + '</p>';
+}
 function onLabComplete(id){
   const lab = LABS[id] || {};
   toast('&#127942; Lab complete: ' + (lab.title || id));
@@ -511,8 +589,10 @@ function onLabComplete(id){
     before[c.id] = s.complete;
   });
   onLabComplete._done = before;
+  checkCompletion();
 }
 function onSectionShown(id){
+  if(id === 'finalexam') renderFinish();
   renderJourney(id);
   renderDepthSwitch(id);
   renderProgress();

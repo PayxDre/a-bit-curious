@@ -1,7 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
 //   DEMOS: interactives added after the original set
-//   Lightning channel, new-node test (PoW vs PoS), 51% attack odds,
-//   exchange run, gold vs bitcoin scorecard, block header editor,
+//   New-node test (PoW vs PoS), exchange run, gold vs bitcoin scorecard, block header editor,
 //   2-of-3 multisig vault.
 //   Loads after app.js (uses sha256Hex, btcPrice, quickChecks,
 //   quickCheckHTML, modalInitFns, getModalContent) and before engage.js.
@@ -31,63 +30,6 @@ Object.assign(quickChecks, {
   goldvsbtc: {q:'On which property does gold still clearly beat bitcoin?', ok:'Track record: five thousand years against under twenty', wrong:['Portability','Ease of verifying it is genuine'], why:'Bitcoin wins on scarcity, divisibility, portability and verifiability. Gold wins on history and on price stability today. An honest comparison says both.'},
   blocks: {q:'A miner swaps one transaction in a block that is already mined. What breaks first?', ok:'The merkle root changes, so the header hash changes and the proof of work is void', wrong:['Nothing, until another miner complains','Only the timestamp needs updating'], why:'The header does not list transactions. It holds one fingerprint of all of them. Touch any transaction and that fingerprint, the header hash and the proof of work all fall together.'}
 });
-
-// ═══════════════ 1. LIGHTNING CHANNEL ═══════════════
-EXTRA_DEMOS.lightning = {
-  html: xdHead('&#9889; Open a Lightning channel', 'You and a caf&eacute; lock coins into a shared channel. After that, payments just slide the balance between you. Watch what reaches the blockchain.')
-    + xdStep(1, 'Open the channel', '<p class="demo-desc" style="margin:0 0 12px;">Opening is a normal on-chain transaction. It locks 100,000 sats of yours into the channel.</p><button type="button" class="demo-btn demo-btn-orange" id="lnOpen">Open channel with 100,000 sats</button>')
-    + '<div id="lnLive" class="hidden">'
-    + xdStep(2, 'Pay back and forth, instantly',
-        '<div class="xd-bar" aria-hidden="true"><div class="xd-bar-you" id="lnBarYou"></div><div class="xd-bar-them" id="lnBarThem"></div></div>'
-      + '<div class="xd-row"><div><span class="xd-k">You</span> <strong id="lnYou">100,000</strong> sats</div><div><strong id="lnThem">0</strong> sats <span class="xd-k">Caf&eacute;</span></div></div>'
-      + '<div class="xd-btns"><button type="button" class="demo-btn demo-btn-ghost" id="lnPay1">Buy a coffee (4,000)</button><button type="button" class="demo-btn demo-btn-ghost" id="lnPay2">Buy lunch (22,000)</button><button type="button" class="demo-btn demo-btn-ghost" id="lnRefund">Caf&eacute; refunds 4,000</button></div>'
-      + '<div id="lnMsg" class="demo-desc" aria-live="polite"></div>')
-    + xdStep(3, 'Close and settle', '<p class="demo-desc" style="margin:0 0 12px;">Closing writes only the final balances to the blockchain.</p><button type="button" class="demo-btn demo-btn-green" id="lnClose">Close the channel</button>')
-    + '</div>'
-    + '<div class="xd-stats"><div class="demo-stat"><div class="demo-stat-val" id="lnCount">0</div><div class="demo-stat-label">Lightning payments</div></div><div class="demo-stat"><div class="demo-stat-val" id="lnChain">0</div><div class="demo-stat-label">On-chain transactions</div></div><div class="demo-stat"><div class="demo-stat-val" id="lnWait">-</div><div class="demo-stat-label">Wait per payment</div></div></div>'
-    + '<div id="lnResult" class="demo-result hidden" aria-live="polite"></div>',
-  init: function(){
-    const $ = function(i){ return document.getElementById(i); };
-    const CAP = 100000;
-    let you = CAP, them = 0, count = 0, chain = 0, open = false;
-    function draw(){
-      $('lnYou').textContent = xdFmt(you); $('lnThem').textContent = xdFmt(them);
-      $('lnBarYou').style.width = (you / CAP * 100) + '%'; $('lnBarThem').style.width = (them / CAP * 100) + '%';
-      $('lnCount').textContent = count; $('lnChain').textContent = chain;
-    }
-    function pay(amount, toThem){
-      if(!open) return;
-      if(toThem && amount > you){ $('lnMsg').innerHTML = '<span style="color:#f87171;">Not enough on your side.</span> You hold ' + xdFmt(you) + ' sats in this channel, so ' + xdFmt(amount) + ' cannot be sent. A channel never creates coins.'; return; }
-      if(!toThem && amount > them){ $('lnMsg').innerHTML = '<span style="color:#f87171;">The caf&eacute; has nothing to send back yet.</span> Its side of the channel is empty until you pay it.'; return; }
-      if(toThem){ you -= amount; them += amount; } else { you += amount; them -= amount; }
-      count++;
-      $('lnWait').textContent = '< 1 sec';
-      $('lnMsg').innerHTML = 'Payment ' + count + ' settled instantly. Both of you signed a new balance. <strong>Nothing was sent to the blockchain.</strong>';
-      draw();
-    }
-    $('lnOpen').addEventListener('click', function(){
-      if(open) return;
-      open = true; chain = 1;
-      this.disabled = true; this.textContent = 'Channel open (1 on-chain transaction)';
-      $('lnLive').classList.remove('hidden');
-      $('lnWait').textContent = '~10 min, once';
-      draw();
-    });
-    $('lnPay1').addEventListener('click', function(){ pay(4000, true); });
-    $('lnPay2').addEventListener('click', function(){ pay(22000, true); });
-    $('lnRefund').addEventListener('click', function(){ pay(4000, false); });
-    $('lnClose').addEventListener('click', function(){
-      if(!open) return;
-      open = false; chain = 2; draw();
-      ['lnPay1','lnPay2','lnRefund','lnClose'].forEach(function(i){ $(i).disabled = true; });
-      const r = $('lnResult');
-      r.classList.remove('hidden');
-      r.style.cssText = 'background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.35);text-align:left;';
-      r.innerHTML = '<strong style="color:#4ade80;">Channel closed.</strong> You made <strong>' + count + ' payment' + (count === 1 ? '' : 's') + '</strong> and the blockchain recorded <strong>2 transactions</strong>: the open and the close. You leave with ' + xdFmt(you) + ' sats, the caf&eacute; with ' + xdFmt(them) + '. That is how Bitcoin scales to everyday spending without making the base layer bigger.';
-    });
-    draw();
-  }
-};
 
 // ═══════════════ 2. NEW-NODE TEST: POW VS POS ═══════════════
 EXTRA_DEMOS.powvpos = {
@@ -135,40 +77,6 @@ function attackerSuccess(q, z){
   }
   return Math.max(0, Math.min(1, sum));
 }
-EXTRA_DEMOS.attackvectors = {
-  html: xdHead('&#128163; Try to reverse a payment', 'You are the attacker. Choose how much of the world\'s hash power you control and how many confirmations your victim waits for. The odds come straight from the formula in the Bitcoin whitepaper.')
-    + '<label class="demo-desc" for="avShare" style="display:block;margin:0 0 6px;">Your share of all hash power: <strong id="avShareV" style="color:#f87171;">10%</strong></label>'
-    + '<input type="range" id="avShare" min="1" max="60" value="10" style="width:100%;accent-color:#f87171;"/>'
-    + '<label class="demo-desc" for="avConf" style="display:block;margin:14px 0 6px;">Confirmations the victim waits for: <strong id="avConfV" style="color:#4ade80;">1</strong></label>'
-    + '<input type="range" id="avConf" min="0" max="12" value="1" style="width:100%;accent-color:#4ade80;"/>'
-    + '<div class="xd-stats" style="margin-top:16px;"><div class="demo-stat"><div class="demo-stat-val" id="avProb">-</div><div class="demo-stat-label">Chance the reversal succeeds</div></div><div class="demo-stat"><div class="demo-stat-val" id="avOdds">-</div><div class="demo-stat-label">In other words</div></div><div class="demo-stat"><div class="demo-stat-val" id="avCost">-</div><div class="demo-stat-label">Rough cost per hour of trying</div></div></div>'
-    + '<div class="xd-meter" aria-hidden="true"><div id="avMeter"></div></div>'
-    + '<div id="avMsg" class="demo-desc" aria-live="polite"></div>',
-  init: function(){
-    const $ = function(i){ return document.getElementById(i); };
-    function draw(){
-      const q = parseInt($('avShare').value, 10) / 100, z = parseInt($('avConf').value, 10);
-      const pr = attackerSuccess(q, z);
-      $('avShareV').textContent = Math.round(q * 100) + '%'; $('avConfV').textContent = z;
-      $('avProb').textContent = pr >= 0.9995 ? '100%' : (pr >= 0.01 ? (pr * 100).toFixed(1) + '%' : (pr * 100).toPrecision(2) + '%');
-      $('avOdds').textContent = pr >= 0.9995 ? 'Certain' : (pr > 0.5 ? 'More likely than not' : '1 in ' + xdFmt(1 / pr));
-      const price = (typeof btcPrice !== 'undefined' && btcPrice > 0) ? btcPrice : 100000;
-      // The attacker's hash power relative to the honest remainder, priced at what honest miners earn
-      $('avCost').textContent = xdUsd(q / (1 - q) * 3.125 * price * 6);
-      $('avMeter').style.width = Math.max(0.5, pr * 100) + '%';
-      $('avMeter').style.background = pr > 0.5 ? '#f87171' : pr > 0.01 ? '#fbbf24' : '#4ade80';
-      let m;
-      if(q >= 0.5) m = '<strong style="color:#f87171;">With a majority you eventually win any race.</strong> That is the 51% attack. It still cannot steal coins you do not hold or mint new ones: nodes reject invalid blocks no matter who mines them. All it buys is the power to reverse your own recent payments, at enormous ongoing cost.';
-      else if(z === 0) m = 'With zero confirmations there is no work to undo. This is why an unconfirmed payment is only as good as your trust in the sender.';
-      else if(pr < 0.001) m = '<strong style="color:#4ade80;">Effectively impossible.</strong> Each extra confirmation multiplies the work you must redo while the honest network keeps pulling ahead.';
-      else m = 'Slide the confirmations up and watch the odds collapse. A minority attacker falls further behind with every block.';
-      $('avMsg').innerHTML = m;
-    }
-    $('avShare').addEventListener('input', draw); $('avConf').addEventListener('input', draw);
-    draw();
-  }
-};
-
 // ═══════════════ 4. EXCHANGE RUN ═══════════════
 EXTRA_DEMOS.exchanges = {
   html: xdHead('&#127974; Run on the exchange', 'An exchange owes its customers 1,000 BTC. Customers see their full balances on screen. You decide how much the exchange really holds, then start a rumour.')
