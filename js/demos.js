@@ -3,7 +3,7 @@
 //   New-node test (PoW vs PoS), exchange run, gold vs bitcoin scorecard, block header editor,
 //   2-of-3 multisig vault.
 //   Loads after app.js (uses sha256Hex, btcPrice, quickChecks,
-//   modalInitFns, getModalContent) and before engage.js.
+//   quickCheckHTML, modalInitFns, getModalContent) and before engage.js.
 // ═══════════════════════════════════════════════════════════════
 'use strict';
 
@@ -202,7 +202,7 @@ EXTRA_DEMOS.blocks = {
     + '<div class="xd-hash" id="bhHashBox" aria-live="polite"><div class="demo-desc" style="margin:0 0 4px;">Block hash</div><code id="bhHash"></code><div id="bhStatus" style="margin-top:8px;font-weight:700;"></div></div>'
     + '<div class="xd-btns"><button type="button" class="demo-btn demo-btn-orange" id="bhMine">&#9935; Re-mine the block</button></div>'
     + '<p class="demo-desc">Real Bitcoin hashes the 80-byte binary header twice. Here the same six fields are hashed once as text so you can read them. The behaviour is identical.</p>'
-    + '<div data-fold="Field guide to a block"><div class="demo-step-label" style="margin-bottom:10px;">Tap a part to see what it is for</div><div class="space-y-2" id="blockAnatomy"></div></div>',
+    + '<div style="margin-top:18px;"><div class="demo-step-label" style="margin-bottom:10px;">Field guide: tap a part to see what it is for</div><div class="space-y-2" id="blockAnatomy"></div></div>',
   init: function(){
     const $ = function(i){ return document.getElementById(i); };
     const prev = '00000000000000000001a7c2' + sha256Hex('previous block').slice(24);
@@ -243,8 +243,8 @@ EXTRA_DEMOS.blocks = {
 
 // ═══════════════ 7. 2-OF-3 MULTISIG VAULT ═══════════════
 EXTRA_DEMOS.locks = {
-  html: '<div>'
-    + '<p class="demo-desc" style="margin:0 0 16px;">This vault opens with any two of three keys kept in different places. Break things and see who can still spend.</p>'
+  html: '<div style="margin-top:22px;padding-top:20px;border-top:1px solid var(--glass-border);">'
+    + xdHead('&#128273; Build a 2-of-3 vault', 'A lock can demand more than one key. This vault opens with any two of three keys kept in different places. Break things and see who can still spend.')
     + '<div class="xd-btns" style="margin-bottom:12px;"><button type="button" class="demo-btn demo-btn-ghost" data-ms="fire">House fire</button><button type="button" class="demo-btn demo-btn-ghost" data-ms="thief">Phone stolen</button><button type="button" class="demo-btn demo-btn-ghost" data-ms="both">Fire and theft</button><button type="button" class="demo-btn demo-btn-ghost" data-ms="reset">Reset</button></div>'
     + '<div id="msKeys" class="xd-keys"></div>'
     + '<div class="xd-two"><div class="xd-card"><div class="xd-card-h" style="color:var(--orange);">2-of-3 vault</div><div id="msMulti" class="demo-desc" aria-live="polite"></div></div><div class="xd-card"><div class="xd-card-h" style="color:var(--muted);">Ordinary single-key wallet (phone only)</div><div id="msSingle" class="demo-desc" aria-live="polite"></div></div></div>'
@@ -293,11 +293,13 @@ EXTRA_DEMOS.locks = {
   getModalContent = function(section){
     const x = EXTRA_DEMOS[section];
     if(!x) return baseContent(section);
-    // The vault comes first; the original lock-and-key demo is folded below it
+    // The vault extends the original lock-and-key demo instead of replacing it
     if(section === 'locks'){
-      return x.html + '<div data-fold="Try single-key locks">' + baseContent('locks') + '</div>';
+      const base = baseContent('locks');
+      const cut = base.lastIndexOf('<div class="demo-step" id="quickCheck"');
+      return cut >= 0 ? base.slice(0, cut) + x.html + base.slice(cut) : base + x.html;
     }
-    return x.html;
+    return x.html + quickCheckHTML(section);
   };
   Object.keys(EXTRA_DEMOS).forEach(function(k){
     const init = EXTRA_DEMOS[k].init;
