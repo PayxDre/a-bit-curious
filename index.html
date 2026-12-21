@@ -220,8 +220,10 @@
 </style>
 <script src="/app.js" defer></script>
 <script src="/js/demos.js" defer></script>
+<script src="/js/labs.js" defer></script>
 <script src="/js/engage.js" defer></script>
 <script src="/js/figures.js" defer></script>
+<script src="/js/opening.js" defer></script>
 <style>
   :root {
     --orange: #f59e0b;
@@ -676,7 +678,6 @@
   .demo-plan{padding:16px 20px;border-radius:14px;background:rgba(0,0,0,0.35);border:1px solid var(--glass-border);line-height:1.8;font-size:13px;}
   .demo-diff-btn{padding:10px 16px;border-radius:10px;cursor:pointer;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;border:2px solid var(--glass-border);background:rgba(0,0,0,0.3);color:var(--text2);transition:all .2s;flex:1;text-align:center;}
   .demo-diff-btn.active{border-color:var(--orange);background:rgba(245,158,11,0.12);color:var(--orange);}
-  .chain-block{padding:18px;border-radius:14px;background:rgba(0,0,0,0.25);border:2px solid var(--glass-border);transition:all .3s;}
     /* ── Seed word chip ── */
   .seed-word{
     background:var(--orange-dim);
@@ -1023,23 +1024,6 @@
     background:var(--orange-glow);
     transform:scale(1.1);
   }
-  /* ── Block in chain ── */
-  .chain-block{
-    border:2px solid var(--glass-border-dim);
-    border-radius:10px;
-    padding:10px 14px;
-    font-family:'Space Mono',monospace;
-    font-size:10px;
-    background:var(--surface2);
-    color:var(--text2);
-    position:relative;
-    min-width:110px;
-    transition:all .3s;
-  }
-  .chain-block.confirmed{
-    border-color:var(--orange);
-    box-shadow:0 0 16px var(--orange-glow);
-  }
   /* ── Glow animated logo ── */
   @keyframes logoGlow{
     0%,100%{text-shadow:0 0 20px var(--orange-glow),0 0 40px rgba(245,158,11,.1);}
@@ -1156,7 +1140,6 @@
   .welcome-path,.welcome-chapter,.teacher-toggle{font-family:'Inter',sans-serif;}
   .welcome-path{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px 18px;border-radius:14px;cursor:pointer;background:rgba(245,158,11,0.05);border:1px solid rgba(245,158,11,0.3);color:var(--text);transition:border-color .2s,background .2s;}
   .welcome-path:hover{border-color:var(--orange);background:rgba(245,158,11,0.12);}
-  .welcome-path.primary{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#f59e0b;color:#1a1000;}
   .wp-who{font-size:13px;opacity:.85;}
   .wp-go{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;line-height:1.3;}
   .welcome-fine{font-size:13px;color:var(--text3);margin-bottom:28px;}
@@ -1276,6 +1259,71 @@
     input[type="range"]{min-height:32px;}
   }
 
+  /* ── Playable labs (js/labs.js) ── */
+  .demo-btn.hidden{display:none;}
+  .play-intro{font-size:15px!important;line-height:1.6;color:var(--text2);margin:0 0 14px!important;}
+  .play-cv{display:block;width:100%;border-radius:14px;background:#07070f;border:1px solid var(--glass-border);margin:12px 0;}
+  .cb-note svg{display:block;width:100%;max-width:300px;margin:0 auto 14px;opacity:calc(1.15 - var(--wear)*.6);transition:opacity .4s;}
+  .cb-paper{fill:#14352a;stroke:#4ade80;stroke-width:2;} .cb-line{fill:none;stroke:rgba(74,222,128,.55);stroke-width:1.5;} .cb-face{fill:#a7f3d0;font:700 17px 'Space Mono',monospace;}
+  .cb-note.shake{animation:cbShake .35s;} @keyframes cbShake{25%{transform:translateX(-5px) rotate(-1deg)}75%{transform:translateX(5px) rotate(1deg)}}
+  .cb-meters{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:13px;color:var(--text3);}
+  .cb-meters b{float:right;font-family:'Space Mono',monospace;color:var(--text);}
+  .cb-m{height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px;} .cb-m i{display:block;height:100%;background:#4ade80;border-radius:6px;transition:width .4s,background .4s;} .cb-m i.mid{background:#fbbf24;} .cb-m i.low{background:#f87171;}
+  .cb-chart{position:relative;margin:14px 0;border-radius:12px;background:#07070f;border:1px solid var(--glass-border);overflow:hidden;} .cb-chart svg{display:block;width:100%;height:110px;}
+  .cb-area{fill:rgba(248,113,113,.18);} .cb-path{fill:none;stroke:#f87171;stroke-width:3;vector-effect:non-scaling-stroke;}
+  .cb-bread{position:absolute;top:8px;left:12px;font-size:13px;color:var(--text3);} .cb-bread strong{display:block;font-family:'Space Mono',monospace;font-size:22px;color:var(--text);}
+  .cb-event{padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--glass-border);min-height:132px;}
+  .cb-event strong{display:block;font-family:'Syne',sans-serif;font-size:18px;color:var(--text);margin:2px 0 4px;} .cb-event p{font-size:14px;line-height:1.6;color:var(--text2);margin:0;} .cb-event p b{color:var(--orange-bright);}
+  .cb-year{font-size:13px;color:var(--muted);} .cb-said{font-size:14px;color:var(--orange);margin-bottom:8px;}
+  .cb-event.end .demo-btn{margin-top:12px;} .cb-event.dead{border-color:#f87171;} .cb-event.out{border-color:#fbbf24;} .cb-event.made{border-color:#4ade80;}
+  .cb-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;} .cb-choices.hidden{display:none;}
+  .cb-choices .demo-btn{padding:13px 8px;font-size:14px;}
+  #avaHash b,#mineHash b{color:var(--orange-bright);} #mineHash b{color:#4ade80;}
+  .race-rigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;} .race-rigs button{min-height:52px;padding:8px 4px;border-radius:12px;font:inherit;font-size:14px;font-weight:600;color:var(--text2);background:rgba(0,0,0,.3);border:2px solid var(--glass-border-dim);cursor:pointer;} .race-rigs span{display:block;font-size:13px;font-weight:400;color:var(--text3);} .race-rigs .active{border-color:var(--orange);background:rgba(245,158,11,.12);color:var(--text);}
+  .race-key{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:13px;color:var(--text3);text-align:center;line-height:1.35;} .race-key i{display:block;width:10px;height:10px;border-radius:50%;margin:0 auto 4px;} .race-key b{display:block;color:var(--text);font-family:'Space Mono',monospace;}
+  .race-win{margin-top:14px;padding:16px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(74,222,128,.45);} .race-win>strong{font-family:'Syne',sans-serif;font-size:20px;} .race-win p{font-size:14px;line-height:1.6;color:var(--text2);margin:6px 0 10px;}
+  .fg-wrap{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px;margin-top:16px;} .fg-h{font-size:13px;color:var(--text3);margin-bottom:8px;} .fg-h span{color:var(--muted);}
+  .fg-block{padding:10px 12px;border-radius:12px;background:rgba(74,222,128,.05);border:2px solid rgba(74,222,128,.45);transition:border-color .2s,background .2s;} .fg-block.bad{background:rgba(248,113,113,.09);border-color:#f87171;} .fg-block.work{border-color:var(--orange);background:rgba(245,158,11,.1);} .fg-block.hit{animation:cbShake .35s;}
+  .fg-top{display:flex;justify-content:space-between;font-size:13px;color:#4ade80;} .fg-top b{color:var(--text);} .fg-block.bad .fg-top{color:#f87171;} .fg-block.work .fg-top{color:var(--orange);}
+  .fg-block input{width:100%;margin:6px 0;padding:8px 10px;border-radius:8px;font:inherit;font-size:16px;color:var(--text);background:rgba(0,0,0,.35);border:1px solid var(--glass-border-dim);}
+  .fg-block code{display:block;font-family:'Space Mono',monospace;font-size:13px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .fg-block code b{color:#4ade80;} .fg-block.bad code b{color:#f87171;} .fg-block .demo-btn{margin-top:8px;padding:11px;font-size:14px;}
+  .fg-link{height:22px;text-align:center;} .fg-link svg{width:36px;height:24px;overflow:visible;margin-top:-1px;} .fg-link rect{fill:none;stroke:#4ade80;stroke-width:3;transition:transform .3s,stroke .3s;transform-origin:20px 13px;} .fg-link.snap rect{stroke:#f87171;} .fg-link.snap rect:first-child{transform:translate(-9px,-3px) rotate(-28deg);} .fg-link.snap rect:last-child{transform:translate(9px,3px) rotate(28deg);}
+  #fgNet{display:grid;gap:7px;} #fgNet i{display:block;font-style:normal;font-family:'Space Mono',monospace;font-size:13px;text-align:center;padding:7px 0;border-radius:8px;color:#4ade80;border:2px solid rgba(74,222,128,.4);} #fgNet i.new:last-child{animation:fgDrop .45s;} @keyframes fgDrop{from{transform:translateY(-14px);opacity:0;background:rgba(74,222,128,.5)}}
+  .fg-msg{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--glass-border);font-size:14px;line-height:1.6;color:var(--text2);min-height:68px;}
+  .av-stats .demo-stat-val,.ln-stats .demo-stat-val{font-size:18px;} .xd-stats.av-stats{grid-template-columns:repeat(3,1fr);} .xd-stats.ln-stats{grid-template-columns:1fr 1fr;} .av-stats .demo-stat{padding:12px 6px;}
+  .ln-stage{position:relative;height:172px;border-radius:16px;background:#07070f;border:1px solid var(--glass-border);overflow:hidden;}
+  .ln-side{position:absolute;top:10px;font-size:14px;color:var(--text);} .ln-side.you{left:14px;} .ln-side.cafe{right:14px;text-align:right;} .ln-side span{display:block;font-family:'Space Mono',monospace;font-size:13px;color:var(--text3);}
+  .ln-beam{position:absolute;left:50%;top:0;bottom:0;width:0;border-left:2px dashed rgba(255,255,255,.14);} .ln-stage.live{border-color:var(--orange);box-shadow:inset 0 0 40px rgba(245,158,11,.14);} .ln-stage.opening{border-color:var(--orange);border-style:dashed;}
+  #lnCoins i{position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 65%);transition:transform .55s cubic-bezier(.3,.9,.3,1);} #lnCoins i.theirs{background:radial-gradient(circle at 35% 30%,#bfdbfe,#3b82f6 65%);}
+  .ln-chain{margin-top:12px;} .ln-blocks{display:flex;gap:8px;overflow:hidden;justify-content:flex-end;} .ln-blocks i{flex:1 0 34px;max-width:70px;height:34px;border-radius:7px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.03);font-style:normal;font-size:12px;line-height:30px;text-align:center;} .ln-blocks i.yours{border-color:var(--orange);background:var(--orange);color:#1a1000;font-weight:700;} .ln-blocks i:last-child{animation:fgDrop .4s;}
+  @media(max-width:480px){.cb-event{min-height:246px;} .cb-event.end{min-height:0;} .cb-choices{grid-template-columns:1fr 1fr;} .cb-choices .demo-btn:first-child{grid-column:1/-1;} .fg-wrap{grid-template-columns:minmax(0,1fr) 62px;gap:10px;}}
+  .inline-read{margin:26px 0;}
+  #finishCard{margin:24px 0;padding:20px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--glass-border);} #finishCard h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin:0 0 12px;} #finishCard ul{list-style:none;margin:0;padding:0;} #finishCard li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--glass-border-dim);} #finishCard li>i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);font-style:normal;text-align:center;line-height:20px;font-size:13px;} #finishCard li.ok>i{border-color:#4ade80;background:#4ade80;color:#06240f;} #finishCard li div{flex:1;} #finishCard li b{display:block;font-size:15px;} #finishCard li span{font-size:13px;color:var(--text3);} #finishCard li button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--orange);background:none;color:var(--orange);font:inherit;font-size:14px;font-weight:600;cursor:pointer;} #finishCard p{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--text3);}
+  /* ── The sixty-second opening (js/opening.js) ── */
+  .opening-card{position:relative;display:block;width:100%;max-width:720px;margin:0 auto 18px;padding:26px 20px 22px;border-radius:20px;border:1px solid rgba(245,158,11,.5);background:radial-gradient(circle at 50% 110%,rgba(245,158,11,.28),#0d0d1e 62%);color:var(--text);cursor:pointer;font-family:'Inter',sans-serif;overflow:hidden;}
+  .opening-card:hover .oc-go{background:#fbbf24;}
+  .oc-basket{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;max-width:460px;margin:0 auto 18px;} .oc-basket svg,.op-basket svg{width:100%;fill:none;stroke:#fcd34d;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+  .oc-basket svg{animation:ocFade 9s infinite;} .oc-basket svg:nth-child(3n){animation-delay:1.1s;} .oc-basket svg:nth-child(3n+1){animation-delay:2.4s;} .oc-basket svg:nth-child(4n){animation-name:none;} @keyframes ocFade{0%,30%,96%,100%{opacity:1}45%,85%{opacity:.12}}
+  .oc-t{display:block;font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(20px,4vw,26px);line-height:1.25;margin-bottom:14px;} .oc-go{display:inline-block;padding:14px 28px;border-radius:999px;background:var(--orange);color:#1a1000;font-weight:700;font-size:16px;transition:background .2s;}
+  .op-open{overflow:hidden;} .op-open body{overflow:hidden;}
+  #opening{position:fixed;inset:0;z-index:20000;background:radial-gradient(circle at 50% 36%,#17173a,#07070f 70%);color:#fff;display:flex;flex-direction:column;font-family:'Inter',sans-serif;}
+  #opening canvas{position:absolute;inset:0;width:100%;height:100%;} .op-top,.op-stage,.op-foot{position:relative;}
+  .op-top{display:flex;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 16px 0;} .op-dots{flex:1;display:flex;gap:6px;} .op-dots i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.18);} .op-dots .past{background:var(--orange);} .op-dots .now{background:var(--orange-bright);}
+  .op-close{width:44px;height:44px;border:none;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:26px;line-height:1;cursor:pointer;}
+  .op-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:10px 20px;}
+  .op-big{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(52px,16vw,104px);line-height:1;color:#a7f3d0;} .op-basket{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;width:min(320px,76vw);} .op-basket svg{transition:transform .6s cubic-bezier(.5,0,.8,.5),opacity .6s;} .op-basket .gone{opacity:.07;transform:translateY(16px) rotate(14deg) scale(.8);}
+  .op-supply{font-size:15px;color:#cfcfe6;} .op-supply b{font-family:'Space Mono',monospace;font-size:20px;color:#4ade80;margin-left:8px;}
+  .op-cap{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(32px,10.4vw,92px);line-height:1;color:#fcd34d;text-align:center;text-shadow:0 0 50px #07070f,0 0 20px #07070f,0 0 8px #07070f;} .op-cap span{display:block;font-family:'Inter',sans-serif;font-weight:500;font-size:16px;color:#fff;margin-top:12px;} .op-cap.hold{animation:opHold .5s;} @keyframes opHold{20%{transform:scale(1.07)}40%{transform:scale(.98)}}
+  .op-ends{align-self:stretch;display:flex;justify-content:space-between;max-width:900px;width:100%;margin:auto auto 0;font-size:17px;} .op-ends b{padding:8px 16px;border-radius:999px;background:#07070f;border:2px solid var(--orange);}
+  .op-chain{display:flex;} .op-chain i{position:relative;width:clamp(56px,17vw,92px);height:clamp(56px,17vw,92px);margin-right:20px;border-radius:14px;border:3px solid #f59e0b;background:#1a1530;font-style:normal;font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center;} .op-chain i:last-child{margin-right:0;} .op-chain i:not(:first-child)::before{content:'';position:absolute;right:100%;top:50%;width:20px;height:4px;margin-right:3px;background:#f59e0b;}
+  .op-chain .next{border-style:dashed;border-color:#8a8ab0;color:#8a8ab0;transform:translateY(-26px);} .op-chain .next::before{display:none;} .op-chain .won{border-color:#4ade80;background:#12402a;color:#4ade80;animation:opSlam .45s cubic-bezier(.2,1.6,.5,1);} .op-chain .won::before{background:#4ade80!important;} @keyframes opSlam{from{transform:translateY(-60px) scale(1.25)}}
+  .op-hash{width:min(420px,86vw);font-family:'Space Mono',monospace;font-size:15px;line-height:1.5;word-break:break-all;text-align:center;color:#b8b8d8;min-height:68px;} .op-hash b{color:#4ade80;font-size:20px;} .op-count{font-family:'Space Mono',monospace;font-size:15px;color:#fcd34d;}
+  .op-sum p{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(23px,6.4vw,42px);line-height:1.3;margin:0 0 12px;text-align:center;text-shadow:0 0 24px #07070f,0 0 10px #07070f;}
+  .op-foot{padding:14px 20px calc(24px + env(safe-area-inset-bottom));max-width:620px;width:100%;margin:0 auto;text-align:center;} .op-text{min-height:112px;} .op-text h2,.op-supply{text-shadow:0 0 14px #07070f,0 0 6px #07070f,0 0 3px #07070f;} .op-text h2{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(22px,5.6vw,32px);line-height:1.2;margin:0 0 8px;} .op-text p{font-size:16px;line-height:1.55;color:#d6d6ea;margin:0;text-shadow:0 0 10px #07070f;}
+  .op-btns{display:grid;gap:10px;min-height:56px;margin-top:14px;} .op-btns button{min-height:52px;border-radius:14px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;} .op-1{background:var(--orange);color:#1a1000;border:none;} .op-1:active{transform:scale(.98);} .op-2{background:rgba(7,7,15,.7);color:#fff;border:1px solid rgba(255,255,255,.3);font-size:15px!important;}
+  @media(max-height:700px){.op-stage{gap:10px;} .op-basket{grid-template-columns:repeat(10,1fr);gap:6px;width:min(420px,86vw);} .op-big{font-size:clamp(40px,12vw,64px);} .op-text{min-height:0;} .op-text h2{font-size:20px;} .op-text p{font-size:15px;line-height:1.45;} .op-sum p{font-size:20px;margin-bottom:6px;} .op-btns{gap:8px;margin-top:10px;} .op-btns button{min-height:46px;} .op-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom));} .op-hash{font-size:13px;min-height:44px;}}
+  @media(min-width:641px){.welcome-hero .welcome-symbol{font-size:84px;margin-bottom:0;}}
+  @media(prefers-reduced-motion:reduce){.oc-basket svg,.op-cap.hold,.op-chain .won,.fg-block.hit,.cb-note.shake,#fgNet i.new:last-child,.ln-blocks i:last-child{animation:none!important;} #lnCoins i,.op-basket svg,.fg-link rect,#payBar{transition:none;}}
   /* ── Inline guided labs ── */
   .inline-demo{margin:26px 0;}
   .inline-demo:empty{display:none;}
@@ -1383,17 +1431,40 @@
   .lesson-recap p{font-size:15px;line-height:1.75;color:var(--text2);margin:0;}
 
   /* ── Journey strip ── */
-  .journey{margin:16px 0 6px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,0.25);border:1px solid var(--glass-border);}
-  .journey-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
-  .journey-next{font:inherit;text-transform:none;letter-spacing:0;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;color:var(--orange);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.4);border-radius:999px;padding:6px 14px;cursor:pointer;}
-  .journey-done{color:#4ade80;}
-  .journey-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
-  .journey-step button{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:10px;border:1px dashed var(--glass-border);background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;transition:all .2s;}
-  .journey-step.got button{border:1px solid rgba(74,222,128,0.45);background:rgba(74,222,128,0.06);color:#4ade80;}
-  .journey-step.next button{border:1px solid var(--orange);color:var(--orange);}
-  .journey-ico{font-size:18px;filter:grayscale(1);opacity:.55;}
-  .journey-step.got .journey-ico,.journey-step.next .journey-ico{filter:none;opacity:1;}
-  .journey-val{font-family:'Space Mono',monospace;font-size:13px;color:var(--text3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .journey{margin:16px 0 6px;padding:16px;border-radius:16px;background:linear-gradient(135deg,rgba(245,158,11,0.09),rgba(0,0,0,0.3) 60%);border:1px solid rgba(245,158,11,0.35);}
+  .journey.settled{border-color:rgba(74,222,128,0.5);background:linear-gradient(135deg,rgba(74,222,128,0.09),rgba(0,0,0,0.3) 60%);}
+  .slip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .pay-art{flex:none;border-radius:10px;background:#0b0b18;padding:5px;border:1px solid rgba(245,158,11,0.5);box-sizing:border-box;}
+  .pay-art.none{color:var(--muted);border-color:transparent;background:none;padding:0;}
+  .slip-body{flex:1 1 190px;min-width:0;}
+  .slip-amt{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;color:var(--text);margin-bottom:6px;}
+  .slip-line{display:flex;gap:10px;font-size:13px;line-height:1.65;color:var(--muted);}
+  .slip-line span{flex:none;width:84px;}
+  .slip-line b{font-family:'Space Mono',monospace;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .slip-line.on b{color:var(--orange-bright);}
+  .slip-stamp{flex:none;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;padding:8px 14px;border-radius:8px;border:2px solid currentColor;color:var(--orange);transform:rotate(-3deg);}
+  .slip-stamp[data-at="key"]{color:var(--muted);}
+  .slip-stamp[data-at="done"]{color:#4ade80;}
+  .journey-steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);}
+  .journey-step button{position:relative;width:100%;min-height:44px;padding:20px 2px 2px;background:none;border:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-align:center;}
+  .journey-step button::before{content:'';position:absolute;top:8px;left:0;right:0;height:2px;background:rgba(255,255,255,0.14);}
+  .journey-step:first-child button::before{left:50%;} .journey-step:last-child button::before{right:50%;}
+  .journey-step i{position:absolute;top:3px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#0b0b18;border:2px solid var(--muted);box-sizing:border-box;}
+  .journey-step.got button{color:#4ade80;} .journey-step.got i{background:#4ade80;border-color:#4ade80;}
+  .journey-step.got button::before{background:rgba(74,222,128,0.6);}
+  .journey-step.next button{color:var(--orange);font-weight:600;} .journey-step.next i{border-color:var(--orange);box-shadow:0 0 0 4px rgba(245,158,11,0.2);}
+  .journey-next{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;font:inherit;font-size:14px;font-weight:600;color:#1a1000;background:var(--orange);border:none;cursor:pointer;}
+  .journey-fin{margin:12px 0 0;font-size:14px;line-height:1.6;color:var(--text2);}
+  #payBar{position:fixed;left:50%;bottom:18px;z-index:45;display:flex;align-items:center;gap:12px;width:min(420px,calc(100vw - 24px));padding:8px 10px;border-radius:14px;background:#14142e;border:1px solid rgba(245,158,11,0.5);box-shadow:0 8px 28px rgba(0,0,0,0.55);transform:translate(-50%,0);transition:transform .25s,opacity .25s,visibility .25s;}
+  .slip-seen #payBar{transform:translate(-50%,24px);opacity:0;visibility:hidden;}
+  #payBar .pay-art{padding:3px;border-radius:7px;}
+  .pb-t{flex:1;min-width:0;line-height:1.3;}
+  .pb-t b{display:block;font-size:14px;color:var(--text);} .pb-t span{display:block;font-size:13px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #payBar button{flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:none;background:var(--orange);color:#1a1000;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+  #payBar em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:#4ade80;padding-right:6px;}
+  .has-paybar #main-content{padding-bottom:84px;}
+  @media(max-width:640px){#payBar{bottom:calc(76px + env(safe-area-inset-bottom));} .has-paybar #abcToast{bottom:148px;} .slip-stamp{font-size:13px;padding:6px 10px;}}
+  @media(min-width:641px){.has-paybar #abcToast{bottom:92px;}}
   .journey-note{margin-bottom:14px;padding:10px 14px;border-radius:10px;background:rgba(96,165,250,0.07);border:1px solid rgba(96,165,250,0.3);font-size:13px;line-height:1.6;color:var(--text2);}
   .journey-note code{font-family:'Space Mono',monospace;font-size:13px;color:#60a5fa;}
   .journey-link{background:none;border:none;padding:0;font:inherit;color:var(--orange);text-decoration:underline;cursor:pointer;}
@@ -1428,7 +1499,7 @@
   .home-ch.complete{border-color:rgba(74,222,128,0.5);color:#4ade80;}
   .home-prog-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
   .home-last{background:none;border:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:10px 4px;}
-  @media(max-width:640px){.journey-steps{grid-template-columns:repeat(3,1fr);}.home-prog-stats strong{font-size:20px;}}
+  @media(max-width:640px){.home-prog-stats strong{font-size:20px;}}
   @media(prefers-reduced-motion:reduce){#abcToast{transition:none;}}
 
   /* ── Sending practice ── */
@@ -1580,7 +1651,17 @@
     <button class="nav-item" data-section="scamdrill" id="nav-scamdrill" aria-describedby="nav-group-start">&#127907; The Scam Drill</button>
 
     <div class="neon-divider mx-3"></div>
-    <div class="nav-group-label" id="nav-group-system">V. How Bitcoin Works</div>
+    <div class="nav-group-label" id="nav-group-crypto">V. Keys &amp; Payments</div>
+    <button class="nav-item" data-section="keys" id="nav-keys" aria-describedby="nav-group-crypto">&#128477; Keys &amp; Addresses</button>
+    <button class="nav-item" data-section="privatekeys" id="nav-privatekeys" aria-describedby="nav-group-crypto">&#128374; Private Keys</button>
+    <button class="nav-item" data-section="publickeys" id="nav-publickeys" aria-describedby="nav-group-crypto">&#128226; Public Keys</button>
+    <button class="nav-item" data-section="transactions" id="nav-transactions" aria-describedby="nav-group-crypto">&#128184; Transactions</button>
+    <button class="nav-item" data-section="outputs" id="nav-outputs" aria-describedby="nav-group-crypto">&#128228; Outputs</button>
+    <button class="nav-item" data-section="locks" id="nav-locks" aria-describedby="nav-group-crypto">&#128274; Locks</button>
+    <button class="nav-item" data-section="signatures" id="nav-signatures" aria-describedby="nav-group-crypto">&#9997;&#65039; Digital Signatures</button>
+
+    <div class="neon-divider mx-3"></div>
+    <div class="nav-group-label" id="nav-group-system">VI. How Bitcoin Works</div>
     <button class="nav-item" data-section="network" id="nav-network" aria-describedby="nav-group-system">&#127760; The Bitcoin Network</button>
     <button class="nav-item" data-section="node" id="nav-node" aria-describedby="nav-group-system">&#128421; Node</button>
     <button class="nav-item" data-section="mining" id="nav-mining" aria-describedby="nav-group-system">&#9935; Mining</button>
@@ -1588,19 +1669,9 @@
     <button class="nav-item" data-section="blocks" id="nav-blocks" aria-describedby="nav-group-system">&#128230; Blocks</button>
     <button class="nav-item" data-section="difficulty" id="nav-difficulty" aria-describedby="nav-group-system">&#127919; Difficulty</button>
     <button class="nav-item" data-section="attackvectors" id="nav-attackvectors" aria-describedby="nav-group-system">&#128737; Attack Vectors</button>
-
-    <div class="neon-divider mx-3"></div>
-    <div class="nav-group-label" id="nav-group-crypto">VI. Transactions &amp; Cryptography</div>
-    <button class="nav-item" data-section="transactions" id="nav-transactions" aria-describedby="nav-group-crypto">&#128184; Transactions</button>
-    <button class="nav-item" data-section="outputs" id="nav-outputs" aria-describedby="nav-group-crypto">&#128228; Outputs</button>
-    <button class="nav-item" data-section="locks" id="nav-locks" aria-describedby="nav-group-crypto">&#128274; Locks</button>
-    <button class="nav-item" data-section="keys" id="nav-keys" aria-describedby="nav-group-crypto">&#128477; Keys &amp; Addresses</button>
-    <button class="nav-item" data-section="privatekeys" id="nav-privatekeys" aria-describedby="nav-group-crypto">&#128374; Private Keys</button>
-    <button class="nav-item" data-section="publickeys" id="nav-publickeys" aria-describedby="nav-group-crypto">&#128226; Public Keys</button>
-    <button class="nav-item" data-section="signatures" id="nav-signatures" aria-describedby="nav-group-crypto">&#9997;&#65039; Digital Signatures</button>
-    <button class="nav-item" data-section="signetlab" id="nav-signetlab" aria-describedby="nav-group-crypto">&#129514; The Lab: Real Bitcoin</button>
-    <button class="nav-item" data-section="consensus" id="nav-consensus" aria-describedby="nav-group-crypto">&#9878;&#65039; Consensus &amp; Upgrades</button>
-    <button class="nav-item" data-section="lightning" id="nav-lightning" aria-describedby="nav-group-crypto">&#9889; Lightning Network</button>
+    <button class="nav-item" data-section="signetlab" id="nav-signetlab" aria-describedby="nav-group-system">&#129514; The Lab: Real Bitcoin</button>
+    <button class="nav-item" data-section="consensus" id="nav-consensus" aria-describedby="nav-group-system">&#9878;&#65039; Consensus &amp; Upgrades</button>
+    <button class="nav-item" data-section="lightning" id="nav-lightning" aria-describedby="nav-group-system">&#9889; Lightning Network</button>
 
     <div class="neon-divider mx-3"></div>
     <div class="nav-group-label" id="nav-group-future">VII. The Future</div>
@@ -1639,9 +1710,16 @@
           You earn it, spend it and worry about it. This free course shows you what money is, why yours buys less every year, and what Bitcoin does differently.
         </p>
 
+        <!-- ═══════ THE SIXTY-SECOND OPENING (js/opening.js) ═══════ -->
+        <button type="button" class="opening-card" id="openingPlay">
+          <span class="oc-basket" id="openingPeek" aria-hidden="true"></span>
+          <span class="oc-t">Watch $100 shrink. Then send money nobody can print.</span>
+          <span class="oc-go">Play the 60-second version</span>
+        </button>
+
         <!-- ═══════ START: three ways in ═══════ -->
         <div class="welcome-paths">
-          <button class="welcome-path primary" id="welcomeBeginBtn" data-section="money"><span class="wp-who">New to this</span><span class="wp-go">Start from the beginning &#8594;</span></button>
+          <button class="welcome-path" id="welcomeBeginBtn" data-section="money"><span class="wp-who">New to this</span><span class="wp-go">Start from the beginning &#8594;</span></button>
           <button class="welcome-path" id="welcomeSkepticBtn" data-section="caseagainst"><span class="wp-who">Skeptical</span><span class="wp-go">Read the case against it &#8594;</span></button>
           <button class="welcome-path" id="welcomeBuyBtn" data-section="firstbitcoin"><span class="wp-who">Ready to buy</span><span class="wp-go">Your first $10, safely &#8594;</span></button>
         </div>
@@ -1679,8 +1757,8 @@
           <button class="welcome-chapter" data-section="pizza"><span class="wc-num">II</span><span class="wc-body"><span class="wc-name">The Origin Story</span><span class="wc-desc">The failed attempts, and the paper that worked.</span></span><span class="wc-count">4&nbsp;lessons</span></button>
           <button class="welcome-chapter" data-section="altcoins"><span class="wc-num">III</span><span class="wc-body"><span class="wc-name">Bitcoin vs The World</span><span class="wc-desc">Myths, rivals, gold and the strongest criticism.</span></span><span class="wc-count">8&nbsp;lessons</span></button>
           <button class="welcome-chapter" data-section="wallets"><span class="wc-num">IV</span><span class="wc-body"><span class="wc-name">Getting Started</span><span class="wc-desc">Buy, hold and send it without getting robbed.</span></span><span class="wc-count">6&nbsp;lessons</span></button>
-          <button class="welcome-chapter" data-section="network"><span class="wc-num">V</span><span class="wc-body"><span class="wc-name">How Bitcoin Works</span><span class="wc-desc">Mine a block and try to break the chain.</span></span><span class="wc-count">7&nbsp;lessons</span></button>
-          <button class="welcome-chapter" data-section="transactions"><span class="wc-num">VI</span><span class="wc-body"><span class="wc-name">Transactions and Cryptography</span><span class="wc-desc">Build, sign and send a real test transaction.</span></span><span class="wc-count">10&nbsp;lessons</span></button>
+          <button class="welcome-chapter" data-section="keys"><span class="wc-num">V</span><span class="wc-body"><span class="wc-name">Keys and Payments</span><span class="wc-desc">Make a key, build a payment and sign it.</span></span><span class="wc-count">7&nbsp;lessons</span></button>
+          <button class="welcome-chapter" data-section="network"><span class="wc-num">VI</span><span class="wc-body"><span class="wc-name">How Bitcoin Works</span><span class="wc-desc">Send it, mine it into a block, then try to steal it back.</span></span><span class="wc-count">10&nbsp;lessons</span></button>
           <button class="welcome-chapter" data-section="toolate"><span class="wc-num">VII</span><span class="wc-body"><span class="wc-name">The Future</span><span class="wc-desc">Whether you are too late, and an optional final exam.</span></span><span class="wc-count">5&nbsp;lessons</span></button>
         </div>
 
@@ -2147,13 +2225,13 @@
 
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>Write the seed phrase on paper, keep it offline and never type it into anything. Use a hardware wallet for savings, add your own randomness when creating it, and treat every urgent message as a scam.</p></div>
 
-      <!-- Bridge to Chapter V -->
+      <!-- Bridge to the scam drill -->
       <div class="neon-divider" style="margin-top:40px;"></div>
       <div style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:28px 24px;text-align:center;">
-        <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px;">Up next - Chapter V</div>
-        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;">Now let's see <span class="glow-text">how it works</span>.</div>
-        <p style="color:var(--text3);font-size:14px;max-width:500px;margin:0 auto 20px;line-height:1.7;">You know the why and you've got the basics. Time to explore the engine under the hood - the network, miners, and blockchain.</p>
-        <button class="btn-orange" data-section="network" style="font-size:15px;padding:14px 32px;">Explore How Bitcoin Works &#127760; &rarr;</button>
+        <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px;">Up next</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;">Could you <span class="glow-text">spot the scam</span>?</div>
+        <p style="color:var(--text3);font-size:14px;max-width:500px;margin:0 auto 20px;line-height:1.7;">Eight realistic messages. Some are traps and some are genuine. Better to get fooled here than with real money.</p>
+        <button class="btn-orange" data-section="scamdrill" style="font-size:15px;padding:14px 32px;">Next: The Scam Drill &#127907; &rarr;</button>
       </div>
     </div>
 
@@ -2440,7 +2518,6 @@
 
       <p class="body-text">The dream of digital cash started long before Bitcoin. In the early 1980s, cryptographer <span class="tooltip-word" tabindex="0">David Chaum<span class="tooltip-box">Often called the "father of digital cash." Chaum invented blind signatures - a way to prove a transaction is valid without revealing who made it. This privacy breakthrough would later influence Bitcoin's design.</span></span> invented <em>eCash</em> and founded DigiCash, a company that created the first real anonymous digital payment system. Banks in the Netherlands and the US actually piloted it. But DigiCash had a fatal flaw: it depended on a <strong style="color:#f87171;">central company</strong> to operate. When DigiCash went bankrupt in 1998, the entire system died.<sup><a href="#ref-60" style="color:var(--orange);text-decoration:none;font-size:12px;">[60]</a></sup> Lesson learned: digital money that depends on a single company is no better than money that depends on a single government.</p>
 
-      <div class="inline-demo" data-demo="digimoney"></div>
 
       <p class="body-text">In 1996, <span class="tooltip-word" tabindex="0">e-gold<span class="tooltip-box">Founded by Douglas Jackson, e-gold let users hold accounts denominated in grams of actual gold stored in a vault. At its peak in 2006, it processed over $2 billion worth of transactions per year.</span></span> took a different approach - backing digital accounts with physical gold in a vault. It became wildly popular, processing billions of dollars annually by the mid-2000s. But again: <strong style="color:#f87171;">centralized</strong>. The US government shut it down in 2007, charging the operators with money laundering.<sup><a href="#ref-60" style="color:var(--orange);text-decoration:none;font-size:12px;">[60]</a></sup> Lesson: even if the money itself is sound (gold), a central point of failure means a central point of government control.</p>
 
@@ -3463,7 +3540,6 @@
 
       <p class="body-text">On October 31, 2008, someone using the name <strong style="color:var(--orange);">Satoshi Nakamoto</strong> published a nine-page paper titled "Bitcoin: A Peer-to-Peer Electronic Cash System" to a cryptography mailing list.<sup><a href="#ref-48" style="color:var(--orange);text-decoration:none;font-size:12px;">[48]</a></sup> On January 3, 2009, they mined the first block. By April 2011, they vanished. To this day, nobody knows who Satoshi is.</p>
 
-      <div class="inline-demo" data-demo="satoshi"></div>
 
       <p class="body-text">Think about what that means. Satoshi mined roughly <strong style="color:var(--orange);">1.1 million Bitcoin</strong> in those early years. At today's prices, that stash is worth <span data-btc="1100000">roughly $80 billion</span>. They never spent a single coin. Never cashed out. Never came forward to claim credit. In an era where every tech founder becomes a celebrity billionaire, someone created the most consequential financial technology in a generation and <em>walked away</em>. The wallet addresses sit untouched to this day. The last known message was an email to developer Gavin Andresen: "I've moved on to other things." Then silence.</p>
 
@@ -4288,7 +4364,6 @@
         </div>
         <p class="body-text" style="margin-bottom:10px;">Neither does a dollar bill. It's a piece of cotton-linen blend with ink on it. Its value comes from collective agreement - people accept it because other people accept it. Bitcoin has the same network effect, plus something the dollar doesn't: <strong style="color:var(--orange);">provable mathematical scarcity</strong>. Bitcoin is backed by the largest computing network in human history, consuming more energy than many countries. That energy expenditure is what makes it impossible to counterfeit or reverse. The dollar is backed by a promise from politicians. Which one sounds more reliable?</p>
 
-      <div class="inline-demo" data-demo="myths"></div>
       </div>
 
       <!-- Myth 2 -->
@@ -5297,9 +5372,9 @@
       <div class="neon-divider" style="margin-top:40px;"></div>
       <div style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:28px 24px;text-align:center;">
         <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px;">Up next</div>
-        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;">Under the hood: <span class="glow-text">the network itself</span></div>
-        <p style="color:var(--text3);font-size:14px;max-width:500px;margin:0 auto 20px;line-height:1.7;">You can use Bitcoin safely now. Time to understand the machine - starting with the network no one can switch off.</p>
-        <button class="btn-orange" data-section="network" style="font-size:15px;padding:14px 32px;">Next: The Bitcoin Network &#127760; &rarr;</button>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;">Now make <span class="glow-text">a payment of your own</span></div>
+        <p style="color:var(--text3);font-size:14px;max-width:500px;margin:0 auto 20px;line-height:1.7;">You can use Bitcoin safely. Next you follow one payment the whole way: make the key, build the payment, sign it, send it, and mine it into a block.</p>
+        <button class="btn-orange" data-section="keys" style="font-size:15px;padding:14px 32px;">Start your payment: Keys &amp; Addresses &rarr;</button>
       </div>
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>Nobody legitimate needs your seed phrase, ever. Guaranteed returns, urgency and unexpected contact from "support" are the reliable warning signs. Real software is boring and asks for nothing.</p></div>
 
@@ -5720,7 +5795,7 @@
       <!-- Bridge to Attack Vectors -->
       <div class="neon-divider" style="margin-top:40px;"></div>
       <div style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:28px 24px;text-align:center;">
-        <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px;">Continuing Chapter V</div>
+        <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px;">Continuing Chapter VI</div>
         <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;">OK, but can it be <span class="glow-text">attacked</span>?</div>
         <p style="color:var(--text3);font-size:14px;max-width:500px;margin:0 auto 20px;line-height:1.7;">You understand how Bitcoin works. Now let's stress-test it - every attack vector people have imagined, and why the system makes each one economically irrational.</p>
         <button class="btn-orange" data-section="attackvectors" style="font-size:15px;padding:14px 32px;">Next: Attack Vectors &#128737; &rarr;</button>
@@ -5915,13 +5990,13 @@
 
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>Even an attacker with most of the mining power can only reverse their own recent payments, at enormous cost. They cannot spend your coins or create new ones, because every node rejects invalid blocks.</p></div>
 
-      <!-- Bridge to Chapter VI -->
+      <!-- Bridge to the Signet lab -->
       <div class="neon-divider" style="margin-top:40px;"></div>
       <div style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:28px 24px;text-align:center;">
-        <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px;">Up next - Chapter VI</div>
-        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;">The <span class="glow-text">cryptography</span> that makes it all possible.</div>
-        <p style="color:var(--text3);font-size:14px;max-width:500px;margin:0 auto 20px;line-height:1.7;">You understand the system and its defenses. Now let's zoom in on the machinery - how transactions are built, how outputs work, how locks and keys protect your Bitcoin, and the elegant math behind digital signatures.</p>
-        <button class="btn-orange" data-section="transactions" style="font-size:15px;padding:14px 32px;">Dive into Transactions &#128184; &rarr;</button>
+        <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px;">Up next</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;">Now do it on <span class="glow-text">a real network</span>.</div>
+        <p style="color:var(--text3);font-size:14px;max-width:500px;margin:0 auto 20px;line-height:1.7;">You have made a payment, mined it and tried to break it, all inside this page. Next you send a test coin across a live Bitcoin network and watch strangers' computers confirm it.</p>
+        <button class="btn-orange" data-section="signetlab" style="font-size:15px;padding:14px 32px;">Next: The Lab, Use Real Bitcoin &rarr;</button>
       </div>
     </div>
     <div class="section-content" id="sec-transactions">
@@ -6419,6 +6494,14 @@
 
       <p class="body-text">Signatures bind three things: the private key (who you are), the transaction (what you authorized), and the signature (the proof). Change even a single byte of the transaction after signing and the signature becomes invalid.</p>
       <p class="body-text">In 2021, <span class="tooltip-word" tabindex="0">Taproot<span class="tooltip-box">A major upgrade introducing Schnorr signatures. Allows "signature aggregation" - combining many signatures into one, making complex transactions cheaper and more private.</span></span> brought Schnorr signatures<sup><a href="#ref-53" style="color:var(--orange);text-decoration:none;font-size:12px;">[53]</a></sup>, enabling "signature aggregation" - combining many signatures into one. Multi-signature transactions became cheaper and indistinguishable from regular transactions.</p>
+      <!-- Bridge to Chapter VI -->
+      <div class="neon-divider" style="margin-top:40px;"></div>
+      <div style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:28px 24px;text-align:center;">
+        <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px;">Up next - Chapter VI</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:10px;">Your payment is signed. <span class="glow-text">Now send it.</span></div>
+        <p style="color:var(--text3);font-size:14px;max-width:500px;margin:0 auto 20px;line-height:1.7;">So far it exists only on your device. Next you hand it to a network that nobody runs and nobody can switch off.</p>
+        <button class="btn-orange" data-section="network" style="font-size:15px;padding:14px 32px;">Next: The Bitcoin Network &rarr;</button>
+      </div>
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>A signature is made from your private key and the exact transaction. Anyone can check it against your public key. It proves you approved this payment and nothing else, and it gives the key away to nobody.</p></div>
 
     </div>
@@ -6445,7 +6528,7 @@
       <!-- Step 1 -->
       <div class="demo-step active" style="margin-bottom:14px;">
         <div class="demo-step-head"><div class="demo-num">1</div><div class="demo-step-label">Create a real wallet</div></div>
-        <div class="demo-desc" style="margin:0 0 12px;">One click runs the full derivation you learned in Chapter VI: 256 random bits, secp256k1 point multiplication, SHA-256, RIPEMD-160, bech32. All of it in your browser, all of it real.</div>
+        <div class="demo-desc" style="margin:0 0 12px;">One click runs the full derivation you learned in Chapter V: 256 random bits, secp256k1 point multiplication, SHA-256, RIPEMD-160, bech32. All of it in your browser, all of it real.</div>
         <button id="slCreateBtn" class="demo-btn demo-btn-orange">&#128273; Generate my real key pair</button>
         <div id="slWalletBox" class="hidden">
           <div style="font-size:13px;color:#4ade80;font-weight:700;font-family:Syne,sans-serif;margin-bottom:4px;">YOUR SIGNET ADDRESS (safe to share)</div>
@@ -6554,7 +6637,7 @@
 
       <p class="body-text">Bitcoin has no CEO, no board of directors, no foundation with veto power. Yet its code has been upgraded dozens of times since 2009. How? Through a process called <strong style="color:var(--orange);">rough consensus</strong> - a messy, slow, beautiful system where changes only happen when nearly everyone agrees.</p>
 
-      <div class="inline-demo" data-demo="consensus"></div>
+      <div class="inline-read" data-read="consensus"></div>
 
       <p class="body-text">Most tech companies push updates overnight. Bitcoin's upgrade process is <em>deliberately</em> slow and conservative. That's not a bug - it's what makes it trustworthy as a monetary protocol.</p>
 
@@ -7265,7 +7348,7 @@
       <div class="section-subtitle">// 25 questions across the whole course. Pass at 80% and mint your certificate  ·  ~15 min</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>how much of the course has stuck.</div>
 
-      <p class="body-text">You have hashed blocks by hand, broken and repaired a blockchain, signed with real cryptography, and moved real coins on a real network. One question remains: did it stick? Twenty-five questions, drawn from every chapter. No timer, no tricks, no retakes limit - but the questions do not go easy on you.</p>
+      <p class="body-text">Twenty-five questions, drawn from every chapter. There is no timer and no limit on retakes, but the questions do not go easy on you. Miss some and you get a list of exactly which lessons to revisit.</p>
 
       <div id="examIntro" class="glass p-5 my-6 text-center">
         <div style="font-size:40px;margin-bottom:8px;">&#127942;</div>

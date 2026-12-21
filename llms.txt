@@ -45,7 +45,16 @@ The site teaches money from first principles: why gold became money, why governm
 - [Your First $10, Safely](https://www.a-bit-curious.com/lessons/firstbitcoin/): The knowledge-to-action bridge - wallet decision quiz, five-step training path, and withdrawal checklist.
 - [The Scam Drill](https://www.a-bit-curious.com/lessons/scamdrill/): Scored drill of eight realistic messages (six scams, two legitimate), from seed phishing to pig butchering.
 
-### V. How Bitcoin Works (7 lessons)
+### V. Keys & Payments (7 lessons)
+- [Keys & Addresses](https://www.a-bit-curious.com): Private key -> public key -> address. One-way derivation. HD wallets.
+- [Private Keys](https://www.a-bit-curious.com): 256-bit random numbers. More possible keys than atoms in our galaxy.
+- [Public Keys](https://www.a-bit-curious.com): Elliptic curve (secp256k1) derivation. One-way function.
+- [Transactions](https://www.a-bit-curious.com): Signed messages transferring value from inputs to outputs. Irreversible once confirmed.
+- [Outputs (UTXOs)](https://www.a-bit-curious.com): The fundamental unit of Bitcoin value. Your balance is the sum of spendable UTXOs.
+- [Locking Scripts](https://www.a-bit-curious.com): P2PKH, P2SH, P2WPKH, P2TR - how spending conditions are encoded.
+- [Digital Signatures](https://www.a-bit-curious.com): ECDSA and Schnorr. Prove ownership without revealing the private key.
+
+### VI. How Bitcoin Works (10 lessons)
 - [The Bitcoin Network](https://www.a-bit-curious.com): 50,000+ nodes, peer-to-peer, no central server, about 99.98% uptime since 2009.
 - [Running a Node](https://www.a-bit-curious.com): Full validation on a Raspberry Pi for under $300.
 - [Mining](https://www.a-bit-curious.com): Proof of work, block rewards, halving schedule, roughly 1,000 EH/s hash rate.
@@ -53,18 +62,9 @@ The site teaches money from first principles: why gold became money, why governm
 - [Blocks](https://www.a-bit-curious.com): 80-byte header, Merkle root, 4M weight unit limit, coinbase transaction.
 - [Difficulty Adjustment](https://www.a-bit-curious.com): Self-regulating every 2,016 blocks to maintain 10-minute intervals.
 - [Attack Vectors](https://www.a-bit-curious.com): 51% attacks, Sybil, double-spend, nation-state, software bugs - and why they fail.
-
-### VI. Transactions & Cryptography (10 lessons)
-- [Transactions](https://www.a-bit-curious.com): Signed messages transferring value from inputs to outputs. Irreversible once confirmed.
-- [Outputs (UTXOs)](https://www.a-bit-curious.com): The fundamental unit of Bitcoin value. Your balance is the sum of spendable UTXOs.
-- [Locking Scripts](https://www.a-bit-curious.com): P2PKH, P2SH, P2WPKH, P2TR - how spending conditions are encoded.
-- [Keys & Addresses](https://www.a-bit-curious.com): Private key -> public key -> address. One-way derivation. HD wallets.
-- [Private Keys](https://www.a-bit-curious.com): 256-bit random numbers. More possible keys than atoms in our galaxy.
-- [Public Keys](https://www.a-bit-curious.com): Elliptic curve (secp256k1) derivation. One-way function.
-- [Digital Signatures](https://www.a-bit-curious.com): ECDSA and Schnorr. Prove ownership without revealing the private key.
+- [The Lab: Use Real Bitcoin](https://www.a-bit-curious.com/lessons/signetlab/): Generate real keys, receive coins from a Signet faucet, sign a genuine BIP 143 transaction in-browser, and watch it confirm on a live blockchain.
 - [Consensus & Upgrades](https://www.a-bit-curious.com): BIPs, soft forks, SegWit, Taproot, Blocksize War, current OP_CAT debate.
 - [Lightning Network](https://www.a-bit-curious.com): Layer 2 instant payments. Payment channels, HTLCs, onion routing.
-- [The Lab: Use Real Bitcoin](https://www.a-bit-curious.com/lessons/signetlab/): Generate real keys, receive coins from a Signet faucet, sign a genuine BIP 143 transaction in-browser, and watch it confirm on a live blockchain.
 
 ### VII. The Future (5 lessons)
 - [The Final Exam](https://www.a-bit-curious.com/lessons/finalexam/): 25 questions across the course, 80% to pass, with a certificate whose SHA-256 ID can be anchored into Bitcoin via OpenTimestamps.
