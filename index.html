@@ -220,7 +220,7 @@
 </style>
 <script src="/app.js" defer></script>
 <script src="/js/demos.js" defer></script>
-<script src="/js/labs.js" defer></script>
+<script src="/js/live.js" defer></script>
 <script src="/js/engage.js" defer></script>
 <script src="/js/figures.js" defer></script>
 <script src="/js/opening.js" defer></script>
@@ -1253,51 +1253,13 @@
   /* ── Accessibility floor: readable text and finger-sized targets ── */
   .text-xs{font-size:13px;}
   @media (pointer:coarse){
-    button:not([style*="padding:0"]),.nav-item,.btn-orange,.demo-btn,.qc-opt,.security-check,select,input[type="checkbox"],input[type="radio"]{min-height:44px;}
+    button:not([style*="padding:0"]),.nav-item,.btn-orange,.demo-btn,.security-check,select,input[type="checkbox"],input[type="radio"]{min-height:44px;}
     .modal-close,#hamburger-btn,#navSearchBtn,.mob-nav-btn{min-width:44px;min-height:44px;}
     .tooltip-word{padding:6px 0;}
     input[type="range"]{min-height:32px;}
   }
 
-  /* ── Playable labs (js/labs.js) ── */
   .demo-btn.hidden{display:none;}
-  .play-intro{font-size:15px!important;line-height:1.6;color:var(--text2);margin:0 0 14px!important;}
-  .play-cv{display:block;width:100%;border-radius:14px;background:#07070f;border:1px solid var(--glass-border);margin:12px 0;}
-  .cb-note svg{display:block;width:100%;max-width:300px;margin:0 auto 14px;opacity:calc(1.15 - var(--wear)*.6);transition:opacity .4s;}
-  .cb-paper{fill:#14352a;stroke:#4ade80;stroke-width:2;} .cb-line{fill:none;stroke:rgba(74,222,128,.55);stroke-width:1.5;} .cb-face{fill:#a7f3d0;font:700 17px 'Space Mono',monospace;}
-  .cb-note.shake{animation:cbShake .35s;} @keyframes cbShake{25%{transform:translateX(-5px) rotate(-1deg)}75%{transform:translateX(5px) rotate(1deg)}}
-  .cb-meters{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:13px;color:var(--text3);}
-  .cb-meters b{float:right;font-family:'Space Mono',monospace;color:var(--text);}
-  .cb-m{height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px;} .cb-m i{display:block;height:100%;background:#4ade80;border-radius:6px;transition:width .4s,background .4s;} .cb-m i.mid{background:#fbbf24;} .cb-m i.low{background:#f87171;}
-  .cb-chart{position:relative;margin:14px 0;border-radius:12px;background:#07070f;border:1px solid var(--glass-border);overflow:hidden;} .cb-chart svg{display:block;width:100%;height:110px;}
-  .cb-area{fill:rgba(248,113,113,.18);} .cb-path{fill:none;stroke:#f87171;stroke-width:3;vector-effect:non-scaling-stroke;}
-  .cb-bread{position:absolute;top:8px;left:12px;font-size:13px;color:var(--text3);} .cb-bread strong{display:block;font-family:'Space Mono',monospace;font-size:22px;color:var(--text);}
-  .cb-event{padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--glass-border);min-height:132px;}
-  .cb-event strong{display:block;font-family:'Syne',sans-serif;font-size:18px;color:var(--text);margin:2px 0 4px;} .cb-event p{font-size:14px;line-height:1.6;color:var(--text2);margin:0;} .cb-event p b{color:var(--orange-bright);}
-  .cb-year{font-size:13px;color:var(--muted);} .cb-said{font-size:14px;color:var(--orange);margin-bottom:8px;}
-  .cb-event.end .demo-btn{margin-top:12px;} .cb-event.dead{border-color:#f87171;} .cb-event.out{border-color:#fbbf24;} .cb-event.made{border-color:#4ade80;}
-  .cb-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;} .cb-choices.hidden{display:none;}
-  .cb-choices .demo-btn{padding:13px 8px;font-size:14px;}
-  #avaHash b,#mineHash b{color:var(--orange-bright);} #mineHash b{color:#4ade80;}
-  .race-rigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;} .race-rigs button{min-height:52px;padding:8px 4px;border-radius:12px;font:inherit;font-size:14px;font-weight:600;color:var(--text2);background:rgba(0,0,0,.3);border:2px solid var(--glass-border-dim);cursor:pointer;} .race-rigs span{display:block;font-size:13px;font-weight:400;color:var(--text3);} .race-rigs .active{border-color:var(--orange);background:rgba(245,158,11,.12);color:var(--text);}
-  .race-key{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:13px;color:var(--text3);text-align:center;line-height:1.35;} .race-key i{display:block;width:10px;height:10px;border-radius:50%;margin:0 auto 4px;} .race-key b{display:block;color:var(--text);font-family:'Space Mono',monospace;}
-  .race-win{margin-top:14px;padding:16px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(74,222,128,.45);} .race-win>strong{font-family:'Syne',sans-serif;font-size:20px;} .race-win p{font-size:14px;line-height:1.6;color:var(--text2);margin:6px 0 10px;}
-  .fg-wrap{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px;margin-top:16px;} .fg-h{font-size:13px;color:var(--text3);margin-bottom:8px;} .fg-h span{color:var(--muted);}
-  .fg-block{padding:10px 12px;border-radius:12px;background:rgba(74,222,128,.05);border:2px solid rgba(74,222,128,.45);transition:border-color .2s,background .2s;} .fg-block.bad{background:rgba(248,113,113,.09);border-color:#f87171;} .fg-block.work{border-color:var(--orange);background:rgba(245,158,11,.1);} .fg-block.hit{animation:cbShake .35s;}
-  .fg-top{display:flex;justify-content:space-between;font-size:13px;color:#4ade80;} .fg-top b{color:var(--text);} .fg-block.bad .fg-top{color:#f87171;} .fg-block.work .fg-top{color:var(--orange);}
-  .fg-block input{width:100%;margin:6px 0;padding:8px 10px;border-radius:8px;font:inherit;font-size:16px;color:var(--text);background:rgba(0,0,0,.35);border:1px solid var(--glass-border-dim);}
-  .fg-block code{display:block;font-family:'Space Mono',monospace;font-size:13px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .fg-block code b{color:#4ade80;} .fg-block.bad code b{color:#f87171;} .fg-block .demo-btn{margin-top:8px;padding:11px;font-size:14px;}
-  .fg-link{height:22px;text-align:center;} .fg-link svg{width:36px;height:24px;overflow:visible;margin-top:-1px;} .fg-link rect{fill:none;stroke:#4ade80;stroke-width:3;transition:transform .3s,stroke .3s;transform-origin:20px 13px;} .fg-link.snap rect{stroke:#f87171;} .fg-link.snap rect:first-child{transform:translate(-9px,-3px) rotate(-28deg);} .fg-link.snap rect:last-child{transform:translate(9px,3px) rotate(28deg);}
-  #fgNet{display:grid;gap:7px;} #fgNet i{display:block;font-style:normal;font-family:'Space Mono',monospace;font-size:13px;text-align:center;padding:7px 0;border-radius:8px;color:#4ade80;border:2px solid rgba(74,222,128,.4);} #fgNet i.new:last-child{animation:fgDrop .45s;} @keyframes fgDrop{from{transform:translateY(-14px);opacity:0;background:rgba(74,222,128,.5)}}
-  .fg-msg{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--glass-border);font-size:14px;line-height:1.6;color:var(--text2);min-height:68px;}
-  .av-stats .demo-stat-val,.ln-stats .demo-stat-val{font-size:18px;} .xd-stats.av-stats{grid-template-columns:repeat(3,1fr);} .xd-stats.ln-stats{grid-template-columns:1fr 1fr;} .av-stats .demo-stat{padding:12px 6px;}
-  .ln-stage{position:relative;height:172px;border-radius:16px;background:#07070f;border:1px solid var(--glass-border);overflow:hidden;}
-  .ln-side{position:absolute;top:10px;font-size:14px;color:var(--text);} .ln-side.you{left:14px;} .ln-side.cafe{right:14px;text-align:right;} .ln-side span{display:block;font-family:'Space Mono',monospace;font-size:13px;color:var(--text3);}
-  .ln-beam{position:absolute;left:50%;top:0;bottom:0;width:0;border-left:2px dashed rgba(255,255,255,.14);} .ln-stage.live{border-color:var(--orange);box-shadow:inset 0 0 40px rgba(245,158,11,.14);} .ln-stage.opening{border-color:var(--orange);border-style:dashed;}
-  #lnCoins i{position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 65%);transition:transform .55s cubic-bezier(.3,.9,.3,1);} #lnCoins i.theirs{background:radial-gradient(circle at 35% 30%,#bfdbfe,#3b82f6 65%);}
-  .ln-chain{margin-top:12px;} .ln-blocks{display:flex;gap:8px;overflow:hidden;justify-content:flex-end;} .ln-blocks i{flex:1 0 34px;max-width:70px;height:34px;border-radius:7px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.03);font-style:normal;font-size:12px;line-height:30px;text-align:center;} .ln-blocks i.yours{border-color:var(--orange);background:var(--orange);color:#1a1000;font-weight:700;} .ln-blocks i:last-child{animation:fgDrop .4s;}
-  @media(max-width:480px){.cb-event{min-height:246px;} .cb-event.end{min-height:0;} .cb-choices{grid-template-columns:1fr 1fr;} .cb-choices .demo-btn:first-child{grid-column:1/-1;} .fg-wrap{grid-template-columns:minmax(0,1fr) 62px;gap:10px;}}
-  .inline-read{margin:26px 0;}
   #finishCard{margin:24px 0;padding:20px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--glass-border);} #finishCard h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin:0 0 12px;} #finishCard ul{list-style:none;margin:0;padding:0;} #finishCard li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--glass-border-dim);} #finishCard li>i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);font-style:normal;text-align:center;line-height:20px;font-size:13px;} #finishCard li.ok>i{border-color:#4ade80;background:#4ade80;color:#06240f;} #finishCard li div{flex:1;} #finishCard li b{display:block;font-size:15px;} #finishCard li span{font-size:13px;color:var(--text3);} #finishCard li button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--orange);background:none;color:var(--orange);font:inherit;font-size:14px;font-weight:600;cursor:pointer;} #finishCard p{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--text3);}
   /* ── The sixty-second opening (js/opening.js) ── */
   .opening-card{position:relative;display:block;width:100%;max-width:720px;margin:0 auto 18px;padding:26px 20px 22px;border-radius:20px;border:1px solid rgba(245,158,11,.5);background:radial-gradient(circle at 50% 110%,rgba(245,158,11,.28),#0d0d1e 62%);color:var(--text);cursor:pointer;font-family:'Inter',sans-serif;overflow:hidden;}
@@ -1323,81 +1285,45 @@
   .op-btns{display:grid;gap:10px;min-height:56px;margin-top:14px;} .op-btns button{min-height:52px;border-radius:14px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;} .op-1{background:var(--orange);color:#1a1000;border:none;} .op-1:active{transform:scale(.98);} .op-2{background:rgba(7,7,15,.7);color:#fff;border:1px solid rgba(255,255,255,.3);font-size:15px!important;}
   @media(max-height:700px){.op-stage{gap:10px;} .op-basket{grid-template-columns:repeat(10,1fr);gap:6px;width:min(420px,86vw);} .op-big{font-size:clamp(40px,12vw,64px);} .op-text{min-height:0;} .op-text h2{font-size:20px;} .op-text p{font-size:15px;line-height:1.45;} .op-sum p{font-size:20px;margin-bottom:6px;} .op-btns{gap:8px;margin-top:10px;} .op-btns button{min-height:46px;} .op-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom));} .op-hash{font-size:13px;min-height:44px;}}
   @media(min-width:641px){.welcome-hero .welcome-symbol{font-size:84px;margin-bottom:0;}}
-  @media(prefers-reduced-motion:reduce){.oc-basket svg,.op-cap.hold,.op-chain .won,.fg-block.hit,.cb-note.shake,#fgNet i.new:last-child,.ln-blocks i:last-child{animation:none!important;} #lnCoins i,.op-basket svg,.fg-link rect,#payBar{transition:none;}}
-  /* ── Inline guided labs ── */
-  .inline-demo{margin:26px 0;}
-  .inline-demo:empty{display:none;}
-  .lab{border:1px solid rgba(245,158,11,0.35);border-radius:18px;background:linear-gradient(180deg,rgba(245,158,11,0.05),rgba(0,0,0,0.18));padding:20px;}
-  .lab-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px;}
-  .lab-tag{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);border:1px solid rgba(245,158,11,0.4);border-radius:999px;padding:3px 10px;}
-  .lab-title{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--text);flex:1;min-width:160px;}
-  .lab-badge{font-size:13px;font-weight:700;color:#4ade80;border:1px solid rgba(74,222,128,0.45);background:rgba(74,222,128,0.08);border-radius:999px;padding:3px 10px;}
-  .lab-rail{list-style:none;display:flex;gap:6px;margin:0 0 16px;padding:0;flex-wrap:wrap;}
-  .lab-rail-step{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);padding:5px 12px 5px 5px;border-radius:999px;border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);transition:all .25s;}
-  .lab-rail-num{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;background:rgba(255,255,255,0.06);}
-  .lab-rail-step.active{color:var(--orange);border-color:var(--orange);}
-  .lab-rail-step.active .lab-rail-num{background:var(--orange);color:#000;}
-  .lab-rail-step.done{color:#4ade80;border-color:rgba(74,222,128,0.4);}
-  .lab-rail-step.done .lab-rail-num{background:rgba(74,222,128,0.18);color:#4ade80;}
-  .lab-predict{margin-bottom:16px;}
-  .lab-predict-q{font-size:15px;font-weight:600;line-height:1.55;color:var(--text);margin-bottom:12px;}
-  .lab-predict-label{display:block;font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#a78bfa;margin-bottom:6px;font-weight:400;}
-  .lab-predict-opts{display:grid;gap:8px;}
-  .lab-opt{text-align:left;font:inherit;font-size:14px;line-height:1.45;color:var(--text2);background:rgba(167,139,250,0.06);border:1px solid rgba(167,139,250,0.35);border-radius:12px;padding:12px 14px;cursor:pointer;transition:all .15s;}
-  .lab-opt:hover,.lab-opt:focus-visible{border-color:#a78bfa;background:rgba(167,139,250,0.14);color:var(--text);outline:none;}
-  .lab-skip{margin-top:10px;background:none;border:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 0;}
-  .lab-predict-done{font-size:13px;color:var(--text3);padding:10px 14px;border-radius:10px;background:rgba(167,139,250,0.07);border:1px solid rgba(167,139,250,0.25);}
-  .lab-body{position:relative;transition:opacity .3s,filter .3s;}
-  .lab-body.locked{opacity:.28;filter:blur(2px);pointer-events:none;user-select:none;max-height:260px;overflow:hidden;}
-  .lab-why{margin-top:16px;padding:16px;border-radius:14px;background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.3);}
-  .lab-why-label{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#4ade80;margin-bottom:8px;}
-  .lab-why p{font-size:14px;line-height:1.7;color:var(--text2);margin:0;}
-  .lab-verdict{font-size:14px;line-height:1.55;margin-bottom:10px;color:var(--text2);}
-  .lab-verdict.ok{color:#4ade80;font-weight:600;}
-  .lab-verdict.no strong{color:var(--orange);}
-  .lab-check #quickCheck{margin-bottom:0;}
-  @media(max-width:640px){.lab{padding:14px;border-radius:14px;}.lab-title{font-size:16px;}}
-
+  @media(prefers-reduced-motion:reduce){.oc-basket svg,.op-cap.hold,.op-chain .won{animation:none!important;} .op-basket svg{transition:none;}}
+  /* ── Live pictures (js/live.js) ── */
+  .live{margin:30px 0;} .live-static{margin:26px 0;}
+  .lv{padding:20px 0;border-top:2px solid var(--orange);border-bottom:1px solid var(--glass-border);max-width:620px;margin:0 auto;}
+  .lv .hidden{display:none!important;}
+  .lv-go{font-size:18px;font-weight:600;line-height:1.45;color:var(--text);margin:0 0 18px;}
+  .lv-say{font-size:16px;line-height:1.6;color:var(--text2);margin:16px 0 0;min-height:77px;outline:none;} .lv-say b{color:var(--text);} .lv-say.good b{color:#4ade80;} .lv-say.bad b{color:#f87171;}
+  .lv-say code{display:block;margin:6px 0;font-family:'Space Mono',monospace;font-size:14px;color:var(--orange-bright);overflow-wrap:anywhere;}
+  .lv-note{font-size:13px;line-height:1.5;color:var(--muted);margin:12px 0 0;}
+  .lv-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+  .lv-btn{min-height:48px;padding:0 22px;border-radius:12px;border:2px solid var(--orange);background:var(--orange);color:#1a1000;font:inherit;font-size:16px;font-weight:700;cursor:pointer;}
+  .lv-btn.quiet{background:none;color:var(--orange);} .lv-btn:disabled{opacity:.55;cursor:default;} .lv-btn:active:not(:disabled){transform:scale(.98);}
+  .lv-range{display:flex;align-items:center;gap:14px;margin-top:18px;min-height:44px;font-size:15px;color:var(--text2);} .lv-range input{flex:1;min-width:0;height:32px;accent-color:var(--orange);}
+  .lv-notes{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;} .lv-notes i{height:22px;border-radius:4px;background:#1f5c41;border:1px solid #4ade80;transition:background .25s,border-color .25s;} .lv-notes i.off{background:none;border-color:rgba(255,255,255,.18);}
+  .lv-tug{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--text2);height:48px;} .lv-tug div{position:relative;flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#4ade80 49.6%,#fff 49.6%,#fff 50.4%,#f87171 50.4%);}
+  .lv-tug i{position:absolute;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:4px solid #0b0b18;background:#fcd34d;transition:left .25s;} .lv-tug i.good{background:#4ade80;} .lv-tug i.bad{background:#f87171;}
+  .lv-pie{display:block;width:200px;margin:0 auto;} .lv-pie circle,.lv-pie path{fill:#f59e0b;stroke:#0b0b18;stroke-width:3;} .lv-pie path:not(.pick){fill:rgba(245,158,11,.28);} .lv-pie text{font:800 90px Inter,sans-serif;text-anchor:middle;fill:#1a1000;} .lv-pie.pop{animation:lvPop .35s;} @keyframes lvPop{from{transform:scale(.6);}}
+  .lv-people{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;} .lv-people button{min-height:60px;padding:0 2px;border-radius:12px;border:1px solid rgba(74,222,128,.5);background:rgba(74,222,128,.08);color:#4ade80;font:inherit;font-size:14px;font-weight:600;cursor:pointer;}
+  .lv-people .paid{border-style:dashed;background:none;color:var(--muted);} .lv-people .lost{border-color:#f87171;background:rgba(248,113,113,.14);color:#f87171;}
+  .lv-words{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;} .lv-words button{min-height:44px;padding:0 4px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:16px;cursor:pointer;} .lv-words .off{border-color:#f87171;color:#f87171;}
+  .lv-addr{display:flex;align-items:center;gap:14px;margin-top:16px;} .lv-addr code{font-family:'Space Mono',monospace;font-size:14px;line-height:1.5;color:#4ade80;overflow-wrap:anywhere;min-width:0;} .lv-addr.off code{color:#f87171;} .pay-art{flex:none;border-radius:6px;background:rgba(0,0,0,.4);}
+  .lv-coin{padding:9px;border-radius:12px;background:rgba(245,158,11,.14);border:1px solid var(--orange);text-align:center;font-weight:600;font-size:16px;margin-bottom:8px;}
+  .lv-split{display:flex;gap:4px;height:48px;} .lv-split i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:700;color:#0b0b18;border-radius:10px;overflow:hidden;white-space:nowrap;transition:width .25s;} .lv-split .a{background:#f59e0b;} .lv-split .b{background:#4ade80;} .lv-split .c{background:#f87171;}
+  .lv-slip{padding:18px;border-radius:14px;border:2px dashed var(--muted);} .lv-slip.ok{border:2px solid #4ade80;} .lv-slip.no{border:2px solid #f87171;} .lv-slip span{font-size:16px;color:var(--text2);} .lv-slip b{display:block;font-family:'Syne',sans-serif;font-size:32px;line-height:1.3;color:var(--text);} .lv-slip.no b{color:#f87171;} .lv-slip code{font-family:'Space Mono',monospace;font-size:14px;color:var(--muted);}
+  .lv-net{display:block;width:100%;max-width:420px;margin:0 auto;} .lv-net line{stroke:rgba(255,255,255,.2);stroke-width:2;} .lv-net circle{fill:#15152e;stroke:#8a8ab0;stroke-width:2;transition:fill .3s,stroke .3s;} .lv-net .on{fill:#f59e0b;stroke:#fcd34d;} .lv-net text{font:700 12px Inter,sans-serif;text-anchor:middle;fill:#fff;}
+  .lv-hash span{font-size:15px;color:var(--text2);} .lv-hash code{display:block;margin-top:6px;font-family:'Space Mono',monospace;font-size:17px;line-height:1.5;word-break:break-all;color:#8a8ab0;} .lv-hash code b{color:#f87171;} .lv-hash.won code b{color:#4ade80;font-size:22px;}
+  .lv-chain>span{font-size:15px;color:var(--text2);} .lv-chain>div{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:6px 0 16px;} .lv-chain i{font-style:normal;text-align:center;padding:8px 0;border-radius:8px;border:2px solid #4ade80;font-family:'Space Mono',monospace;font-size:12px;color:var(--text2);overflow:hidden;} .lv-chain i b{display:block;font-size:17px;color:#4ade80;} .lv-chain .bad{border-color:#f87171;} .lv-chain .bad b{color:#f87171;}
+  .lv-hour div{position:relative;height:44px;border-bottom:2px solid rgba(255,255,255,.25);margin-right:16px;} .lv-hour i{position:absolute;bottom:4px;width:16px;height:30px;margin-left:-8px;border-radius:4px;background:#f59e0b;border:1px solid #0b0b18;transition:left .4s;} .lv-hour span{display:block;margin-top:6px;font-size:14px;color:var(--muted);}
+  .lv-vault svg{display:block;width:84px;margin:0 auto 16px;} .lv-vault path{fill:none;stroke:#f87171;stroke-width:6;transition:transform .3s,stroke .3s;} .lv-vault rect{fill:#f87171;transition:fill .3s;} .lv-vault.open path{stroke:#4ade80;transform:translateY(-9px);} .lv-vault.open rect{fill:#4ade80;} .lv-vault svg{overflow:visible;}
+  .lv-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;} .lv-keys button{min-height:78px;padding:8px 4px;border-radius:12px;border:2px solid #4ade80;background:rgba(74,222,128,.07);color:var(--text);font:inherit;cursor:pointer;} .lv-keys b{display:block;font-size:15px;line-height:1.25;} .lv-keys span{font-size:14px;color:#4ade80;} .lv-keys [aria-pressed="false"]{border:2px dashed #f87171;background:none;} .lv-keys [aria-pressed="false"] span{color:#f87171;}
+  .lv-big{font-family:'Syne',sans-serif;font-weight:800;font-size:32px;line-height:1.25;color:var(--text);margin-top:18px;min-height:40px;}
+  .lv-chan{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:15px;color:var(--text2);} .lv-chan b{display:block;font-family:'Space Mono',monospace;font-size:16px;color:var(--text);} .lv-chan .lv-split{grid-row:2;grid-column:1/3;} .lv-chan span:last-child{text-align:right;grid-row:1;grid-column:2;}
+  .lv-pay{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:14px;font-size:14px;color:var(--text2);} .lv-pay b{font-weight:600;} .lv-pay ol{display:flex;gap:6px;list-style:none;margin:0 0 0 auto;padding:0;} .lv-pay li{color:var(--muted);padding-bottom:2px;border-bottom:3px solid rgba(255,255,255,.14);} .lv-pay li.got{color:#4ade80;border-color:#4ade80;} .lv-pay li[aria-current]:not(.got){color:var(--orange);border-color:var(--orange);}
+  .lv-next button{margin-top:14px;padding:8px 0;min-height:44px;background:none;border:none;font:inherit;font-size:16px;font-weight:700;color:var(--orange);text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:4px;}
+  .sd-from{font-size:14px;color:var(--muted);margin-bottom:8px;} .sd-msg{padding:16px;border-radius:4px 16px 16px 16px;background:rgba(255,255,255,.07);font-size:16px;line-height:1.6;color:var(--text);}
+  @media(prefers-reduced-motion:reduce){.lv *{transition:none!important;animation:none!important;}}
   /* ── Newer demos (js/demos.js) ── */
-  .xd-bar{display:flex;height:22px;border-radius:11px;overflow:hidden;background:rgba(255,255,255,0.06);border:1px solid var(--glass-border);}
-  .xd-bar-you{background:linear-gradient(90deg,#f59e0b,#fbbf24);transition:width .35s cubic-bezier(.4,0,.2,1);}
-  .xd-bar-them{background:linear-gradient(90deg,#60a5fa,#3b82f6);transition:width .35s cubic-bezier(.4,0,.2,1);margin-left:auto;}
-  .xd-row{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--text2);margin:8px 0 14px;font-family:'Space Mono',monospace;}
-  .xd-k{color:var(--muted);font-family:'Inter',sans-serif;font-size:13px;}
   .xd-btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}
   .xd-btns .demo-btn{padding:11px 16px;font-size:13px;flex:1 1 auto;}
-  .xd-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
-  .xd-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;}
-  .xd-card{padding:16px;border-radius:14px;background:rgba(0,0,0,0.25);border:1px solid var(--glass-border);}
-  .xd-card .demo-btn{width:100%;padding:11px 14px;font-size:13px;margin-top:12px;}
-  .xd-card-h{font-family:'Syne',sans-serif;font-weight:800;font-size:15px;margin-bottom:4px;}
-  .xd-big{font-family:'Space Mono',monospace;font-weight:700;font-size:26px;color:var(--orange);margin:10px 0 2px;}
-  .xd-meter{height:10px;border-radius:5px;background:rgba(255,255,255,0.06);overflow:hidden;margin:14px 0 4px;}
-  .xd-meter>div{height:100%;border-radius:5px;transition:width .25s,background .25s;}
-  .xd-toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--text2);cursor:pointer;min-height:44px;}
-  .xd-toggle input{width:20px;height:20px;accent-color:var(--orange);}
-  .xd-rank{padding:12px 0;border-bottom:1px solid var(--glass-border);}
-  .xd-rank-p{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--text);margin-bottom:8px;}
-  .xd-rank-b{display:flex;gap:8px;}
-  .xd-rank-b .demo-btn{flex:1;padding:10px 14px;font-size:13px;}
-  .xd-rank-why{font-size:13px;line-height:1.6;color:var(--text3);margin-top:10px;}
-  .xd-fields{display:grid;gap:8px;}
-  .xd-field{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;font-size:13px;color:var(--muted);}
-  .xd-field code,.xd-hash code{font-family:'Space Mono',monospace;font-size:13px;color:var(--text2);word-break:break-all;}
-  .xd-field .demo-input{padding:8px 12px;}
-  .xd-hash{padding:16px;border-radius:14px;background:rgba(0,0,0,0.35);border:2px solid var(--glass-border);margin:14px 0;transition:border-color .3s;}
-  .xd-hash code{font-size:13px;}
-  @keyframes xdFlash{0%{color:#fbbf24;text-shadow:0 0 12px rgba(251,191,36,.8);}100%{color:var(--text2);text-shadow:none;}}
-  .xd-flash{animation:xdFlash 1s ease-out;}
-  .xd-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
-  .xd-key{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:14px;border:2px solid var(--glass-border);background:rgba(0,0,0,0.25);color:var(--text2);font:inherit;font-size:13px;cursor:pointer;transition:all .2s;}
-  .xd-key span{color:var(--muted);font-size:13px;}
-  .xd-key em{font-style:normal;font-size:13px;margin-top:6px;}
-  .xd-key-safe{border-color:rgba(74,222,128,0.45);}
-  .xd-key-lost{opacity:.6;}
-  .xd-key-stolen{border-color:rgba(248,113,113,0.6);background:rgba(248,113,113,0.06);}
-  @media(max-width:640px){.xd-two,.xd-stats,.xd-keys{grid-template-columns:1fr;}.xd-field{grid-template-columns:1fr;gap:2px;}}
-  @media(prefers-reduced-motion:reduce){.xd-flash{animation:none;}.xd-bar-you,.xd-bar-them{transition:none;}}
 
   /* ── Lesson scaffolding ── */
   .lesson-goal{margin:14px 0 4px;padding:12px 16px;border-radius:12px;border-left:3px solid #a78bfa;background:rgba(167,139,250,0.07);font-size:15px;line-height:1.55;color:var(--text);}
@@ -1431,43 +1357,6 @@
   .lesson-recap p{font-size:15px;line-height:1.75;color:var(--text2);margin:0;}
 
   /* ── Journey strip ── */
-  .journey{margin:16px 0 6px;padding:16px;border-radius:16px;background:linear-gradient(135deg,rgba(245,158,11,0.09),rgba(0,0,0,0.3) 60%);border:1px solid rgba(245,158,11,0.35);}
-  .journey.settled{border-color:rgba(74,222,128,0.5);background:linear-gradient(135deg,rgba(74,222,128,0.09),rgba(0,0,0,0.3) 60%);}
-  .slip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
-  .pay-art{flex:none;border-radius:10px;background:#0b0b18;padding:5px;border:1px solid rgba(245,158,11,0.5);box-sizing:border-box;}
-  .pay-art.none{color:var(--muted);border-color:transparent;background:none;padding:0;}
-  .slip-body{flex:1 1 190px;min-width:0;}
-  .slip-amt{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;color:var(--text);margin-bottom:6px;}
-  .slip-line{display:flex;gap:10px;font-size:13px;line-height:1.65;color:var(--muted);}
-  .slip-line span{flex:none;width:84px;}
-  .slip-line b{font-family:'Space Mono',monospace;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .slip-line.on b{color:var(--orange-bright);}
-  .slip-stamp{flex:none;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;padding:8px 14px;border-radius:8px;border:2px solid currentColor;color:var(--orange);transform:rotate(-3deg);}
-  .slip-stamp[data-at="key"]{color:var(--muted);}
-  .slip-stamp[data-at="done"]{color:#4ade80;}
-  .journey-steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);}
-  .journey-step button{position:relative;width:100%;min-height:44px;padding:20px 2px 2px;background:none;border:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-align:center;}
-  .journey-step button::before{content:'';position:absolute;top:8px;left:0;right:0;height:2px;background:rgba(255,255,255,0.14);}
-  .journey-step:first-child button::before{left:50%;} .journey-step:last-child button::before{right:50%;}
-  .journey-step i{position:absolute;top:3px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#0b0b18;border:2px solid var(--muted);box-sizing:border-box;}
-  .journey-step.got button{color:#4ade80;} .journey-step.got i{background:#4ade80;border-color:#4ade80;}
-  .journey-step.got button::before{background:rgba(74,222,128,0.6);}
-  .journey-step.next button{color:var(--orange);font-weight:600;} .journey-step.next i{border-color:var(--orange);box-shadow:0 0 0 4px rgba(245,158,11,0.2);}
-  .journey-next{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;font:inherit;font-size:14px;font-weight:600;color:#1a1000;background:var(--orange);border:none;cursor:pointer;}
-  .journey-fin{margin:12px 0 0;font-size:14px;line-height:1.6;color:var(--text2);}
-  #payBar{position:fixed;left:50%;bottom:18px;z-index:45;display:flex;align-items:center;gap:12px;width:min(420px,calc(100vw - 24px));padding:8px 10px;border-radius:14px;background:#14142e;border:1px solid rgba(245,158,11,0.5);box-shadow:0 8px 28px rgba(0,0,0,0.55);transform:translate(-50%,0);transition:transform .25s,opacity .25s,visibility .25s;}
-  .slip-seen #payBar{transform:translate(-50%,24px);opacity:0;visibility:hidden;}
-  #payBar .pay-art{padding:3px;border-radius:7px;}
-  .pb-t{flex:1;min-width:0;line-height:1.3;}
-  .pb-t b{display:block;font-size:14px;color:var(--text);} .pb-t span{display:block;font-size:13px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  #payBar button{flex:none;min-height:40px;padding:0 14px;border-radius:10px;border:none;background:var(--orange);color:#1a1000;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
-  #payBar em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:#4ade80;padding-right:6px;}
-  .has-paybar #main-content{padding-bottom:84px;}
-  @media(max-width:640px){#payBar{bottom:calc(76px + env(safe-area-inset-bottom));} .has-paybar #abcToast{bottom:148px;} .slip-stamp{font-size:13px;padding:6px 10px;}}
-  @media(min-width:641px){.has-paybar #abcToast{bottom:92px;}}
-  .journey-note{margin-bottom:14px;padding:10px 14px;border-radius:10px;background:rgba(96,165,250,0.07);border:1px solid rgba(96,165,250,0.3);font-size:13px;line-height:1.6;color:var(--text2);}
-  .journey-note code{font-family:'Space Mono',monospace;font-size:13px;color:#60a5fa;}
-  .journey-link{background:none;border:none;padding:0;font:inherit;color:var(--orange);text-decoration:underline;cursor:pointer;}
   /* ── Go deeper ── */
   [data-depth="deep"]{display:none;}
   [data-depth="deep"].deep-open,.depth-deep [data-depth="deep"]{display:block;}
@@ -1485,13 +1374,9 @@
   .nav-group-label{display:flex;align-items:center;justify-content:space-between;gap:8px;}
   .ch-prog{display:inline-flex;flex-shrink:0;}
   .nav-group-label.ch-complete{color:#4ade80;}
-  .nav-item.lab-done{position:relative;}
-  .nav-item.lab-done::after{content:'\2713\2713';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#4ade80;font-size:13px;letter-spacing:-3px;opacity:1;}
-  #abcToast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:300;max-width:min(92vw,420px);padding:12px 18px;border-radius:14px;background:#15152e;border:1px solid rgba(74,222,128,0.5);color:var(--text);font-size:14px;box-shadow:0 10px 40px rgba(0,0,0,0.5);transition:opacity .3s,transform .3s;}
-  #abcToast.show{opacity:1;transform:translate(-50%,0);}
   #homeProgress{max-width:640px;margin:0 auto 28px;padding:18px 20px;border-radius:16px;text-align:left;background:rgba(245,158,11,0.05);border:1px solid rgba(245,158,11,0.35);}
   .home-prog-head{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--orange);margin-bottom:12px;}
-  .home-prog-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+  .home-prog-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
   .home-prog-stats strong{display:block;font-family:'Space Mono',monospace;font-size:24px;color:var(--text);}
   .home-prog-stats span{font-size:13px;color:var(--muted);}
   .home-prog-ch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
@@ -1500,7 +1385,6 @@
   .home-prog-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
   .home-last{background:none;border:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:10px 4px;}
   @media(max-width:640px){.home-prog-stats strong{font-size:20px;}}
-  @media(prefers-reduced-motion:reduce){#abcToast{transition:none;}}
 
   /* ── Sending practice ── */
   #sendLab.lab{border:none;background:none;padding:0;}
@@ -1751,7 +1635,7 @@
 
         <!-- ═══════ CHAPTERS ═══════ -->
         <h2 class="welcome-h2">What you will learn</h2>
-        <p class="welcome-note">7 chapters, 46 interactive lessons, about 3 hours of reading plus the hands-on labs. Go in order or jump in anywhere.</p>
+        <p class="welcome-note">7 chapters, 46 interactive lessons, about 3 hours of reading. Go in order or jump in anywhere.</p>
         <div class="welcome-chapters">
           <button class="welcome-chapter" data-section="money"><span class="wc-num">I</span><span class="wc-body"><span class="wc-name">The Problem with Money</span><span class="wc-desc">What money is, and why yours keeps shrinking.</span></span><span class="wc-count">6&nbsp;lessons</span></button>
           <button class="welcome-chapter" data-section="pizza"><span class="wc-num">II</span><span class="wc-body"><span class="wc-name">The Origin Story</span><span class="wc-desc">The failed attempts, and the paper that worked.</span></span><span class="wc-count">4&nbsp;lessons</span></button>
@@ -1933,7 +1817,6 @@
       <div class="highlight-box">Think of a Bitcoin exchange like an airport currency booth - except instead of swapping dollars for euros, you're swapping dollars for Bitcoin.</div>
       <p class="body-text">Exchanging is the oldest economic activity in human civilization. Long before money existed, humans gathered at crossroads, river forks, and market squares to trade what they had for what they needed - fish for firewood, grain for tools, labor for shelter. When gold and silver coins emerged, dedicated <span class="tooltip-word" tabindex="0">money changers<span class="tooltip-box">Ancient money changers sat at benches (called "bancos" in Italian - the origin of the word "bank") in markets and ports, weighing and exchanging one form of money for another. They were the original exchanges.</span></span> set up tables at ports and bazaars, weighing coins from different kingdoms and converting them for a fee. A Bitcoin exchange is simply the digital evolution of this ancient practice - a platform where you trade one form of money (dollars, euros, pounds) for another form of money (Bitcoin). The difference? This time, the money you're buying can't be debased, counterfeited, or seized.</p>
 
-      <div class="inline-demo" data-demo="exchanges"></div>
       <p class="body-text">A cryptocurrency exchange is a website or app where you can buy Bitcoin using regular money (US dollars, euros, etc.). Popular ones include <span class="tooltip-word" tabindex="0">Coinbase<span class="tooltip-box">One of the largest and most beginner-friendly exchanges, based in the USA. Great for first-time buyers.</span></span>, <span class="tooltip-word" tabindex="0">Kraken<span class="tooltip-box">A well-respected exchange known for security and lower fees. Good for more experienced users.</span></span>, and <span class="tooltip-word" tabindex="0">Binance<span class="tooltip-box">The world's largest exchange by trading volume. Has almost every cryptocurrency you can think of.</span></span>. They work like stock exchanges - people post offers to buy or sell, and the platform matches buyers with sellers automatically.</p>
       <p class="body-text">To get started on an exchange, you typically need to create an account, verify your identity (called <span class="tooltip-word" tabindex="0">KYC<span class="tooltip-box">Know Your Customer - a legal requirement where exchanges must verify who you are, just like a bank does. You'll usually upload a photo ID.</span></span> - "Know Your Customer"), link your bank account or credit card, and then you can buy Bitcoin instantly. The exchange holds your Bitcoin for you - which is convenient but means you're trusting them. Many experts recommend withdrawing your Bitcoin to your own wallet after buying.</p>
       <p class="body-text">Exchanges charge fees for their services - usually a small percentage of each trade (like 0.5% to 1.5%). When comparing exchanges, look at fees, security history, and whether they're licensed in your country. A good rule: only use exchanges that are regulated and have a strong reputation. And remember - once you buy Bitcoin, consider moving it to YOUR own wallet. Your keys = your coins!</p>
@@ -1980,6 +1863,7 @@
         </div>
       </div>
       <div class="neon-divider"></div>
+      <div class="live" data-picture="exchanges"></div>
       <div class="highlight-box" style="border-left-color:#f87171;background:rgba(248,113,113,0.06);">
         <span class="font-bold" style="color:#f87171;">&#9888;&#65039; Remember:</span> When your Bitcoin sits on an exchange, <em>they</em> hold the private keys - not you. History is littered with exchanges that were hacked, went bankrupt, or froze withdrawals (Mt. Gox, FTX, Celsius).<sup><a href="#ref-61" style="color:var(--orange);text-decoration:none;font-size:12px;">[61]</a></sup> An exchange is a marketplace, not a vault. Buy on the exchange, then transfer to <strong style="color:var(--orange);">your own wallet</strong>. Not your keys, not your coins.
       </div>
@@ -2285,11 +2169,11 @@
       </div>
       <p class="body-text">Money is the single greatest tool for human cooperation ever invented. Before money existed, people had to <span class="tooltip-word" tabindex="0">barter<span class="tooltip-box">Barter = trade goods directly. "I'll give you five fish if you fix my roof." The problem: what if the roofer doesn't want fish? Economists call this the "double coincidence of wants" problem - both parties must want exactly what the other has. Massively inefficient.</span></span> - swapping goods directly. Imagine trying to pay your dentist with a chicken. Money solved this by becoming a universal medium of exchange: instead of trading things for things, you trade things for money, then trade money for anything else you need. But money is also a device for storing the value of your <span class="tooltip-word" tabindex="0">time and labor<span class="tooltip-box">When you work for 8 hours, you are converting your irreplaceable time - the hours of your life - into money. Money is literally crystallized human time and energy. This is why inflation, which silently erodes money's value, is not merely an economic phenomenon. It is time theft.</span></span>. Every dollar you earn represents hours of your life you can never get back. Money allows you to store that labor and deploy it in the future - to save for retirement, build a business, or leave something for your children. A civilization without sound money is a civilization that cannot cooperate, cannot plan, and cannot build long-term prosperity.</p>
 
-      <div class="inline-demo" data-demo="money"></div>
       <p class="body-text">Throughout human history, many different things have served as money. <span class="tooltip-word" tabindex="0">Cowrie shells<span class="tooltip-box">Used for thousands of years across Africa, Asia, and the Americas. Durable, portable, and beautiful. But fatally easy to find near any ocean - meaning anyone with a bucket and a boat could "create" more money, destroying its value instantly.</span></span> were used in Africa and Asia for centuries. Glass beads, wampum belts, and decorated stones served similar roles in various cultures. Salt was valuable enough in ancient Rome that the word "salary" comes from the Latin <em>salarium</em>, which is linked to salt. Cattle and livestock served as money across most of the ancient world. Eventually, societies converged on <span class="tooltip-word" tabindex="0">precious metals<span class="tooltip-box">Gold and silver became the dominant forms of money for most of recorded history because they had the ideal properties: rare (hard to mine), durable (don't rust or rot), divisible (can be melted and recast), and recognizable (hard to fake). For 5,000 years, gold was the global reserve asset.</span></span> - particularly gold and silver - as the dominant monetary medium. This convergence happened independently across cultures that had no contact with each other: Mesopotamia, China, Greece, Rome, the Aztec Empire. The world kept reinventing gold-based money because gold has properties nothing else could match.</p>
       <p class="body-text">Every form of money that has ever existed has been tested against one brutal, simple question: <em>can someone else easily create more of it?</em> If the answer is yes<sup><a href="#ref-65" style="color:var(--orange);text-decoration:none;font-size:12px;">[65]</a></sup>, that money eventually fails. Cowrie shells seemed scarce until Europeans arrived with ships and dumped millions of them on African markets, destroying the purchasing power of indigenous wealth overnight. Tobacco was used as money in colonial Virginia until overproduction collapsed its value. <span class="tooltip-word" tabindex="0">Rai stones<span class="tooltip-box">Enormous limestone discs used as money on the Pacific island of Yap. They worked well - until an Irish-American adventurer named David O'Keefe figured out he could import them by ship in bulk, massively inflating the supply and wrecking the monetary system.</span></span> from the island of Yap seemed impossible to counterfeit - until a single outsider with a boat broke the system. The consistent lesson of monetary history is this: good money must be <span class="tooltip-word" tabindex="0">scarce by nature<span class="tooltip-box">Scarcity cannot be granted by a king, a central bank, or a constitution. It must be an intrinsic property of the money itself - like gold's rarity in the Earth's crust, or Bitcoin's hard-coded 21-million cap. Any money whose supply can be expanded by human decision will eventually be expanded - and debased.</span></span>, durable, divisible, portable, and recognizable. Most historical monies failed on at least one of these dimensions.</p>
       <p class="body-text">Gold came closest to ideal money and reigned for millennia - but it has critical weaknesses. It is <span class="tooltip-word" tabindex="0">heavy and difficult to transport<span class="tooltip-box">At $4,000 an ounce, a million dollars in gold weighs about 17 pounds. A billion dollars weighs more than eight tons. Try paying for a house, a ship, or an army with it. Throughout history, transporting gold required armored wagons, warships, and armed guards. This is extraordinarily impractical for a modern global economy.</span></span>. It is hard to divide precisely - you cannot easily send someone 0.000001 oz of gold. It is not instantly verifiable - is that coin real gold or gold-plated lead? Crucially, gold led inexorably to <span class="tooltip-word" tabindex="0">centralization<span class="tooltip-box">Because gold is hard to transport and store, people naturally deposited it with trusted institutions - first goldsmiths, then banks. Banks issued "receipts" (early paper money) redeemable for gold. But banks quickly realized: most depositors never claimed their gold at once. So they started issuing MORE receipts than they had gold. Fractional reserve banking - and the seed of every monetary crisis in modern history - was born.</span></span>. Governments and banks took custody of everyone's gold, issued paper receipts, then quietly printed more receipts than they had gold. When people eventually tried to redeem their paper for real gold - as in 1933 in the USA, when FDR confiscated private gold - the game was up. By 1971, Nixon <span class="tooltip-word" tabindex="0">closed the gold window<span class="tooltip-box">On August 15, 1971, President Nixon announced the US dollar would no longer be redeemable for gold at the fixed rate of $35/oz. This ended the Bretton Woods system and untethered every currency on Earth from physical reality. Since that day, every national currency in the world is backed by nothing but government promises.</span></span> entirely, severing the last link between paper money and physical gold. Humanity's 5,000-year experiment with gold-backed money ended with a unilateral government decree.</p>
       <p class="body-text">What replaced gold? <span class="tooltip-word" tabindex="0">Fiat currency<span class="tooltip-box">"Fiat" is Latin for "let it be done" or "by decree." Fiat money has value because a government declares it has value and forces you to accept it for taxes and legal contracts (called "legal tender" laws). It is backed by nothing except trust in the government that issues it.</span></span> - money created by government decree, backed by nothing but promises and enforced by law. The US dollar, the euro, the yen, the pound: every currency on Earth today is fiat money. There is not an ounce of gold, silver, or any other physical asset backing any of them. They exist because governments say they exist, and you accept them because the law requires you to, and because everyone around you does the same. Since 1971, the US dollar has lost over <span class="tooltip-word" tabindex="0">85% of its purchasing power<span class="tooltip-box">In 1971, a dollar could buy roughly what $7.80 buys today - an 87% decline. Since the Federal Reserve was created in 1913, the dollar has lost 97% of its purchasing power: what cost $1 then costs over $31 today.</span></span>. A dollar saved in 1971 is worth approximately 13 cents in real terms today. Since the Federal Reserve was created in 1913, the loss is over <strong style="color:#f87171;">97%</strong>.</p>
+      <div class="live" data-picture="money"></div>
       <!-- ── Inline Chart: Dollar Purchasing Power ── -->
       <div class="glass p-5 my-6" style="overflow:hidden;">
         <div class="text-sm font-bold mb-1" style="color:var(--orange);">&#128200; What Happened to Your Dollar?</div>
@@ -2391,7 +2275,6 @@
 
       <p class="body-text">The word "fiat" means "by decree" - money that exists because a government says it does. It sounds modern, but governments have been running this experiment for centuries. And the result is always the same. Not sometimes. Not usually. <em>Always.</em> Every fiat currency ever created has either collapsed to zero, been replaced, or survived only by being devalued beyond recognition. There are no exceptions. Let's walk through the graveyard.</p>
 
-      <div class="inline-demo" data-demo="fiatgraveyard"></div>
 
       <!-- ── Fiat Graveyard Timeline ── -->
       <div class="glass p-5 my-6">
@@ -2604,11 +2487,11 @@
 
       <p class="body-text">Every month, the Bureau of Labor Statistics publishes the <span class="tooltip-word" tabindex="0">Consumer Price Index (CPI)<span class="tooltip-box">A government statistic that measures the average change in prices paid by consumers for a "basket" of goods and services. It's the most widely cited measure of inflation - and the most manipulated.</span></span>, the official measure of inflation. Politicians point to it, central bankers target it, and your employer uses it to justify your annual raise (or lack thereof). In 2025, official CPI hovered around 2-3%. Sounds manageable, right? But the way CPI is calculated has been quietly, fundamentally changed - multiple times - always in the direction of making inflation look <em>lower</em> than it actually is.</p>
 
-      <div class="inline-demo" data-demo="inflation"></div>
 
       <p class="body-text">The tricks are subtle but devastating. <span class="tooltip-word" tabindex="0">Substitution<span class="tooltip-box">If steak gets too expensive, the BLS assumes you'll switch to hamburger - and counts the cheaper item instead. Your standard of living drops, but CPI doesn't notice.</span></span>: when steak gets expensive, the government assumes you'll buy hamburger instead, and measures the cheaper item. <span class="tooltip-word" tabindex="0">Hedonic adjustments<span class="tooltip-box">"Hedonic" means relating to pleasure. If your new laptop is 20% faster, the BLS treats it as if the price dropped 20% - even if you paid the exact same amount.</span></span>: your new phone costs $1,200 (same as last year), but the BLS says it's "really" cheaper because it has a better camera. <span class="tooltip-word" tabindex="0">Geometric weighting<span class="tooltip-box">A formula introduced in 1999 that automatically reduces the weight of items that rise in price and increases the weight of items that fall. CPI always trends lower than a straightforward measurement.</span></span>: a formula change in 1999 that automatically reduces the weight of things rising in price. If you measured inflation today the same way it was measured in 1980, the real rate would be closer to <strong style="color:#f87171;">8-12%</strong>.</p>
 
       <p class="body-text">Economist John Williams of <span class="tooltip-word" tabindex="0">ShadowStats<span class="tooltip-box">ShadowStats.com recalculates government statistics using older, pre-manipulation methodologies. Their alternative CPI consistently shows inflation 5-8 points higher than the official number.</span></span> has tracked this divergence for decades. Using the government's <em>own</em> 1980 methodology, he consistently finds real inflation running 5-8 points above the official CPI.<sup><a href="#ref-11" style="color:var(--orange);text-decoration:none;font-size:12px;">[11]</a></sup> Lower official inflation means lower Social Security adjustments, lower TIPS payouts, lower pressure on politicians. Meanwhile, <span class="tooltip-word" tabindex="0">asset prices<span class="tooltip-box">Stocks, real estate, bonds - everything you need for long-term financial security - have been inflating at 10-15% per year, invisible to CPI because it doesn't measure them.</span></span> have been inflating at 10-15% per year, invisible to the official number.</p>
+      <div class="live-static" data-static="inflation"></div>
 
       <!-- ── Inline Chart: CPI vs Reality ── -->
       <div class="glass p-5 my-6">
@@ -3294,7 +3177,6 @@
 
       <p class="body-text">Think about how technology has transformed the world. A smartphone today has more computing power than the machines that sent astronauts to the moon. Storage costs dropped from $300,000 per gigabyte in 1980 to fractions of a penny. <span class="tooltip-word" tabindex="0">Software<span class="tooltip-box">Software has near-zero marginal cost - once built, copying it costs nothing. This deflationary force is accelerating with AI.</span></span> can be copied for free. AI is beginning to automate expensive human labor. The natural trajectory of technology is to drive costs relentlessly <em>downward</em>, toward the marginal cost of production - which often approaches zero.</p>
 
-      <div class="inline-demo" data-demo="deflation"></div>
 
       <p class="body-text">This is <span class="tooltip-word" tabindex="0">natural deflation<span class="tooltip-box">When productivity improvements cause prices to fall. This is a GOOD thing - more for less. But fiat-trained economists confuse it with destructive deflation from credit collapses.</span></span> - and it should be the defining feature of our era. If technology makes everything cheaper to produce, prices should be falling. Your salary should buy more every year - not because you got a raise, but because everything got cheaper.</p>
 
@@ -3324,6 +3206,7 @@
       </div>
 
       <p class="body-text">But you don't experience this. Groceries, rent, education, healthcare - all cost more. Why? Because the fiat system is <span class="tooltip-word" tabindex="0">printing money faster than technology can deflate prices<span class="tooltip-box">If productivity would push prices down about 2% but the money supply grows about 6%, you experience roughly 4% price increases instead of falling prices. The difference between the two is your productivity gain, captured before it reaches you.</span></span>. Here's the hidden math, using this year's official numbers: the economy produced roughly 2% more goods and services, which on its own would make each dollar buy more. But the money supply grew 5.9%. You experience <strong style="color:#f87171;">3.7% price increases</strong> - and even the official goal is that prices rise 2% every year, never fall. They're not maintaining stability. They're <em>stealing your productivity gains</em>.</p>
+      <div class="live" data-picture="deflation"></div>
 
       <p class="body-text">This is <span class="tooltip-word" tabindex="0">Jeff Booth's<span class="tooltip-box">Author of "The Price of Tomorrow." Booth argues that technology's exponential deflationary force is on a collision course with the inflationary requirements of debt-based fiat. One must win. Bitcoin is his answer.</span></span><sup><a href="#ref-23" style="color:var(--orange);text-decoration:none;font-size:12px;">[23]</a></sup> thesis: technology is an exponentially deflationary force, but fiat <em>requires</em> inflation to service ever-growing debt. Every year, technology pushes prices down; money printing pushes them up. The winners? Banks and governments. The losers? Everyone else - workers, savers, the poor - who should be enjoying cheaper goods but instead watch prices climb.</p>
 
@@ -3460,9 +3343,9 @@
 
       <p class="body-text">Imagine you have one perfect pizza. It represents all the wealth in the world. Under the fiat system, when the economy needs "more money," the central bank doesn't cut the pizza into smaller slices - it pretends to bake more pizzas. But these new pizzas aren't backed by new wealth. They're just numbers on a screen. Every fake pizza dilutes every real slice. This is inflation: not "prices going up" but <em>your slice of the pizza shrinking</em> while the total number of slices multiplies. You still "have a slice," but it buys less and less each year.</p>
 
-      <div class="inline-demo" data-demo="pizza"></div>
 
       <p class="body-text">Bitcoin takes the opposite approach. There will only ever be 21 million Bitcoin. No new coins will ever be created after ~2140.<sup><a href="#ref-2" style="color:var(--orange);text-decoration:none;font-size:12px;">[2]</a></sup> That sounds limiting until you realize: each Bitcoin can be divided into <span class="tooltip-word" tabindex="0">100 million satoshis<span class="tooltip-box">One Bitcoin = 100,000,000 satoshis (sats). That means the total supply is actually 2,100,000,000,000,000 units (2.1 quadrillion). Even if every human on Earth used Bitcoin, there would be over 262,000 sats per person. And if needed, the protocol could subdivide further (called "millisatoshis") through layers like Lightning.</span></span>. That's 2.1 <em>quadrillion</em> individual units. If you divided them equally among every person on Earth, each person would get over 262,000 sats. And if the world's economy keeps growing? You don't need <em>more</em> units - each unit simply becomes <em>more valuable</em>. The pizza stays the same size; your slice just buys more.</p>
+      <div class="live" data-picture="pizza"></div>
 
       <p class="body-text">This is the key insight mainstream economists miss: <strong style="color:var(--orange);">you don't need inflation for a functioning economy</strong>. For most of human history under gold standards, prices gently <em>fell</em> as productivity improved. The industrial revolution - the greatest period of economic growth in human history - happened during an era of deflation.<sup><a href="#ref-66" style="color:var(--orange);text-decoration:none;font-size:12px;">[66]</a></sup> Workers' wages bought more every year. Savings were rewarded, not punished. The idea that "we need 2% inflation" is a modern invention by central bankers who benefit from the money printer. It has no historical basis and no logical foundation.</p>
 
@@ -3646,7 +3529,6 @@
 
       <p class="body-text">On Halloween 2008, a pseudonymous figure named Satoshi Nakamoto published a <strong style="color:var(--orange);">9-page paper</strong> to a cryptography mailing list.<sup><a href="#ref-48" style="color:var(--orange);text-decoration:none;font-size:12px;">[48]</a></sup> No venture capital. No marketing. No hype. Just a technical proposal that would go on to create a trillion-dollar asset class and challenge the foundations of modern finance.</p>
 
-      <div class="inline-demo" data-demo="whitepaper"></div>
 
       <p class="body-text">The paper is brilliant but dense. Below, we break down <strong style="color:var(--orange);">every section</strong> of the whitepaper into plain English so anyone can understand what Satoshi actually proposed - and why each piece matters.</p>
 
@@ -3951,7 +3833,6 @@
 
       <p class="body-text">There are over 20,000 cryptocurrencies. Most people assume they're all variations of the same idea - like different brands of the same product. This is the single most dangerous misunderstanding in the entire space. Bitcoin was created to be <span class="tooltip-word" tabindex="0">sound money<span class="tooltip-box">Money that cannot be easily created, manipulated, or debased. Gold was sound money for millennia. Bitcoin is sound money perfected: fixed supply, decentralized, censorship-resistant, and verifiable by anyone.</span></span> - a replacement for the broken fiat system. The vast majority of other cryptocurrencies were created to <strong style="color:#f87171;">make their founders rich</strong>. This isn't cynicism; it's a verifiable structural difference that shows up in how they're built, governed, and distributed.</p>
 
-      <div class="inline-demo" data-demo="altcoins"></div>
 
       <p class="body-text">For each of the top cryptocurrencies, ask yourself: <strong style="color:var(--orange);">Who created it? Who controls it? Can they change the rules? Can they freeze your funds?</strong> Bitcoin's answers are unique: no one, no one, no, and no. Let's go through the biggest names one by one.</p>
 
@@ -4148,7 +4029,6 @@
 
       <p class="body-text">Every blockchain needs a way to decide which transactions are valid and who gets to add the next block. This mechanism - called <strong style="color:var(--orange);">consensus</strong> - determines who holds power over the network, how that power is distributed, and whether it concentrates over time. Bitcoin uses Proof of Work. Most other major cryptocurrencies have moved to Proof of Stake. The differences are fundamental.</p>
 
-      <div class="inline-demo" data-demo="powvpos"></div>
 
       <!-- ── What is Proof of Work? ── -->
       <div class="glass p-5 my-6" style="border:2px solid rgba(74,222,128,0.25);">
@@ -4510,7 +4390,6 @@
 
       <p class="body-text">"Bitcoin is just Tulip Mania" is the most common comparison critics make. It sounds clever. It makes the speaker seem historically literate. And it falls apart completely under even 30 seconds of analysis. Let's actually look at what happened in the Dutch Republic in the 1630s - and why Bitcoin is the <strong style="color:var(--orange);">exact opposite</strong>.</p>
 
-      <div class="inline-demo" data-demo="tulips"></div>
 
       <div class="neon-divider"></div>
 
@@ -4916,12 +4795,6 @@
         </div>
       </div>
 
-      <div class="glass p-5 my-6 text-center">
-        <div class="text-sm font-bold mb-2" style="color:var(--orange);">&#127919; Interactive: The Honest Skeptic</div>
-        <p style="color:var(--text3);font-size:13px;margin:0 auto 16px;max-width:440px;line-height:1.6;">Five criticisms, one question each: is it overstated, fair, or understated? See how your judgment compares with the evidence.</p>
-      <div class="inline-demo" data-demo="caseagainst"></div>
-      </div>
-
       <div class="neon-divider" style="margin-top:40px;"></div>
       <div style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:28px 24px;text-align:center;">
         <div style="font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:8px;">Up next</div>
@@ -4970,7 +4843,6 @@
 
       <p class="body-text">Every culture that has ever kept records - Sumer, Egypt, Lydia, Rome, the Islamic caliphates, imperial China, the British Empire - eventually converged on <strong style="color:var(--orange);">gold</strong> as its benchmark money. Not because kings decreed it. Because gold, uniquely among the hundred-plus elements on the periodic table, happens to be rare, durable, divisible, fungible, and hard to counterfeit. It is the only asset that has held its purchasing power across every collapse, every empire, every currency experiment. An ounce of gold bought a decent toga in Caesar's Rome, a tailored suit in 1920s London, and a tailored suit today. That isn't a coincidence - it's the consequence of physics.</p>
 
-      <div class="inline-demo" data-demo="goldvsbtc"></div>
 
       <div class="neon-divider"></div>
 
@@ -5350,13 +5222,12 @@
     <!-- ════ THE SCAM DRILL ════ -->
     <div class="section-content" id="sec-scamdrill">
       <h2 class="section-title">&#127907; <span class="glow-text">The Scam Drill</span></h2>
-      <div class="section-subtitle">// The #1 way beginners lose bitcoin is not hacking. It is being asked nicely  ·  ~8 min drill</div>
+      <div class="section-subtitle">// The #1 way beginners lose bitcoin is not hacking. It is being asked nicely</div>
       <div class="lesson-goal"><span class="lesson-goal-label">After this lesson you can explain</span>how to recognise a scam before it costs you.</div>
 
       <p class="body-text">Nobody breaks Bitcoin's cryptography. They break YOU - with urgency, authority, and greed. Billions of dollars are stolen every year through messages exactly like the ones below.<sup><a href="#ref-58" style="color:var(--orange);text-decoration:none;font-size:12px;">[58]</a></sup> Some of these are scams. Some are legitimate. Your job: tell them apart, before it costs you.</p>
 
       <div id="scamGame"></div>
-      <div id="scamScore" class="demo-result hidden" aria-live="polite"></div>
 
       <div class="highlight-box" style="margin:32px 0;">
         <div class="text-sm font-bold mb-2" style="color:var(--orange);">&#128274; The five red flags, forever</div>
@@ -5418,7 +5289,6 @@
       </div>
       <p class="body-text">Imagine if, instead of one big central bank keeping track of everyone's money, <em>millions of ordinary computers around the world</em> all kept a copy of the same record book simultaneously. That's exactly what the Bitcoin network is. It's a <span class="tooltip-word" tabindex="0">peer-to-peer network<span class="tooltip-box">A network where every participant is equal - there's no central server or controller. Every computer talks directly to other computers. Think BitTorrent, but for money.</span></span>, which means there's no head office, no CEO, no single computer running the show.</p>
 
-      <div class="inline-demo" data-demo="network"></div>
       <p class="body-text">The Bitcoin network has been running continuously since January 3, 2009.<sup><a href="#ref-26" style="color:var(--orange);text-decoration:none;font-size:12px;">[26]</a></sup> In that time, it has been interrupted twice, by software bugs in 2010 and 2013 that were each fixed within a day, and has processed trillions of dollars in transactions.<sup><a href="#ref-4" style="color:var(--orange);text-decoration:none;font-size:12px;">[4]</a></sup> To attack Bitcoin, you'd need to simultaneously overpower more than half of all the computers on the network - called the <span class="tooltip-word" tabindex="0">51% attack threshold<span class="tooltip-box">To cheat the Bitcoin network, you'd need to control 51% of all its computing power simultaneously. At current network size, this would cost billions of dollars and is practically impossible.</span></span>.</p>
       <p class="body-text">Every time you send Bitcoin, your transaction is broadcast to the entire network. Thousands of computers hear it, verify that you actually have the coins, and then agree to record it permanently. This process of agreement is called <span class="tooltip-word" tabindex="0">consensus<span class="tooltip-box">The process by which all computers on the Bitcoin network agree on the same version of truth. It's democracy for computers - majority rules, and the majority is always honest.</span></span>. No single computer can lie, because everyone else would reject the lie immediately.</p>
 
@@ -5443,6 +5313,7 @@
       </div>
 
       <p class="body-text">The beauty of this system is that it needs no trust. The rules of Bitcoin are enforced by mathematics and code, not by humans. Anyone can join the network, anyone can leave, and the system keeps working perfectly regardless. It's the most resilient financial network ever built.</p>
+      <div class="live" data-picture="network"></div>
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>Each node passes transactions and blocks to its neighbours until the whole network has them. There is no headquarters to raid and no server to switch off. If one node disappears the rest carry on.</p></div>
 
     </div>
@@ -5482,7 +5353,6 @@
       </div>
       <p class="body-text">A Bitcoin node is simply any computer running the Bitcoin software and participating in the network. Think of it like a volunteer fact-checker in a massive, decentralized jury. Your node downloads a copy of <em>every single Bitcoin transaction ever made</em> - the full history going back to 2009 - and verifies that every new block follows all of Bitcoin's rules.<sup><a href="#ref-49" style="color:var(--orange);text-decoration:none;font-size:12px;">[49]</a></sup></p>
 
-      <div class="inline-demo" data-demo="node"></div>
       <p class="body-text">There are currently tens of thousands of nodes spread across the globe. Some people run nodes on a Raspberry Pi. You don't earn money for running a node (that's mining's job) - you run a node because you want to <span class="tooltip-word" tabindex="0">verify for yourself<span class="tooltip-box">"Don't trust, verify" is a Bitcoin motto. Running your own node means you never have to trust anyone else's word about what's in the blockchain.</span></span> that Bitcoin is working as designed.</p>
       <p class="body-text">A <span class="tooltip-word" tabindex="0">full node<span class="tooltip-box">A node that downloads and verifies the ENTIRE blockchain from the beginning (more than 700 GB and growing). Maximum security and privacy.</span></span> downloads every block since the genesis block. A <span class="tooltip-word" tabindex="0">pruned node<span class="tooltip-box">A full node that verifies everything but discards old blocks to save space. Less storage, still high security.</span></span> verifies everything but discards old blocks. A <span class="tooltip-word" tabindex="0">light node<span class="tooltip-box">Also called SPV. Trusts other nodes rather than verifying everything itself. Faster but requires more trust.</span></span> trusts other nodes - useful for mobile wallets.<sup><a href="#ref-48" style="color:var(--orange);text-decoration:none;font-size:12px;">[48]</a></sup></p>
 
@@ -5537,7 +5407,6 @@
       </div>
       <p class="body-text">Bitcoin mining sounds complicated, but the basic idea is simple: miners are computers that compete to solve a <span class="tooltip-word" tabindex="0">mathematical puzzle<span class="tooltip-box">They're trying to find a number (called a "nonce") that, when combined with the block's data and run through a SHA-256 hash function, produces a hash starting with a certain number of zeros.</span></span> to earn the right to add the next block. The first one to solve it wins a reward in Bitcoin - the <em>block reward</em>, currently 3.125 BTC per block<sup><a href="#ref-25" style="color:var(--orange);text-decoration:none;font-size:12px;">[25]</a></sup>.</p>
 
-      <div class="inline-demo" data-demo="mining"></div>
       <p class="body-text">Here's the genius: mining makes adding transactions <em>expensive</em>. To cheat, you'd need to redo all that expensive work - and faster than the entire rest of the network. This is called <span class="tooltip-word" tabindex="0">Proof of Work<span class="tooltip-box">The system where you prove you did hard mathematical work to earn the right to add a block. The work is expensive to do but cheap to verify.</span></span>.</p>
       <p class="body-text">Modern mining uses dedicated chips called <span class="tooltip-word" tabindex="0">ASICs<span class="tooltip-box">Application-Specific Integrated Circuit - a chip designed to do ONE thing: calculate Bitcoin hashes as fast as possible.</span></span>. Many miners are now located near cheap, renewable energy sources. A new block is found roughly every <span class="tooltip-word" tabindex="0">10 minutes<span class="tooltip-box">Bitcoin is designed to always target 10 minutes per block. If blocks come too fast, difficulty increases. Too slow, difficulty decreases.</span></span> - by design.</p>
 
@@ -5557,6 +5426,7 @@
       </div>
 
       <p class="body-text">Every 210,000 blocks (~4 years), the block reward gets cut in half - the <span class="tooltip-word" tabindex="0">halving<span class="tooltip-box">Bitcoin's supply schedule: every 4 years the new supply per block is halved. This continues until around 2140, when the last fraction of a Bitcoin will be mined. Total supply is capped at 21 million BTC, forever.</span></span>. It's built into Bitcoin's code from day one.</p>
+      <div class="live" data-picture="mining"></div>
       <details class="embed-box">
         <summary>Put the mining demo on your own site</summary>
         <p>It is free to use. Paste this where you want it to appear:</p>
@@ -5629,7 +5499,6 @@
       </div>
       <p class="body-text">The blockchain is Bitcoin's record book - but it's not like any you've ever seen. Imagine a notebook where every page is connected to the previous page with a mathematical lock. If you tried to change something on page 50, you'd break the lock connecting it to page 51, which breaks the lock to page 52, all the way to today's page. That's why it's called a <em>blockchain</em> - a chain of blocks of data, each locked to the one before it.</p>
 
-      <div class="inline-demo" data-demo="blockchain"></div>
       <p class="body-text">The blockchain is <span class="tooltip-word" tabindex="0">immutable<span class="tooltip-box">Immutable means "cannot be changed." Once a transaction is written into the blockchain and several blocks are added on top, it is practically impossible to alter.</span></span>. Every single Bitcoin transaction ever made - going back to the first one on January 12, 2009 - is permanently recorded and visible to anyone on a <span class="tooltip-word" tabindex="0">block explorer<span class="tooltip-box">A website like mempool.space or blockstream.info that lets you browse the blockchain like a search engine.</span></span>.</p>
 
       <!-- ── Inline Illustration ── -->
@@ -5649,6 +5518,7 @@
       <p class="body-text">The blockchain grows by one block roughly every 10 minutes, 24/7, forever. Each block contains hundreds or thousands of transactions. As of 2026, the blockchain is hundreds of gigabytes<sup><a href="#ref-31" style="color:var(--orange);text-decoration:none;font-size:12px;">[31]</a></sup> and contains billions of transactions - all permanently, immutably, and transparently recorded.</p>
 
       <!-- ── Live Blockchain Explorer CTA ── -->
+      <div class="live" data-picture="blockchain"></div>
       <div class="glass p-5 my-5" style="border:2px solid var(--orange);text-align:center;">
         <div style="font-size:28px;margin-bottom:8px;">&#9939;</div>
         <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;margin-bottom:8px;">Want to See the Blockchain Right Now?</div>
@@ -5701,7 +5571,6 @@
       </div>
       <p class="body-text">A block is like a single page in Bitcoin's ledger. Every ~10 minutes, a new page is written. A typical block holds about 2,000-4,000 transactions with a ~4MB weight limit.<sup><a href="#ref-55" style="color:var(--orange);text-decoration:none;font-size:12px;">[55]</a></sup> Once enough blocks are stacked on top, those transactions are considered finalized.</p>
 
-      <div class="inline-demo" data-demo="blocks"></div>
       <p class="body-text">Every block has a <span class="tooltip-word" tabindex="0">header<span class="tooltip-box">The block header is a small (80-byte) summary: previous block's hash, timestamp, difficulty target, nonce, and Merkle root.</span></span> containing the <span class="tooltip-word" tabindex="0">previous block's hash<span class="tooltip-box">A hash is like a fingerprint. Including it in the new block is what "chains" them together.</span></span>, a <span class="tooltip-word" tabindex="0">Merkle root<span class="tooltip-box">A single hash that fingerprints ALL transactions in the block. Change even one transaction and it changes completely.</span></span>, and the all-important <span class="tooltip-word" tabindex="0">nonce<span class="tooltip-box">A "Number used ONCE" - a random number miners change billions of times per second while trying to find a valid hash.</span></span>.</p>
 
       <!-- ── Inline Illustration ── -->
@@ -5773,7 +5642,6 @@
       </div>
       <p class="body-text">No matter how many miners join or leave, a new block is always found approximately every 10 minutes. Bitcoin has a built-in <span class="tooltip-word" tabindex="0">difficulty adjustment<span class="tooltip-box">Every 2,016 blocks (~2 weeks), Bitcoin automatically measures how fast blocks have been coming in and adjusts the puzzle difficulty.</span></span> that recalibrates every 2,016 blocks (~two weeks).<sup><a href="#ref-49" style="color:var(--orange);text-decoration:none;font-size:12px;">[49]</a></sup></p>
 
-      <div class="inline-demo" data-demo="difficulty"></div>
       <p class="body-text">Think of it like a school exam that automatically adjusts. If too many students get answers too quickly, questions get harder. If students drop out, questions get easier. No one is in charge.</p>
       <p class="body-text">The difficulty is expressed as a <span class="tooltip-word" tabindex="0">target hash<span class="tooltip-box">A valid block hash must be smaller than this target. Currently, a valid hash must start with ~20+ zeros - astronomically rare.</span></span>. The entire network's combined guessing speed is called the <span class="tooltip-word" tabindex="0">hash rate<span class="tooltip-box">Currently hundreds of Exahashes per second. One Exahash = one quintillion hashes per second.</span></span>.</p>
 
@@ -5789,6 +5657,7 @@
       </div>
 
       <p class="body-text">The difficulty mechanism is one of Bitcoin's most elegant inventions. It means Bitcoin cannot be "sped up" by adding more computing power. The 10-minute block time is maintained through pure mathematics.</p>
+      <div class="live" data-picture="difficulty"></div>
 
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>Every 2,016 blocks the network measures how fast blocks arrived and makes the puzzle harder or easier. Blocks keep coming about every ten minutes whether mining power doubles or halves.</p></div>
 
@@ -5844,8 +5713,8 @@
         <div class="text-xs mb-3" style="color:var(--muted);">The most discussed threat - and the most misunderstood.</div>
 
         <p class="body-text" style="margin-bottom:14px;">Here's the idea: if someone controlled more than half of all the computing power (hash rate) on the Bitcoin network, they could theoretically <span class="tooltip-word" tabindex="0">rewrite recent blocks<span class="tooltip-box">An attacker with 51%+ hash rate could mine an alternative chain faster than the honest network, then broadcast it to replace the "real" chain. This would let them reverse their own recent transactions - a "double spend."</span></span> and reverse their own transactions. This is called a <strong style="color:#f87171;">double spend</strong> - spending the same Bitcoin twice.</p>
+      <div class="live" data-picture="attackvectors"></div>
 
-      <div class="inline-demo" data-demo="attackvectors"></div>
 
         <p class="body-text" style="margin-bottom:14px;">Sounds terrifying. But let's look at what it would actually take:</p>
 
@@ -6045,7 +5914,6 @@
       </div>
       <p class="body-text">A Bitcoin transaction is a digitally signed message that says "I, the owner of <em>this</em> Bitcoin, authorize sending <em>this much</em> to <em>this address</em>." It's like writing an unforgeable check that doesn't need a bank to process.</p>
 
-      <div class="inline-demo" data-demo="transactions"></div>
       <p class="body-text">Every transaction has <span class="tooltip-word" tabindex="0">inputs<span class="tooltip-box">References to previous outputs you received. If you received 0.5 BTC from Alice and 0.3 BTC from Bob, you have two inputs totaling 0.8 BTC.</span></span> and <span class="tooltip-word" tabindex="0">outputs<span class="tooltip-box">New "parcels" of Bitcoin the transaction creates. One output to the recipient, usually another back to yourself as "change."</span></span>. There's no "balance" stored anywhere - your balance is calculated by looking at all unspent outputs ever sent to your address.<sup><a href="#ref-49" style="color:var(--orange);text-decoration:none;font-size:12px;">[49]</a></sup></p>
       <p class="body-text">Transactions include a <span class="tooltip-word" tabindex="0">transaction fee<span class="tooltip-box">The difference between inputs and outputs. Miners collect this as a bonus on top of the block reward.</span></span> - like a tip to the miner. Bigger tip = faster service.</p>
 
@@ -6069,6 +5937,7 @@
       </div>
 
       <p class="body-text">Transactions sit in the <span class="tooltip-word" tabindex="0">mempool<span class="tooltip-box">"Memory pool" - all valid unconfirmed transactions waiting for a miner. During busy times, fees rise as everyone competes for block space.</span></span> until a miner picks them up and includes them in a block.</p>
+      <div class="live" data-picture="transactions"></div>
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>A transaction melts down coins you own and mints new ones for the people you are paying, plus change back to yourself. Anything left unclaimed goes to the miner as the fee.</p></div>
 
     </div>
@@ -6132,7 +6001,6 @@
       </div>
       <p class="body-text">In Bitcoin, there's no such thing as a "balance." Instead, Bitcoin exists as <span class="tooltip-word" tabindex="0">UTXOs<span class="tooltip-box">Unspent Transaction Outputs - the technical term for "Bitcoin you've received but haven't spent yet." Each UTXO is like a distinct physical coin. Your "balance" is just the sum of all your UTXOs.</span></span> - Unspent Transaction Outputs.<sup><a href="#ref-49" style="color:var(--orange);text-decoration:none;font-size:12px;">[49]</a></sup> Think of it like a piggy bank full of physical coins and bills of different denominations.</p>
 
-      <div class="inline-demo" data-demo="outputs"></div>
       <p class="body-text">When Alice sends 0.3 BTC to Bob, a new UTXO is created: "0.3 BTC locked to Bob's address." When Bob spends it later, he creates a new transaction that references this UTXO as input and creates new outputs. The old UTXO is "consumed."</p>
 
       <!-- ── Inline Illustration ── -->
@@ -6201,9 +6069,9 @@
       </div>
       <p class="body-text">Every UTXO is protected by a <span class="tooltip-word" tabindex="0">locking script<span class="tooltip-box">Also called "scriptPubKey" - a small piece of code that defines the conditions someone must meet to spend this UTXO.</span></span>. Think of every UTXO as a locked treasure chest. To spend it, you must provide a valid <span class="tooltip-word" tabindex="0">cryptographic signature<span class="tooltip-box">A mathematical proof generated with your private key that proves you authorized a transaction, without revealing the private key itself.</span></span>.</p>
 
-      <div class="inline-demo" data-demo="locks"></div>
       <p class="body-text">The lock is written in a simple programming language called <span class="tooltip-word" tabindex="0">Script<span class="tooltip-box">Bitcoin's stack-based scripting language. Intentionally simple (not Turing-complete) to prevent bugs and make transactions predictable.</span></span>. The most common lock says: "provide a public key that hashes to this address AND a valid signature."<sup><a href="#ref-49" style="color:var(--orange);text-decoration:none;font-size:12px;">[49]</a></sup> The matching unlock is the <span class="tooltip-word" tabindex="0">scriptSig<span class="tooltip-box">The data you provide to unlock a UTXO - typically your signature and public key.</span></span>.</p>
       <p class="body-text">Bitcoin allows complex locks too. <span class="tooltip-word" tabindex="0">Multisig<span class="tooltip-box">Multi-signature - e.g., "2-of-3" requires any 2 out of 3 specific keys. Great for corporate treasuries.</span></span> requires multiple signatures. <span class="tooltip-word" tabindex="0">Time-locked<span class="tooltip-box">A Bitcoin output that cannot be spent until a certain block height or time has passed.</span></span> UTXOs can't be spent until a future date.<sup><a href="#ref-54" style="color:var(--orange);text-decoration:none;font-size:12px;">[54]</a></sup></p>
+      <div class="live" data-picture="locks"></div>
 
       <!-- ── Inline Illustration ── -->
       <div class="glass p-5 my-5">
@@ -6273,7 +6141,6 @@
       </div>
       <p class="body-text">Bitcoin's identity system has three main concepts: the <span class="tooltip-word" tabindex="0">private key<span class="tooltip-box">A secret 256-bit number - an astronomically large random password. This proves you own Bitcoin.</span></span>, the <span class="tooltip-word" tabindex="0">public key<span class="tooltip-box">Derived from the private key using elliptic curve math. Safe to share.</span></span>, and the <span class="tooltip-word" tabindex="0">address<span class="tooltip-box">A shortened, encoded version of your public key hash. Like an email address for money.</span></span>. They work in a one-way chain: private key &rarr; public key &rarr; address.</p>
 
-      <div class="inline-demo" data-demo="keys"></div>
       <p class="body-text">The important property is that these derivations are <em>one-way</em>. You can never figure out someone's private key from their public key or address. This is the magic of <span class="tooltip-word" tabindex="0">elliptic curve cryptography<span class="tooltip-box">The mathematical system Bitcoin uses. Certain calculations are easy in one direction and practically impossible in reverse.</span></span>.</p>
       <p class="body-text">Modern addresses start with "bc1q" (<span class="tooltip-word" tabindex="0">SegWit<span class="tooltip-box">The modern Bitcoin address format - more efficient, cheaper fees.</span></span>) or "bc1p" (Taproot).<sup><a href="#ref-51" style="color:var(--orange);text-decoration:none;font-size:12px;">[51]</a></sup> Best practice: use a new address for every transaction. Modern <span class="tooltip-word" tabindex="0">HD wallets<span class="tooltip-box">Hierarchical Deterministic - generates unlimited key pairs from a single seed phrase.</span></span> do this automatically.</p>
 
@@ -6291,6 +6158,7 @@
       </div>
 
       <p class="body-text">Your seed phrase (12 or 24 words) is the master key that generates ALL of your key pairs.<sup><a href="#ref-50" style="color:var(--orange);text-decoration:none;font-size:12px;">[50]</a></sup> One seed = billions of private keys, public keys, and addresses. This is why your seed phrase is so precious.</p>
+      <div class="live" data-picture="keys"></div>
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>A seed phrase is a very large random number written as words. Every private key, public key and address is calculated from it, always in the same way. Keep the words and you can rebuild the wallet anywhere.</p></div>
 
     </div>
@@ -6337,7 +6205,6 @@
       </div>
       <p class="body-text">A Bitcoin private key is just a number between 1 and 2&sup2;&sup5;&sup6;.<sup><a href="#ref-52" style="color:var(--orange);text-decoration:none;font-size:12px;">[52]</a></sup> That is about 10&#8311;&#8311; possibilities, far more than the number of atoms in our galaxy. Your private key is one random point in that space. It's impossible to guess someone's private key - even if every computer ever built worked on it together for longer than the universe has existed.</p>
 
-      <div class="inline-demo" data-demo="privatekeys"></div>
       <p class="body-text">Private keys are generated from <span class="tooltip-word" tabindex="0">entropy<span class="tooltip-box">Randomness from unpredictable sources - mouse movements, keyboard timings, hardware noise. Bad randomness is one of the rare ways Bitcoin security has been compromised.</span></span>. The key is encoded in <span class="tooltip-word" tabindex="0">WIF<span class="tooltip-box">Wallet Import Format - encoding a raw key as a shorter, error-checked string starting with "K", "L", or "5".</span></span> for human readability.</p>
       <p class="body-text">This is the part nobody checks and everybody depends on. Your key is only unguessable if the randomness behind it was genuine - and in July 2026 a firmware bug in Coldcard hardware wallets quietly replaced the chip's true random number generator with a predictable one, leaving thousands of seeds guessable and around 1,367 BTC swept from wallets that were never otherwise touched.<sup><a href="#ref-46" style="color:var(--orange);text-decoration:none;font-size:12px;">[46]</a></sup> <button type="button" data-section="security" style="background:none;border:none;padding:0;font:inherit;color:var(--orange);text-decoration:underline;cursor:pointer;">Read the full case study in Security &rarr;</button></p>
 
@@ -6401,7 +6268,6 @@
       </div>
       <p class="body-text">A public key is derived from your private key using <span class="tooltip-word" tabindex="0">elliptic curve multiplication<span class="tooltip-box">A mathematical operation on the secp256k1 elliptic curve. You take a generator point and add it to itself (private key) times. Fast to do, impossible to reverse.</span></span>. Think of it like mixing paint: starting with a secret color, you apply a recipe to get a new color. Anyone can see the result, but they can't figure out the original.</p>
 
-      <div class="inline-demo" data-demo="publickeys"></div>
       <p class="body-text">Public keys are 33 bytes (compressed).<sup><a href="#ref-52" style="color:var(--orange);text-decoration:none;font-size:12px;">[52]</a></sup> From your public key, your address is derived via <span class="tooltip-word" tabindex="0">SHA-256<span class="tooltip-box">Secure Hash Algorithm 256-bit - converts any input into a unique 32-byte fingerprint.</span></span> then <span class="tooltip-word" tabindex="0">RIPEMD-160<span class="tooltip-box">Another hash that shortens the output to 20 bytes. Two different hash functions provide extra security.</span></span>.</p>
 
       <!-- ── Inline Illustration ── -->
@@ -6478,7 +6344,6 @@
       </div>
       <p class="body-text">A digital signature is like signing a check - but mathematically impossible to forge. Your wallet takes your private key and transaction data and runs them through <span class="tooltip-word" tabindex="0">ECDSA<span class="tooltip-box">Elliptic Curve Digital Signature Algorithm - generates a unique signature for each transaction that can be verified by anyone using the public key.</span></span> (recently upgraded to <span class="tooltip-word" tabindex="0">Schnorr signatures<span class="tooltip-box">A newer, more efficient scheme via Taproot. Smaller, faster, and allows multiple signatures to be aggregated into one.</span></span> via Taproot).</p>
 
-      <div class="inline-demo" data-demo="signatures"></div>
       <p class="body-text">Every signature is unique, even for the same private key. Yet anyone with your public key can instantly verify it - without knowing your private key. This verification is what every node does for every new transaction.</p>
 
       <!-- ── Inline Illustration ── -->
@@ -6494,6 +6359,7 @@
 
       <p class="body-text">Signatures bind three things: the private key (who you are), the transaction (what you authorized), and the signature (the proof). Change even a single byte of the transaction after signing and the signature becomes invalid.</p>
       <p class="body-text">In 2021, <span class="tooltip-word" tabindex="0">Taproot<span class="tooltip-box">A major upgrade introducing Schnorr signatures. Allows "signature aggregation" - combining many signatures into one, making complex transactions cheaper and more private.</span></span> brought Schnorr signatures<sup><a href="#ref-53" style="color:var(--orange);text-decoration:none;font-size:12px;">[53]</a></sup>, enabling "signature aggregation" - combining many signatures into one. Multi-signature transactions became cheaper and indistinguishable from regular transactions.</p>
+      <div class="live" data-picture="signatures"></div>
       <!-- Bridge to Chapter VI -->
       <div class="neon-divider" style="margin-top:40px;"></div>
       <div style="background:linear-gradient(135deg,rgba(245,158,11,0.06),rgba(245,158,11,0.02));border:1px solid rgba(245,158,11,0.2);border-radius:16px;padding:28px 24px;text-align:center;">
@@ -6558,7 +6424,7 @@
       <!-- Step 3 -->
       <div class="demo-step hidden" id="slStep3" style="margin-bottom:14px;">
         <div class="demo-step-head"><div class="demo-num">3</div><div class="demo-step-label">Sign and broadcast a real transaction</div></div>
-        <div class="demo-desc" style="margin:0 0 12px;">This spends your coins back to your own address (minus a real miner fee), exactly like the coin picker demo taught - except this time the signature is real ECDSA, the sighash is real BIP 143<sup><a href="#ref-55" style="color:var(--orange);text-decoration:none;font-size:12px;">[55]</a></sup>, and the network will actually verify it.</div>
+        <div class="demo-desc" style="margin:0 0 12px;">This spends your coins back to your own address (minus a real miner fee), exactly like the payment you built earlier - except this time the signature is real ECDSA, the sighash is real BIP 143<sup><a href="#ref-55" style="color:var(--orange);text-decoration:none;font-size:12px;">[55]</a></sup>, and the network will actually verify it.</div>
         <button id="slSendBtn" class="demo-btn demo-btn-orange">&#128228; Sign with my key and broadcast</button>
         <div id="slSendStatus" class="demo-desc" style="line-height:1.7;" aria-live="polite"></div>
         <div id="slTxLink" class="demo-desc" style="font-size:13px;"></div>
@@ -6637,7 +6503,7 @@
 
       <p class="body-text">Bitcoin has no CEO, no board of directors, no foundation with veto power. Yet its code has been upgraded dozens of times since 2009. How? Through a process called <strong style="color:var(--orange);">rough consensus</strong> - a messy, slow, beautiful system where changes only happen when nearly everyone agrees.</p>
 
-      <div class="inline-read" data-read="consensus"></div>
+      <div class="live-static" data-static="consensus"></div>
 
       <p class="body-text">Most tech companies push updates overnight. Bitcoin's upgrade process is <em>deliberately</em> slow and conservative. That's not a bug - it's what makes it trustworthy as a monetary protocol.</p>
 
@@ -6882,7 +6748,6 @@
 
       <p class="body-text">Bitcoin's base layer is intentionally slow. It processes about <strong style="color:var(--orange);">7 transactions per second</strong> - by design. That's the tradeoff for maximum decentralization and security. But you don't need to broadcast every coffee purchase to 50,000 nodes worldwide. That's where <strong style="color:#60a5fa;">the Lightning Network</strong> comes in.</p>
 
-      <div class="inline-demo" data-demo="lightning"></div>
 
       <p class="body-text">Lightning is Bitcoin's <strong style="color:#60a5fa;">Layer 2</strong> - a payment network built <em>on top of</em> Bitcoin. Think of it like this: Layer 1 (the blockchain) is the settlement layer - like a central bank clearing large transfers. Layer 2 (Lightning) is the payment layer - like swiping a debit card for everyday purchases. Both use real BTC. There is no separate "Lightning coin."</p>
 
@@ -6926,6 +6791,7 @@
       </div>
 
       <!-- ── Layer comparison ── -->
+      <div class="live" data-picture="lightning"></div>
       <div class="glass p-5 my-6">
         <div class="text-sm font-bold mb-3" style="color:var(--orange);">&#9878;&#65039; Layer 1 vs Layer 2 - Why Both Matter</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -7334,7 +7200,6 @@
         <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:8px;">You did it. <span class="glow-text">You're no longer just a &#8383;it curious.</span></div>
         <p style="color:var(--text3);font-size:14px;max-width:480px;margin:0 auto 24px;line-height:1.7;">You now understand money, Bitcoin, and the cryptography that powers it - from first principles. That puts you ahead of almost everyone.</p>
       </div>
-      <div class="inline-demo" data-demo="perspective"></div>
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>If money cannot be diluted, saving is rewarded and long-term planning makes sense again. That is the case for Bitcoin in one sentence, and it is why people care about it beyond the price.</p></div>
 
     </div>
@@ -7541,7 +7406,6 @@
       </div>
 
       <p class="body-text">Every "$1 = 1,309 BTC" and every lost hard drive is a reminder that we're still in the early chapters of this story. The protocol is 17 years old. The dollar is 250. Gold is 5,000. Bitcoin is just getting started.</p>
-      <div class="inline-demo" data-demo="lore"></div>
       <div class="lesson-recap"><div class="lesson-recap-label">&#128172; Explain it to a friend</div><p>Bitcoin has a history as well as a design: the pizzas, the lost hard drive, the first transaction to Hal Finney. The stories carry the culture that keeps the rules from being bent.</p></div>
 
     </div>
@@ -8007,12 +7871,6 @@
 </div>
 
 <!-- ═══════════════ MODAL OVERLAY ═══════════════ -->
-<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-label="Interactive lesson">
-  <div class="modal-box" id="modalBox">
-    <button class="modal-close" id="modalCloseBtn" aria-label="Close modal">&#10005;</button>
-    <div id="modalContent"></div>
-  </div>
-</div>
 
 <!-- ═══════════════ SITE SEARCH ═══════════════ -->
 <div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Search the course">

@@ -79,6 +79,8 @@ async function navigation(browser, base){
     await page.click(btn); s = await state(page);
     check(s.active === 'sec-' + to, btn + ' opened ' + s.active);
   }
+  await page.evaluate(() => showSection('money')); await page.keyboard.press('Escape'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(700);
+  check((await state(page)).active === 'sec-inflation', 'keyboard: arrow after Escape did not turn the page');
   await page.context().close();
 }
 
@@ -110,33 +112,36 @@ async function teacher(browser, base){
   await page.context().close();
 }
 
-// Every hands-on lab mounts when its prediction is skipped
-async function labs(browser, base){
-  const page = await open(browser, base, {});
-  const ids = await page.evaluate(() => Array.from(document.querySelectorAll('.inline-demo')).map(e => e.closest('.section-content').id.slice(4)));
+// Every live picture draws itself, fits on one phone screen, and asks no questions
+async function pictures(browser, base, phone){
+  const page = await open(browser, base, { phone });
+  const name = phone ? 'phone' : 'desktop';
+  const ids = await page.evaluate(() => Array.from(document.querySelectorAll('[data-picture]')).map(e => e.closest('.section-content').id.slice(4)));
+  check(ids.length === 14, name + ': ' + ids.length + ' live pictures');
   for(const id of ids){
-    await page.evaluate(i => { showSection(i); document.querySelector('#sec-' + i + ' .inline-demo').scrollIntoView(); }, id);
-    const ok = await page.waitForFunction(function(i){
-      const host = document.querySelector('#sec-' + i + ' .inline-demo'), body = host.querySelector('.lab-body');
-      return body && body.textContent.trim().length > 40;
-    }, id, { timeout: 5000 }).then(() => true, () => false);
-    check(ok, 'lab did not load: ' + id);
-    // A fixed-height card with taller contents spills over its neighbours and cannot be read
-    const spill = await page.evaluate(function(i){
-      const host = document.querySelector('#sec-' + i + ' .inline-demo'), skip = host.querySelector('.lab-skip');
-      if(skip) skip.click();
-      return Array.from(host.querySelectorAll('.lab-body *')).filter(function(e){ const c = getComputedStyle(e); return e.clientHeight > 20 && c.overflowY === 'visible' && c.display !== 'inline' && (e.scrollHeight - e.clientHeight > 14 || e.scrollWidth - e.clientWidth > 8); }).map(e => e.id || e.className).slice(0, 3);
+    await lesson(page, id);
+    const r = await page.evaluate(function(i){
+      const lv = document.querySelector('#sec-' + i + ' .lv'), shown = e => e.getClientRects().length;
+      const box = lv.getBoundingClientRect();
+      return { h: lv.offsetHeight, text: lv.textContent.trim().length, picture: document.querySelector('#sec-' + i + ' [data-picture]').dataset.picture === i,
+        spill: Array.from(lv.querySelectorAll('*')).filter(e => shown(e) && (e.getBoundingClientRect().right > box.right + 1 || e.getBoundingClientRect().left < box.left - 1)).map(e => e.id || e.className).slice(0, 3).join(),
+        small: Array.from(lv.querySelectorAll('button, input')).filter(e => shown(e) && (e.closest('label') || e).offsetHeight < 44).length };
     }, id);
-    check(!spill.length, id + ': contents spill out of ' + spill);
+    check(r.text > 40 && r.picture, `${name} ${id}: picture did not draw`);
+    check(r.h < 600, `${name} ${id}: picture is ${r.h}px tall`);
+    check(!r.spill, `${name} ${id}: spills out: ${r.spill}`);
+    check(!r.small, `${name} ${id}: ${r.small} controls too small to tap`);
   }
+  check(!(await page.locator('.inline-demo, .lab-predict, #quickCheck, .qc-opt').count()), name + ': quiz left in a lesson');
   await page.context().close();
 }
 
-const skipTo = async function(page, id){
+const lesson = async function(page, id){
   await page.evaluate(i => showSection(i), id);
-  await page.waitForSelector('#sec-' + id + ' .lab-body *', { state: 'attached' });
-  await page.evaluate(function(i){ const s = document.querySelector('#sec-' + i + ' .lab-skip'); if(s) s.click(); }, id);
+  await page.waitForSelector('#sec-' + id + ' .lv', { state: 'attached' });
 };
+const slide = (page, id, v) => page.evaluate(function(a){ const e = document.getElementById(a[0]); e.value = a[1]; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, [id, v]);
+const said = page => page.textContent('.section-content.active .lv-say');
 
 // The homepage opening plays from start to finish, and Escape leaves it
 async function opening(browser, base){
@@ -164,71 +169,78 @@ async function opening(browser, base){
 async function payment(browser, base){
   const page = await open(browser, base, {});
   const steps = () => page.evaluate(() => JOURNEY.filter(s => engage.journey[s.k]).map(s => s.k).join());
-  await skipTo(page, 'network'); await page.click('#netDoubleSpendBtn');
+  await lesson(page, 'network'); await page.click('#lvSend');
+  await page.waitForFunction(() => /Everyone has it/.test(document.querySelector('#sec-network .lv-say').textContent));
   check(await steps() === '', 'payment: sent before it existed');
-  await skipTo(page, 'keys'); await page.click('#seedShuffleBtn');
-  await page.waitForFunction(() => engage.journey.addr);
-  await skipTo(page, 'transactions');
-  await page.evaluate(function(){
-    const coins = Array.from(document.querySelectorAll('#txCoins .demo-coin'));
-    coins.forEach(function(c){ if(/0\.(18|22)/.test(c.textContent)) c.click(); });
-    const ch = document.getElementById('txChange'); ch.value = '0.0995'; ch.dispatchEvent(new Event('input', { bubbles: true }));
-    document.getElementById('broadcastTxBtn').click();
-  });
-  await page.waitForFunction(() => engage.journey.tx, null, { timeout: 15000 });
-  await skipTo(page, 'signatures'); await page.waitForTimeout(300); await page.click('#signMsgBtn');
-  await page.waitForFunction(() => engage.journey.sig);
-  await skipTo(page, 'network'); await page.click('#netDoubleSpendBtn');
-  await skipTo(page, 'mining'); await page.click('#mineBtn');
-  await page.waitForSelector('#mineResult:not(.hidden)', { timeout: 60000 });
-  await page.waitForTimeout(100);
+  // From here, walk it the way a learner would: do the step, then follow the link under it
+  await page.click('.lv-next button'); await page.waitForSelector('#lvMake', { state: 'visible' }); await page.click('#lvMake');
+  const addr = await page.textContent('#lvAddr code');
+  await page.click('#lvWords button:nth-child(4)');
+  check(await page.textContent('#lvAddr code') !== addr && /somebody else/.test(await said(page)), 'wallet: a changed word kept the address');
+  await page.click('#lvMake'); check(await page.textContent('#lvAddr code') === addr, 'wallet: the words did not bring the address back');
+  await page.click('.lv-next button'); await page.waitForSelector('#lvBuild'); await slide(page, 'lvFee', 50); await page.click('#lvBuild');
+  check((await said(page)).includes('0.1950'), 'payment: wrong change: ' + await said(page));
+  await page.click('.lv-next button'); await page.waitForSelector('#lvSign'); await page.click('#lvSign'); await page.waitForSelector('.lv-slip.ok');
+  await page.click('#lvSign'); await page.waitForSelector('.lv-slip.no'); await page.click('#lvSign'); await page.waitForSelector('.lv-slip.ok');
+  await page.click('.lv-next button'); await page.waitForSelector('#lvSend'); await page.click('#lvSend'); await page.waitForFunction(() => engage.journey.sent);
+  await page.click('.lv-next button'); await page.waitForSelector('#lvRun'); await page.click('#lvOne'); await page.click('#lvRun');
+  await page.waitForSelector('.lv-hash.won', { timeout: 60000 });
   check(await steps() === 'key,addr,tx,sig,sent,block', 'payment: finished with ' + await steps());
   check(/^0000/.test(await page.evaluate(() => engage.journey.blockHash || '')), 'payment: block hash was not kept');
-  check(/Locked in a block/.test(await page.textContent('#sec-mining .slip-stamp')), 'payment: slip does not show the block');
-  check(!(await page.evaluate(() => courseState().complete)), 'course counted as finished without the labs or exam');
+  check(await page.locator('#sec-mining .lv-pay li.got').count() === 5, 'payment: the five steps are not all marked');
+  check(!(await page.evaluate(() => courseState().complete)), 'course counted as finished without the exam');
   await page.evaluate(function(){
     sectionOrder.forEach(s => abcVisited.add(s)); checkCompletion();
   });
   check(!(await page.locator('#abcCloseCardBtn').count()), 'opening every page still counts as finishing');
   await page.evaluate(function(){
-    document.querySelectorAll('.inline-demo').forEach(h => { engage.done[h.dataset.demo] = true; });
     localStorage.setItem('abc_exam_v1', JSON.stringify({ passed: true, score: 24, date: '2026-12-21' })); checkCompletion();
   });
   check(await page.locator('#abcCloseCardBtn').count() === 1, 'finishing everything did not count');
   await page.click('#abcCloseCardBtn');
   await page.evaluate(() => { showSection('finalexam'); document.getElementById('certArea').classList.remove('hidden'); });
-  check(await page.locator('#finishCard li.ok').count() === 3, 'finish card is not all ticked');
+  check(await page.locator('#finishCard li.ok').count() === 2, 'finish card is not all ticked');
   await page.click('#certMintBtn'); await page.waitForSelector('#certOutput:not(.hidden)');
   check((await page.textContent('#certHash')).length === 64, 'certificate has no ID');
   await page.context().close();
 }
 
-// The rebuilt labs reach their endings
+// The pictures reach their endings and say true things
 async function play(browser, base){
   const page = await open(browser, base, { phone: true });
-  const text = s => page.textContent(s);
-  await skipTo(page, 'fiatgraveyard');
-  for(let i = 0; i < 7; i++) await page.click('[data-c=print]');
-  check(/currency is dead/.test(await text('#cbEvent')), 'central bank: always printing should kill the currency');
-  await page.click('#cbAgain');
-  for(let i = 0; i < 5; i++) await page.click('[data-c=tax]');
-  check(/Voted out/.test(await text('#cbEvent')), 'central bank: always taxing should lose the voters');
-  await skipTo(page, 'blockchain'); await page.click('#fgSteal');
-  check(await page.locator('.fg-block.bad').count() === 4, 'blockchain: one edit should break blocks 2 to 5');
-  check(await page.locator('.fg-block button:visible').count() === 1, 'blockchain: only the first broken block can be redone');
-  for(let i = 0; i < 4; i++){ await page.click('.fg-block button:not(.hidden)'); await page.waitForFunction(() => !document.querySelector('.fg-block.work')); }
-  check(await page.locator('.fg-block.bad').count() === 0 && /Carol keeps/.test(await text('#fgMsg')), 'blockchain: a full forgery should still lose');
-  await skipTo(page, 'lightning'); await page.click('#lnOpen'); await page.waitForSelector('#lnPay1', { state: 'visible' });
-  await page.click('#lnPay10'); await page.waitForTimeout(400); await page.click('#lnRefund'); await page.click('#lnClose');
-  await page.waitForFunction(() => /Settled/.test(document.getElementById('lnMsg').textContent));
-  check(/82,000/.test(await text('#lnYou')) && await text('#lnCount') === '11' && await text('#lnChain') === '2', 'lightning: wrong balances ' + await text('#lnYou') + ' ' + await text('#lnCount') + ' ' + await text('#lnChain'));
-  await skipTo(page, 'attackvectors'); await page.click('#avGo'); await page.waitForSelector('#avGo:not([disabled])', { timeout: 60000 });
-  check(/got away|ran out/.test(await text('#avMsg')), 'attack: no ending');
-  const odds = await page.evaluate(function(){ let w = 0; for(let i = 0; i < 40000; i++) if(attackRun(0.3, 2)) w++; return [w / 40000, attackerSuccess(0.3, 2), attackRun(0.55, 6)]; });
-  check(Math.abs(odds[0] - odds[1]) < 0.04 && odds[2], 'attack: simulation is far from the whitepaper: ' + odds);
-  check(await page.evaluate(() => labStops.length) > 0, 'labs do not register their timers');
-  await page.evaluate(() => showSection('welcome')); await page.waitForTimeout(100);
-  check(await page.evaluate(() => labStops.length) === 0, 'lab timers keep running after leaving');
+  const says = async function(re, what){ const s = await said(page); check(re.test(s), what + ': ' + s); };
+  await lesson(page, 'money'); await slide(page, 'lvYears', 24); await says(/\$4,919/, 'money after 24 years');
+  await lesson(page, 'deflation'); await slide(page, 'lvPrint', 5); await says(/costs \$100/, 'deflation at 5%');
+  await lesson(page, 'pizza'); for(let i = 0; i < 8; i++) await page.click('#lvCut'); await says(/1 satoshi/, 'pizza after 8 cuts');
+  await lesson(page, 'exchanges'); for(let i = 1; i <= 6; i++) await page.click('#lvPeople button:nth-child(' + i + ')');
+  check(await page.locator('.lv-people .lost').count() === 4, 'exchange: four customers should be frozen');
+  await lesson(page, 'blockchain'); await page.click('#lvTake');
+  check(await page.locator('#lvMine .bad').count() === 4 && await page.locator('#lvThem .bad').count() === 0, 'blockchain: one edit should break blocks 2 to 5, only on your copy');
+  await page.click('#lvTake'); await page.waitForSelector('#lvTake:not([disabled])');
+  check(await page.locator('#lvMine .ok').count() === 5 && await page.locator('#lvThem .ok').count() === 7, 'blockchain: a full forgery should still be two blocks behind');
+  check(await page.evaluate(() => document.getElementById('lvThem').scrollWidth <= document.getElementById('lvThem').clientWidth), 'blockchain: seven blocks do not fit');
+  await page.context().close();
+}
+async function playMore(browser, base){
+  const page = await open(browser, base, { phone: true });
+  const says = async function(re, what){ const s = await said(page); check(re.test(s), what + ': ' + s); };
+  await lesson(page, 'difficulty'); await slide(page, 'lvMiners', 200); await says(/5 minutes/, 'difficulty before adjusting');
+  await page.waitForFunction(() => /harder/.test(document.querySelector('#sec-difficulty .lv-say').textContent));
+  check(await page.locator('#lvHour i').count() === 6, 'difficulty: not back to six blocks an hour');
+  await lesson(page, 'locks'); await page.click('#lvKeys button:nth-child(1)'); await says(/can still spend/, 'one key lost');
+  await page.click('#lvKeys button:nth-child(2)'); await says(/locked out/, 'two keys lost');
+  await lesson(page, 'attackvectors'); await slide(page, 'lvShare', 10); check(/1 in 4,1\d\d/.test(await page.textContent('#lvOdds')), 'attack: 10% should match the whitepaper: ' + await page.textContent('#lvOdds'));
+  await slide(page, 'lvShare', 50); check(await page.textContent('#lvOdds') === 'Always', 'attack: half should always win');
+  await lesson(page, 'lightning'); for(let i = 0; i < 4; i++) await page.click('#lvPay'); await page.click('#lvClose');
+  await says(/3 coffees.*2 transactions/, 'lightning'); check(await page.textContent('#lvYou') === '85,000 sats', 'lightning: wrong balance');
+  await lesson(page, 'mining'); await page.click('#lvRun'); await page.evaluate(() => showSection('welcome')); await page.waitForTimeout(100);
+  check(await page.evaluate(() => liveStops.length) === 0 && !(await page.locator('.lv #lvRun').count()), 'pictures keep running after leaving');
+  // Read-only blocks and the scam messages
+  await page.evaluate(() => showSection('inflation')); await page.waitForSelector('#sec-inflation [data-static] input', { state: 'attached' });
+  await page.evaluate(() => showSection('consensus')); await page.waitForFunction(() => document.querySelector('#sec-consensus [data-static]').textContent.length > 100);
+  await page.evaluate(() => showSection('scamdrill'));
+  let seen = ''; for(let i = 0; i < 8; i++){ await page.click('#scamGame .lv-btn'); seen += /Scam\./.test(await page.textContent('#scamGame .lv-say')) ? 's' : 'g'; await page.click('#scamGame .lv-btn'); }
+  check(seen === 'ssgssgss', 'scam messages: ' + seen);
   await page.context().close();
 }
 
@@ -250,7 +262,14 @@ async function content(browser, base){
   await new Promise(r => server.listen(0, r));
   const base = 'http://localhost:' + server.address().port;
   const browser = await chromium.launch();
-  await Promise.all([lessons(browser, base, true), lessons(browser, base, false), labs(browser, base), opening(browser, base), payment(browser, base), play(browser, base), (async () => { await navigation(browser, base); await figures(browser, base); await teacher(browser, base); await content(browser, base); })()]);
+  // Each group has its own browser context, so they run side by side
+  const groups = { lessonsPhone: () => lessons(browser, base, true), lessonsDesktop: () => lessons(browser, base, false), picturesPhone: () => pictures(browser, base, true), picturesDesktop: () => pictures(browser, base, false), opening: () => opening(browser, base), payment: () => payment(browser, base), play: () => play(browser, base), playMore: () => playMore(browser, base), navigation: () => navigation(browser, base), figures: () => figures(browser, base), teacher: () => teacher(browser, base), content: () => content(browser, base) };
+  // node tests/browser.js payment play   runs only those groups
+  const only = process.argv.slice(2);
+  await Promise.all(Object.keys(groups).filter(n => !only.length || only.includes(n)).map(async function(n){
+    const t = Date.now(); await groups[n]();
+    if(process.env.TIMES) console.log(n + ' ' + ((Date.now() - t) / 1000).toFixed(1) + 's');
+  }));
   await browser.close(); server.close();
   failures.forEach(f => console.log('FAIL: ' + f));
   console.log(failures.length ? `${failures.length} of ${checks} checks failed` : `OK: ${checks} browser checks passed`);

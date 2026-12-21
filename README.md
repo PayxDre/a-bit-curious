@@ -11,9 +11,9 @@ Cloudflare Workers (`wrangler.jsonc`).
 |---|---|
 | `index.html` | All lesson markup and styles |
 | `app.js` | Core app: navigation, live data, the original demos, exam, Signet lab |
-| `js/labs.js` | The five playable labs: central bank, mining race, forged chain, 51% attack, Lightning channel |
-| `js/engage.js` | Inline guided demos, predictions, the payment story, progress, course completion |
-| `js/demos.js` | Newer interactives (Lightning, 51% attack, multisig, and others) |
+| `js/live.js` | The fourteen live pictures in the lessons: one thing to touch, one sentence that changes |
+| `js/engage.js` | Mounts the live pictures, your payment, reading depth, progress, course completion |
+| `js/demos.js` | The sending practice, attack odds, and some exam questions |
 | `js/figures.js` | Phone versions of the lesson pictures |
 | `js/opening.js` | The sixty-second opening on the homepage |
 | `embed/` | Mining demo that other sites can frame |
