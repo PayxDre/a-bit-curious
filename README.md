@@ -13,6 +13,9 @@ Cloudflare Workers (`wrangler.jsonc`).
 | `app.js` | Core app: navigation, live data, the original demos, exam, Signet lab |
 | `js/engage.js` | Inline guided demos, predictions, journey, progress, lesson goals |
 | `js/demos.js` | Newer interactives (Lightning, 51% attack, multisig, and others) |
+| `js/figures.js` | Phone versions of the lesson pictures |
+| `embed/` | Mining demo that other sites can frame |
+| `tests/` | Browser tests |
 | `sw.js` | Offline support |
 | `lessons/` | Generated full-text page per lesson, for search engines |
 | `for-bots/`, `llms.txt` | Machine-readable course data |
@@ -24,9 +27,10 @@ Cloudflare Workers (`wrangler.jsonc`).
 python3 -m http.server 8899        # then open http://localhost:8899
 python3 scripts/check-js.py        # syntax-check every script
 python3 scripts/gen-seo-pages.py   # regenerate lessons/, sitemap.xml, bot metadata
+node tests/browser.js              # browser tests (needs: npm i playwright)
 ```
 
-CI runs both scripts and fails if the generated files are out of date, so run
+CI runs all three and fails if the generated files are out of date, so run
 the generator after changing lesson text and commit the result.
 
 When you re-verify the hand-maintained figures, bump `DATA_VERIFIED` at the top

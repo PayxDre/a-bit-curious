@@ -22,9 +22,8 @@ const sectionNames = {
 
 let currentSection = 'welcome';
 let didYouKnowIndex = 0;
-let isTransitioning = false; // block transition lock
 let btcPrice = 0;
-let btcChange = 0;
+let btcChange = null; // unknown until CoinGecko answers
 let goldPrice = 0;
 let _scrollY = 0;
 
@@ -253,8 +252,8 @@ function setHouseMode(mode){
   const usd = mode === 'usd';
   const btnU = document.getElementById('houseModeUsd');
   const btnG = document.getElementById('houseModeGold');
-  const on = 'font-family:\'Space Mono\',monospace;font-size:12px;padding:8px 18px;border-radius:8px;cursor:pointer;border:2px solid var(--orange);background:rgba(245,158,11,0.15);color:var(--orange);font-weight:700;';
-  const off = 'font-family:\'Space Mono\',monospace;font-size:12px;padding:8px 18px;border-radius:8px;cursor:pointer;border:2px solid rgba(245,158,11,0.25);background:transparent;color:var(--muted);font-weight:700;';
+  const on = 'font-family:\'Space Mono\',monospace;font-size:13px;padding:8px 18px;border-radius:8px;cursor:pointer;border:2px solid var(--orange);background:rgba(245,158,11,0.15);color:var(--orange);font-weight:700;';
+  const off = 'font-family:\'Space Mono\',monospace;font-size:13px;padding:8px 18px;border-radius:8px;cursor:pointer;border:2px solid rgba(245,158,11,0.25);background:transparent;color:var(--muted);font-weight:700;';
   if(btnU) btnU.style.cssText = usd ? on : off;
   if(btnG) btnG.style.cssText = usd ? off : on;
   const then = document.getElementById('house1971');
@@ -283,8 +282,9 @@ function formatPrice(p){
 function renderTicker(){
   document.getElementById('btcPrice').textContent = btcPrice > 0 ? formatPrice(btcPrice) : '...';
   const changeEl = document.getElementById('btcChange');
-  changeEl.textContent = (btcChange >= 0 ? '+' : '') + btcChange.toFixed(2) + '%';
-  changeEl.style.color = btcChange >= 0 ? '#4ade80' : '#f87171';
+  const known = typeof btcChange === 'number';
+  changeEl.textContent = known ? (btcChange >= 0 ? '+' : '') + btcChange.toFixed(2) + '%' : '...';
+  changeEl.style.color = !known ? 'var(--muted)' : btcChange >= 0 ? '#4ade80' : '#f87171';
   // BTC priced in gold ounces
   const goldEl = document.getElementById('btcGold');
   if(btcPrice > 0 && goldPrice > 0){
@@ -296,7 +296,7 @@ function renderTicker(){
 }
 async function fetchBtcPrice(){
   // Primary: mempool.space (already a hard dependency for chain stats).
-  // CoinGecko adds the 24h change when reachable; CoinCap is the last resort.
+  // CoinGecko adds the 24h change, and the price itself if mempool.space is down.
   let got = false;
   try {
     const res = await fetch('https://mempool.space/api/v1/prices');
@@ -308,20 +308,10 @@ async function fetchBtcPrice(){
     const data2 = await res2.json();
     if(data2.bitcoin && data2.bitcoin.usd){
       if(!got) btcPrice = data2.bitcoin.usd;
-      btcChange = data2.bitcoin.usd_24h_change || 0;
+      if(typeof data2.bitcoin.usd_24h_change === 'number') btcChange = data2.bitcoin.usd_24h_change;
       got = true; renderTicker();
     }
   } catch(e2){ console.warn('CoinGecko price failed:', e2); }
-  if(got) return;
-  try {
-    const res3 = await fetch('https://api.coincap.io/v2/assets/bitcoin');
-    const data3 = await res3.json();
-    if(data3.data && data3.data.priceUsd){
-      btcPrice = parseFloat(data3.data.priceUsd);
-      btcChange = parseFloat(data3.data.changePercent24Hr) || 0;
-      renderTicker();
-    }
-  } catch(e3){ console.warn('All BTC price sources failed:', e3); }
 }
 async function fetchGoldPrice(){
   // Use a static gold price estimate; CoinGecko gold data is unreliable on free tier
@@ -386,38 +376,90 @@ _timers.stats = setInterval(fetchLiveStats, 60000);
 // ═══════════════════════════════════════
 //   TEACHING NOTES & DID YOU KNOW
 // ═══════════════════════════════════════
+// Shown to every learner in the sidebar
+const keyTakeaways = {
+  welcome: 'You do not need any background. Start at the beginning, or pick the path that fits you.',
+  money: 'Good money is hard to make more of. Every money that was easy to create eventually failed.',
+  inflation: 'When the supply of money grows faster than the supply of things, each unit you saved buys less.',
+  faithcredit: 'The dollar is backed by a promise to pay in more dollars. Both parties have kept adding to the debt.',
+  year1971: 'Once the last link to gold was cut in 1971, there was no fixed limit on creating dollars.',
+  deflation: 'Technology should make life cheaper every year. Money creation hides that gain from you.',
+  fiatgraveyard: 'Paper currencies rarely end in one crash. They are slowly debased until people stop trusting them.',
+  pizza: 'A fixed supply is not a shortage. Bitcoin divides into 100 million pieces, so there is enough to go around.',
+  digimoney: 'Earlier digital money failed because someone was in charge, and that someone could be shut down.',
+  satoshi: 'It does not matter who Satoshi is. Nobody, including Satoshi, has special control over Bitcoin.',
+  whitepaper: 'Nine pages solved one problem: how strangers can agree on who paid whom without a middleman.',
+  altcoins: 'Ask one question of any coin: is there a person or group who can change the rules?',
+  powvpos: 'Proof of work costs energy that cannot be faked. Proof of stake gives the most say to the largest holders.',
+  myths: 'Most attacks on Bitcoin repeat a slogan. Check the number behind it before you accept or reject it.',
+  tulips: 'Bubbles burst once and stay dead. Bitcoin has fallen more than 75% several times and recovered each time so far.',
+  quantum: 'Quantum computers are a real long-term risk, and far from today\'s machines. Bitcoin can upgrade its signatures.',
+  caseagainst: 'The honest risks are volatility, lost keys and human error. Never put in what you cannot watch drop 70%.',
+  goldvsbtc: 'Gold proved scarce money works. Bitcoin keeps the scarcity and removes the weight, but has a far shorter history.',
+  adoption: 'Bitcoin is used by individuals, companies, funds and governments at once, each for different reasons.',
+  wallets: 'A wallet holds keys, not coins. Whoever has the keys has the bitcoin.',
+  exchanges: 'An exchange is a good place to buy and a poor place to store. What you see there is an IOU.',
+  firstbitcoin: 'Practice every step with ten dollars. Mistakes are cheap now and expensive later.',
+  sending: 'Check the address, send a small test, then send the rest. There is no undo.',
+  security: 'Write your seed phrase on paper, keep it offline, and never type it into a website.',
+  scamdrill: 'Nobody legitimate will ever ask for your seed phrase. Urgency is the warning sign.',
+  network: 'There is no headquarters. Thousands of equal computers pass the same information to each other.',
+  node: 'Running a node means checking the rules yourself instead of trusting someone else to.',
+  mining: 'Miners spend real energy to make history expensive to rewrite. New coins are their pay.',
+  blockchain: 'Each block contains the fingerprint of the one before. Change an old one and every later block breaks.',
+  blocks: 'An 80-byte header sums up thousands of payments and links them to everything before.',
+  difficulty: 'More miners do not make more bitcoin. The puzzle adjusts so blocks keep arriving about every ten minutes.',
+  attackvectors: 'Even with most of the mining power, an attacker cannot take your coins or create new ones.',
+  transactions: 'A transaction uses up old coins and creates new ones. Whatever is left over is the miner\'s fee.',
+  outputs: 'Your balance is a pile of separate coins. You spend whole ones and get change.',
+  locks: 'Every coin carries its own spending rule: one signature, two of three, or not before a date.',
+  keys: 'Twelve words can rebuild an entire wallet. Protect them like the money itself.',
+  privatekeys: 'A key is only as safe as the randomness that made it.',
+  publickeys: 'Going from private key to address is easy. Going back is not feasible.',
+  signatures: 'A signature approves one exact payment and reveals nothing about your key.',
+  signetlab: 'You can do everything a bank does for a payment, by yourself, in a browser.',
+  consensus: 'Anyone can propose a change. Nobody can force you to run it.',
+  lightning: 'Open a channel once, pay as often as you like, and settle on the main chain at the end.',
+  toolate: 'Bitcoin is still small next to gold, bonds and property. That is not a promise it will grow.',
+  perspective: 'If money holds its value, saving is enough. You are not forced to gamble to stand still.',
+  finalexam: 'Try it before you feel ready. A miss tells you exactly which lesson to revisit.',
+  lore: 'Bitcoin was built by real people who joked, lost hard drives and bought pizza.',
+  bibliography: 'Do not trust this course. Check the sources.',
+};
+
+// Shown only when "teacher notes" is switched on
 const teachingNotes = {
-  welcome: `\uD83C\uDF1F Welcome to A \u20BFit Curious! This landing page is designed to hook complete beginners by asking the questions they've never been taught to ask.\n\n\uD83D\uDCA1 The three question cards work as emotional entry points: what is money, what went wrong, and what comes next. Let students sit with each before moving on.\n\n\uD83C\uDFAF Goal: create genuine curiosity, not fear. By the time they click the button, they should be thinking "I never realized I didn't understand money."`,
+  welcome: `\uD83C\uDF1F Welcome to A \u20BFit Curious! This landing page is designed to hook complete beginners by asking the questions they've never been taught to ask.\n\n\uD83D\uDCA1 Three ways in: new, skeptical, or ready to buy. Ask students which one they are before they click.\n\n\uD83C\uDFAF Goal: create genuine curiosity, not fear. By the time they click the button, they should be thinking "I never realized I didn't understand money."`,
   money: `\ud83c\udf93 This is the foundational section of the entire course. Do not rush it.\n\n\ud83d\udca1 The Cantillon Effect is the key insight most students have never encountered.\n\n\ud83d\udd25 Robert Breedlove: "Bitcoin is the separation of money and state."`,
-  fiatgraveyard: `\uD83C\uDF93 This section is a gut-punch. Walk students through each collapsed currency slowly \u2014 let the pattern sink in. China tried it first in 1024. Same result every time for a thousand years.\n\n\uD83D\uDCA1 The USD timeline visual is the key moment. Students see where the dollar sits on the same trajectory as every dead currency. The "if, not when" framing is powerful.\n\n\uD83D\uDD25 The apocalypse simulator in the interactive lesson makes the abstract terrifyingly concrete. What would the government actually DO? The answer: exactly what every other government has done.`,
-  digimoney: `\uD83C\uDF93 This section connects the "money is broken" realization to Bitcoin's specific origin story. Students need to see that Bitcoin didn't appear from nowhere \u2014 it was the culmination of 30 years of failed attempts.\n\n\uD83D\uDCA1 The timeline in the interactive lesson is the star here. Each failed project teaches a specific lesson. The moment students see the pattern (centralized = killable), Bitcoin's design choices click.\n\n\uD83D\uDD25 Hal Finney receiving the first Bitcoin transaction from Satoshi is a great human moment. He had already built RPOW \u2014 he recognized immediately what Bitcoin was.`,
-  satoshi: `\uD83C\uDF93 The key insight is not "who is Satoshi" but "why doesn't it matter." Walk students through the profile first (cryptography + economics + privacy + game theory), then land on the punchline: even if Satoshi came back, they couldn't change anything.\n\n\uD83D\uDCA1 The Usual Suspects grid sparks curiosity but keep the tone neutral. Craig Wright's court ruling is the only definitive fact. Everyone else's denial should be respected.\n\n\uD83D\uDD25 The "disappearance was the final gift" framing is the emotional peak. Compare to Vitalik/Zuckerberg/etc \u2014 every other system has a leader who can be pressured.`,
-  altcoins: `\uD83C\uDF93 This section protects beginners from losing money. The altcoin comparison should be factual and structural, not tribal or emotional.\n\n\uD83D\uDCA1 The key framework: decentralization is binary, not a spectrum. Either no one can change the rules or someone can. Bitcoin passes this test. Nothing else does.\n\n\uD83C\uDFAF The interactive comparison table is powerful \u2014 let students click through each crypto and see the founder stake, supply changes, and outage history. The data speaks for itself.`,
-  inflation: `\uD83C\uDF93 This section bridges the gap between "money is broken" (Nature of Money) and "here's the alternative" (Bitcoin). Students need to understand that the inflation numbers they see on the news are actively manipulated.\n\n\uD83D\uDCA1 The ShadowStats comparison is powerful \u2014 show the divergence between official CPI and the 1980 methodology. The gap is not subtle.\n\n\uD83C\uDFAF Key insight: if real inflation is 8\u201312%, holding cash loses half its value in 6\u20139 years, not 24\u201336 years.`,
+  fiatgraveyard: `\uD83C\uDF93 This section is a gut-punch. Walk students through each collapsed currency slowly - let the pattern sink in. China tried it first in 1024. Same result every time for a thousand years.\n\n\uD83D\uDCA1 The USD timeline visual is the key moment. Students see where the dollar sits on the same trajectory as every dead currency. The "if, not when" framing is powerful.\n\n\uD83D\uDD25 The apocalypse simulator in the interactive lesson makes the abstract terrifyingly concrete. What would the government actually DO? The answer: exactly what every other government has done.`,
+  digimoney: `\uD83C\uDF93 This section connects the "money is broken" realization to Bitcoin's specific origin story. Students need to see that Bitcoin didn't appear from nowhere - it was the culmination of decades of failed attempts.\n\n\uD83D\uDCA1 The timeline in the interactive lesson is the star here. Each failed project teaches a specific lesson. The moment students see the pattern (centralized = killable), Bitcoin's design choices click.\n\n\uD83D\uDD25 Hal Finney receiving the first Bitcoin transaction from Satoshi is a great human moment. He had already built RPOW - he recognized immediately what Bitcoin was.`,
+  satoshi: `\uD83C\uDF93 The key insight is not "who is Satoshi" but "why doesn't it matter." Walk students through the profile first (cryptography + economics + privacy + game theory), then land on the punchline: even if Satoshi came back, they couldn't change anything.\n\n\uD83D\uDCA1 The Usual Suspects grid sparks curiosity but keep the tone neutral. Craig Wright's court ruling is the only definitive fact. Everyone else's denial should be respected.\n\n\uD83D\uDD25 The "disappearance was the final gift" framing is the emotional peak. Compare to Vitalik/Zuckerberg/etc - every other system has a leader who can be pressured.`,
+  altcoins: `\uD83C\uDF93 This section protects beginners from losing money. The altcoin comparison should be factual and structural, not tribal or emotional.\n\n\uD83D\uDCA1 The key framework: decentralization is binary, not a spectrum. Either no one can change the rules or someone can. Bitcoin passes this test. Nothing else does.\n\n\uD83C\uDFAF The interactive comparison table is powerful - let students click through each crypto and see the founder stake, supply changes, and outage history. The data speaks for itself.`,
+  inflation: `\uD83C\uDF93 This section bridges the gap between "money is broken" (Nature of Money) and "here's the alternative" (Bitcoin). Students need to understand that the inflation numbers they see on the news are actively manipulated.\n\n\uD83D\uDCA1 The ShadowStats comparison is powerful - show the divergence between official CPI and the 1980 methodology. The gap is not subtle.\n\n\uD83C\uDFAF Key insight: if real inflation is 8-12%, holding cash loses half its value in 6-9 years, not 24-36 years.`,
   deflation: `\uD83C\uDF93 Jeff Booth's thesis is the intellectual capstone of Chapter I. Technology = deflation. Fiat = inflation. The two are at war. Bitcoin lets deflation win.\n\n\uD83D\uDCA1 The key equation to drive home: 5% tech deflation + 7% money printing = "2% reported CPI." That single formula makes students see through the illusion.\n\n\uD83C\uDFAF After this section, students should feel genuine urgency to learn how Bitcoin works in practice.`,
   pizza: `\uD83C\uDF93 The pizza analogy is the single best response to "there aren't enough Bitcoin." It reframes the entire debate: the issue isn't quantity, it's dilution.\n\n\uD83D\uDCA1 The key line: "You can cut a pizza smaller, but you can't make more pizza." Let that land. Then show the numbers: 2.1 quadrillion sats. 262,000 per person.\n\n\uD83C\uDFAF Drive home that deflation under a gold standard powered the industrial revolution. "We need inflation" is propaganda, not economics.`,
-  adoption: `\uD83C\uDF93 This section is the perfect response to "but nobody uses Bitcoin." Walk through each example slowly \u2014 the breadth of adoption shocks most beginners.\n\n\uD83D\uDCA1 Key insight: adoption is happening simultaneously at every level \u2014 individual (Cash App, Strike), merchant (Square), corporate treasury (Strategy), institutional (BlackRock IBIT), and sovereign (El Salvador). No technology in history has been adopted across all these layers this fast.\n\n\uD83C\uDFAF The "never sell" strategy via borrowing against BTC is a powerful reframe. It shifts the conversation from "when do I take profits?" to "why would I ever sell the hardest asset?"`,
+  adoption: `\uD83C\uDF93 This section is the perfect response to "but nobody uses Bitcoin." Walk through each example slowly - the breadth of adoption shocks most beginners.\n\n\uD83D\uDCA1 Key insight: adoption is happening simultaneously at every level - individual (Cash App, Strike), merchant (Square), corporate treasury (Strategy), institutional (BlackRock IBIT), and sovereign (El Salvador). No technology in history has been adopted across all these layers this fast.\n\n\uD83C\uDFAF The "never sell" strategy via borrowing against BTC is a powerful reframe. It shifts the conversation from "when do I take profits?" to "why would I ever sell the hardest asset?"`,
   firstbitcoin: `\uD83C\uDF93 The knowledge-to-action bridge. Assign the $10 exercise as literal homework - it converts more understanding than any lecture.\n\n\uD83D\uDCA1 The on-chain fee eating a dollar of their $10 is a feature: nobody forgets their first fee.\n\n\uD83C\uDFAF Rule to repeat: practice every move with amounts that do not matter before touching amounts that do.`,
   scamdrill: `\uD83C\uDF93 Scams, not hacks, are how beginners actually lose coins. This drill outranks any technical lesson in practical value.\n\n\uD83D\uDCA1 The legitimate messages mixed in matter - students must learn that not everything is a scam, or they cannot function.\n\n\uD83C\uDFAF The five red flags should be recited from memory. Quiz them cold a week later.`,
   finalexam: `\uD83C\uDF93 Retrieval practice beats re-reading tenfold. Encourage students to attempt the exam BEFORE they feel ready.\n\n\uD83D\uDCA1 A failed attempt lists exactly which lessons to revisit - failure here is a study plan, not a verdict.\n\n\uD83C\uDFAF The OpenTimestamps step is a final hidden lesson: the certificate is proven by the same blockchain it certifies knowledge of.`,
   signetlab: `\uD83C\uDF93 The capstone of the technical chapters. Budget a full session: faucets and confirmations involve real waiting.\n\n\uD83D\uDCA1 The waiting IS a lesson - students feel block time viscerally instead of reading about it.\n\n\uD83C\uDFAF Drill the safety rule relentlessly: never type a real seed into any website. The lab builds the muscle memory with stakes of zero.`,
   caseagainst: `\uD83C\uDF93 The most important section for credibility. Do NOT rush to rebut - let the arguments stand at full strength first.\n\n\uD83D\uDCA1 Ask students which argument they find strongest BEFORE revealing the data. Volatility and irreversibility usually win.\n\n\uD83C\uDFAF The takeaway rule: never invest what you cannot watch drop 70%. Repeat it until it is boring.`,
-  myths: `\uD83C\uDF93 Students arrive with these myths pre-loaded from media. Don't dismiss them \u2014 acknowledge them, then systematically dismantle them with facts.\n\n\uD83D\uDCA1 The pattern observation at the end is powerful: every myth follows the same lazy template. Once students see the pattern, they become immune to new myths.\n\n\uD83C\uDFAF The myth-buster interactive lesson lets students try to "attack" Bitcoin and see why each attack fails. Very engaging.`,
+  myths: `\uD83C\uDF93 Students arrive with these myths pre-loaded from media. Don't dismiss them - acknowledge them, then systematically dismantle them with facts.\n\n\uD83D\uDCA1 The pattern observation at the end is powerful: every myth follows the same lazy template. Once students see the pattern, they become immune to new myths.\n\n\uD83C\uDFAF The myth-buster interactive lesson lets students try to "attack" Bitcoin and see why each attack fails. Very engaging.`,
   wallets: `\ud83c\udf93 A great analogy: a wallet is like a keychain, not a piggy bank. It holds the KEYS to your money, not the money itself.\n\n\ud83d\udca1 Tip: Start with the wallet generator below to make it concrete.`,
-  exchanges: `\ud83c\udf93 Most beginners start on exchanges. Key teaching moment: exchange Bitcoin is like a "receipt" \u2014 it's a promise, not the real thing.\n\n\ud83d\udca1 The airport currency analogy works brilliantly here.`,
-  sending: `\ud83c\udf93 The sending demo below makes this real. Emphasize: Bitcoin transactions are permanent. There's no CTRL+Z.\n\n\ud83d\udca1 Compare to sending an email \u2014 you wouldn't email $10,000 without checking the address first!`,
+  exchanges: `\ud83c\udf93 Most beginners start on exchanges. Key teaching moment: exchange Bitcoin is like a "receipt" - it's a promise, not the real thing.\n\n\ud83d\udca1 The airport currency analogy works brilliantly here.`,
+  sending: `\ud83c\udf93 The sending demo below makes this real. Emphasize: Bitcoin transactions are permanent. There's no CTRL+Z.\n\n\ud83d\udca1 Compare to sending an email - you wouldn't email $10,000 without checking the address first!`,
   security: `\ud83c\udf93 Reassure students: a few simple habits cover 95% of risks.\n\n\ud83d\udca1 The "tell a trusted person where your backup is" advice is critically important.`,
-  network: `\ud83c\udf93 Compare to Napster/BitTorrent \u2014 same idea, but for money.\n\n\ud83d\udca1 Emphasize: there's no "Bitcoin HQ" to hack or shut down.`,
-  node: `\ud83c\udf93 Running a node is the most empowering thing a Bitcoiner can do.\n\n\ud83d\udca1 A Raspberry Pi (~$75) can run a full node \u2014 more accessible than most people think.`,
+  network: `\ud83c\udf93 Compare to Napster/BitTorrent - same idea, but for money.\n\n\ud83d\udca1 Emphasize: there's no "Bitcoin HQ" to hack or shut down.`,
+  node: `\ud83c\udf93 Running a node is the most empowering thing a Bitcoiner can do.\n\n\ud83d\udca1 A Raspberry Pi (~$75) can run a full node - more accessible than most people think.`,
   mining: `\ud83c\udf93 Mining is often misunderstood as "creating Bitcoin." Better: miners are security guards who earn a reward.\n\n\ud83d\udca1 Emphasize: the COST is the feature, not the bug.`,
-  blockchain: `\ud83c\udf93 The "chain of locks" analogy is powerful.\n\n\ud83d\udca1 Have students look up transactions on mempool.space \u2014 seeing real data makes it click.`,
-  blocks: `\ud83c\udf93 Satoshi's message in the genesis block is a great hook.\n\n\ud83d\udca1 6 confirmations \u2248 "final" \u2014 this is what merchants wait for.`,
+  blockchain: `\ud83c\udf93 The "chain of locks" analogy is powerful.\n\n\ud83d\udca1 Have students look up transactions on mempool.space - seeing real data makes it click.`,
+  blocks: `\ud83c\udf93 Satoshi's message in the genesis block is a great hook.\n\n\ud83d\udca1 6 confirmations \u2248 "final" - this is what merchants wait for.`,
   difficulty: `\ud83c\udf93 The self-regulating nature is mind-blowing. No committee sets this.\n\n\ud83d\udca1 China's 2021 mining ban: hash rate dropped 50%, difficulty adjusted, everything was fine.`,
   transactions: `\ud83c\udf93 The "tip to the miner" analogy works well.\n\n\ud83d\udca1 Use mempool.space to show real-time mempool data.`,
   outputs: `\ud83c\udf93 UTXOs confuse many beginners. The physical cash analogy is gold.\n\n\ud83d\udca1 Run a search on any address to show that "balance" is just a list of UTXOs.`,
   locks: `\ud83c\udf93 The lock metaphor is perfect. Every UTXO has a combination lock.\n\n\ud83d\udca1 Multisig is a great advanced topic for real use cases.`,
   keys: `\ud83c\udf93 The one-way derivation is critical. It's like hashing a password.\n\n\ud83d\udca1 The HD wallet seed phrase concept is the "aha" moment.`,
-  privatekeys: `\ud83c\udf93 The "atoms in the universe" analogy is jaw-dropping.\n\n\ud83d\udca1 Emphasize entropy: bad randomness is the most common way keys have been compromised.`,
+  privatekeys: `\ud83c\udf93 More possible keys than atoms in our galaxy. Let that number land.\n\n\ud83d\udca1 Emphasize entropy: bad randomness is the most common way keys have been compromised.`,
   publickeys: `\ud83c\udf93 The paint mixing analogy: easy to mix, impossible to un-mix.\n\n\ud83d\udca1 Address reuse is a privacy issue. Modern HD wallets handle this automatically.`,
   signatures: `\ud83c\udf93 The "seal that changes for every document" captures ECDSA perfectly.\n\n\ud83d\udca1 Taproot/Schnorr is a natural lead-in to Lightning Network.`,
   consensus: `\ud83c\udf93 The Blocksize War is the perfect case study for how Bitcoin governance works.\n\n\ud83d\udca1 Emphasize that the BIP process being slow is a feature, not a bug. Compare to how the Fed can change monetary policy in an afternoon.\n\n\ud83c\udf93 SegWit and Taproot show that meaningful upgrades DO happen - just carefully. The current OP_CAT debate shows the process in real time.`,
@@ -432,7 +474,7 @@ const didYouKnow = [
   "Bitcoin has survived being declared 'dead' by mainstream media over 400 times.",
   "The smallest unit of Bitcoin is called a Satoshi (0.00000001 BTC), named after its creator.",
   "El Salvador became the first country to adopt Bitcoin as legal tender in 2021. It made acceptance voluntary again in 2025 but kept its bitcoin reserve.",
-  "Bitcoin's code was released on January 3, 2009 \u2014 the same day the first block was mined.",
+  "Bitcoin's code was released on January 3, 2009 - the same day the first block was mined.",
   "A hardware wallet can fit in your pocket and costs less than $100.",
   "The Lightning Network can process over 1 million Bitcoin transactions per second in theory.",
   "Bitcoin uses more SHA-256 hash computations per second than any other computer system ever built."
@@ -518,31 +560,41 @@ function animateNonce(block, duration){
   }, 50);
 }
 
-// Spawn sparks at the chain connection point
-function spawnChainSparks(overlay){
-  const rect = overlay.getBoundingClientRect();
-  const cx = rect.width / 2;
-  const cy = rect.height / 2;
-  for(let i=0;i<8;i++){
-    const spark = document.createElement('div');
-    spark.className = 'chain-spark';
-    const angle = (Math.PI * 2 * i) / 8;
-    const dist = 20 + Math.random() * 30;
-    spark.style.left = cx + 'px';
-    spark.style.top = cy + 'px';
-    spark.style.transition = 'all 0.5s ease-out';
-    overlay.appendChild(spark);
-    requestAnimationFrame(()=>{
-      spark.style.left = (cx + Math.cos(angle) * dist) + 'px';
-      spark.style.top = (cy + Math.sin(angle) * dist) + 'px';
-      spark.style.opacity = '0';
-    });
-  }
+// Sidebar note: a takeaway for learners, or the lesson plan for teachers
+const TEACHER_KEY = 'abc_teacher_v1';
+let teacherMode = false;
+try { teacherMode = localStorage.getItem(TEACHER_KEY) === '1'; } catch(e){}
+function renderNote(id){
+  const note = document.getElementById('teachingNote');
+  if(!note) return;
+  const teaching = teacherMode && teachingNotes[id];
+  note.innerHTML = teaching ? teachingNotes[id].replace(/\n/g, '<br>') : (keyTakeaways[id] || '');
+  document.getElementById('noteHeading').textContent = teaching ? 'TEACHER NOTES' : 'KEY TAKEAWAY';
+  const btn = document.getElementById('teacherToggle');
+  btn.setAttribute('aria-pressed', String(teacherMode));
+  btn.textContent = teacherMode ? 'Hide teacher notes' : 'Teaching this? Show teacher notes';
+}
+document.getElementById('teacherToggle').addEventListener('click', function(){
+  teacherMode = !teacherMode;
+  try { localStorage.setItem(TEACHER_KEY, teacherMode ? '1' : '0'); } catch(e){}
+  renderNote(currentSection);
+});
+
+let chainOverlay = null;
+function playChainTransition(fromId, toId, direction){
+  if(chainOverlay) chainOverlay.remove(); // a newer navigation replaces the old animation
+  const { overlay, container, toBlock } = createChainOverlay(fromId, toId, direction);
+  chainOverlay = overlay;
+  animateNonce(toBlock, 250);
+  const [start, inn, out] = direction === 'forward' ? ['', 'slide-in', 'slide-out'] : ['reverse-start', 'reverse-in', 'reverse-out'];
+  container.className = 'chain-link-container ' + start;
+  void container.offsetWidth; // commit the start position so the slide animates
+  container.className = 'chain-link-container ' + inn;
+  setTimeout(() => { container.className = 'chain-link-container ' + out; overlay.style.opacity = '0'; }, 320);
+  setTimeout(() => { overlay.remove(); if(chainOverlay === overlay) chainOverlay = null; }, 600);
 }
 
 function showSection(id){
-  if(isTransitioning) return;
-
   const prevSection = currentSection;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isInitial = (prevSection === id);
@@ -558,8 +610,7 @@ function showSection(id){
   if(nav) nav.classList.add('active');
 
   // Update teaching note
-  const tn = document.getElementById('teachingNote');
-  if(tn) tn.innerHTML = (teachingNotes[id] || '').replace(/\n/g, '<br>');
+  renderNote(id);
 
   // Update did you know
   didYouKnowIndex = (didYouKnowIndex + 1) % didYouKnow.length;
@@ -592,76 +643,18 @@ function showSection(id){
   // Close drawer on mobile
   closeDrawer();
 
-  // If same section, reduced motion, or initial load - just swap instantly
-  if(isInitial || reducedMotion){
-    document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
-    const sec = document.getElementById('sec-' + id);
-    if(sec) sec.classList.add('active');
-    currentSection = id;
-    window.scrollTo({top: 0, behavior: 'smooth'});
-    return;
-  }
-
-  // === BLOCKCHAIN TRANSITION ===
-  isTransitioning = true;
-
-  const oldSec = document.getElementById('sec-' + prevSection);
+  // Swap the lesson straight away. The chain animation plays over the top and
+  // never blocks input, so fast clicks and the Back button always land.
+  const motion = ['block-enter-forward', 'block-enter-backward'];
+  document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active', ...motion));
   const newSec = document.getElementById('sec-' + id);
+  if(newSec) newSec.classList.add('active');
+  currentSection = id;
+  window.scrollTo({top: 0, behavior: 'instant'});
+  if(isInitial || reducedMotion) return;
 
-  // Phase 1: Exit animation on current page
-  const exitClass = direction === 'forward' ? 'block-exit-forward' : 'block-exit-backward';
-  const enterClass = direction === 'forward' ? 'block-enter-forward' : 'block-enter-backward';
-
-  if(oldSec) oldSec.classList.add(exitClass);
-
-  // Phase 2: Show chain overlay after brief delay
-  setTimeout(()=>{
-    const { overlay, container, toBlock } = createChainOverlay(prevSection, id, direction);
-
-    // Animate nonce ticker
-    animateNonce(toBlock, 600);
-
-    // Slide chain in
-    requestAnimationFrame(()=>{
-      if(direction === 'forward'){
-        container.classList.add('slide-in');
-      } else {
-        container.className = 'chain-link-container reverse-start';
-        requestAnimationFrame(()=> container.classList.replace('reverse-start','reverse-in'));
-      }
-    });
-
-    // Spark at midpoint
-    setTimeout(()=> spawnChainSparks(overlay), 350);
-
-    // Phase 3: Slide chain through and swap content
-    setTimeout(()=>{
-      if(direction === 'forward'){
-        container.classList.replace('slide-in','slide-out');
-      } else {
-        container.classList.replace('reverse-in','reverse-out');
-      }
-
-      // Swap sections
-      document.querySelectorAll('.section-content').forEach(el => {
-        el.classList.remove('active', 'block-exit-forward', 'block-exit-backward', 'block-enter-forward', 'block-enter-backward');
-      });
-      if(newSec){
-        newSec.classList.add('active', enterClass);
-      }
-      currentSection = id;
-      window.scrollTo({top: 0});
-
-      // Cleanup
-      setTimeout(()=>{
-        overlay.remove();
-        if(newSec) newSec.classList.remove(enterClass);
-        isTransitioning = false;
-      }, 500);
-
-    }, 700);
-
-  }, 200);
+  if(newSec) newSec.classList.add(direction === 'forward' ? motion[0] : motion[1]);
+  playChainTransition(prevSection, id, direction);
 
   // Celebration effect for final section
   if(id === 'perspective'){
@@ -707,9 +700,13 @@ document.getElementById('main-content').addEventListener('click', function(e){
   // Demo send
   if(e.target.id === 'demoSendBtn') demoSend();
 
-  // Welcome "Begin Your Journey" button
-  if(e.target.id === 'welcomeBeginBtn') showSection('money');
-  if(e.target.id === 'welcomeSkepticBtn') showSection('caseagainst');
+  // Copy the mining embed snippet
+  if(e.target.id === 'embedCopyBtn'){
+    const box = document.getElementById('embedCode');
+    const done = function(ok){ e.target.textContent = ok ? 'Copied' : 'Select the code and copy it'; if(!ok) box.select(); setTimeout(function(){ e.target.textContent = 'Copy code'; }, 2500); };
+    if(navigator.clipboard) navigator.clipboard.writeText(box.value).then(function(){ done(true); }, function(){ done(false); });
+    else done(false);
+  }
 });
 
 // ═══════════════════════════════════════
@@ -974,7 +971,7 @@ document.getElementById('mob-next-btn').addEventListener('click', () => mobileNa
     swipeValid = true;
   }, {passive: true});
   content.addEventListener('touchend', function(e){
-    if(!swipeValid || isTransitioning) return;
+    if(!swipeValid) return;
     swipeValid = false;
     const dx = e.changedTouches[0].clientX - swipeX;
     const dy = e.changedTouches[0].clientY - swipeY;
@@ -1115,7 +1112,7 @@ function generateWallet(){
   words.forEach((w, i) => {
     const span = document.createElement('span');
     span.className = 'seed-word';
-    span.innerHTML = `<span style="color:var(--muted);font-size:12px;">${i+1}. </span>${w}`;
+    span.innerHTML = `<span style="color:var(--muted);font-size:13px;">${i+1}. </span>${w}`;
     seedEl.appendChild(span);
   });
   const chars = '023456789acdefghjklmnpqrstuvwxyz';
@@ -1171,7 +1168,7 @@ function demoSend(){
   }
   setTimeout(() => {
     const txid = Array.from({length:64}, () => '0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
-    result.innerHTML = `\u2705 Transaction broadcast!<br><span style="font-size:12px;opacity:.7;">TXID: ${txid.substring(0,32)}...</span><br><span style="font-size:12px;">Waiting for first confirmation (~10 min)</span>`;
+    result.innerHTML = `\u2705 Transaction broadcast!<br><span style="font-size:13px;opacity:.7;">TXID: ${txid.substring(0,32)}...</span><br><span style="font-size:13px;">Waiting for first confirmation (~10 min)</span>`;
   }, 1800);
 }
 
@@ -1309,7 +1306,7 @@ function quickCheckHTML(section){
   const opts = [{t: qc.ok, ok: true}].concat(qc.wrong.map(function(w){ return {t: w, ok: false}; }));
   opts.sort(function(){ return Math.random() - 0.5; });
   return '<div class="demo-step" id="quickCheck" data-why="' + qc.why.replace(/"/g, '&quot;') + '" style="margin-top:18px;border-color:rgba(167,139,250,0.45);">'
-    + '<div style="font-size:12px;font-weight:700;color:#a78bfa;font-family:Syne,sans-serif;letter-spacing:.1em;margin-bottom:8px;">🧠 QUICK CHECK</div>'
+    + '<div style="font-size:13px;font-weight:700;color:#a78bfa;font-family:Syne,sans-serif;letter-spacing:.1em;margin-bottom:8px;">🧠 QUICK CHECK</div>'
     + '<div style="font-size:14px;color:var(--text);font-weight:600;line-height:1.5;margin-bottom:12px;">' + qc.q + '</div>'
     + '<div style="display:grid;gap:8px;">'
     + opts.map(function(o){ return '<button class="qc-opt demo-btn demo-btn-ghost" data-ok="' + (o.ok ? '1' : '0') + '" style="font-size:13px;padding:12px 14px;text-align:left;justify-content:flex-start;line-height:1.45;">' + o.t + '</button>'; }).join('')
@@ -1322,7 +1319,7 @@ function getModalContent(section){
   const contents = {
     money: `
       <div class="text-lg font-bold mb-1 glow-text" style="font-family:'Syne',sans-serif;">\uD83D\uDC80 The Fiat Theft Simulator</div>
-      <p class="text-xs mb-4" style="color:var(--muted);">Watch how inflation destroys your savings \u2014 and how Bitcoin protects you.</p>
+      <p class="text-xs mb-4" style="color:var(--muted);">Watch how inflation destroys your savings - and how Bitcoin protects you.</p>
       <div class="space-y-4">
         <div class="glass p-4 rounded-xl">
           <div class="text-sm font-bold mb-3" style="color:#f87171;">\uD83D\uDCC9 Fiat Purchasing Power Erosion</div>
@@ -1355,11 +1352,11 @@ function getModalContent(section){
             </div>
             <div class="p-3 rounded-xl" style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);">
               <div style="color:var(--muted);">Real Value Then</div>
-              <div id="inflEnd" style="color:#f87171;font-family:'Space Mono',monospace;font-size:15px;font-weight:bold;">\u2014</div>
+              <div id="inflEnd" style="color:#f87171;font-family:'Space Mono',monospace;font-size:15px;font-weight:bold;">...</div>
             </div>
             <div class="p-3 rounded-xl" style="background:rgba(248,113,113,0.05);border:1px solid rgba(248,113,113,0.15);">
               <div style="color:var(--muted);">Stolen by Inflation</div>
-              <div id="inflStolen" style="color:#f87171;font-family:'Space Mono',monospace;font-size:15px;font-weight:bold;">\u2014</div>
+              <div id="inflStolen" style="color:#f87171;font-family:'Space Mono',monospace;font-size:15px;font-weight:bold;">...</div>
             </div>
           </div>
           <div id="inflBar" class="rounded-full overflow-hidden mb-2" style="height:14px;background:rgba(255,255,255,0.05);">
@@ -1371,7 +1368,7 @@ function getModalContent(section){
           </div>
         </div>
         <div class="glass p-4 rounded-xl">
-          <div class="text-sm font-bold mb-3" style="color:var(--orange);">\uD83D\uDCDC Timeline of Failed Monies \u2014 Click Each Era</div>
+          <div class="text-sm font-bold mb-3" style="color:var(--orange);">\uD83D\uDCDC Timeline of Failed Monies - Click Each Era</div>
           <div id="moneyTimeline" class="space-y-2"></div>
         </div>
         <div class="glass p-4 rounded-xl">
@@ -1389,7 +1386,7 @@ function getModalContent(section){
         <canvas id="netCanvas" style="width:100%;height:100%;"></canvas>
       </div>
       <button id="netDoubleSpendBtn" class="demo-btn demo-btn-red" style="margin-top:10px;">😈 Attempt a double-spend</button>
-      <div id="netLog" class="demo-hash" style="margin-top:10px;height:110px;overflow-y:auto;font-size:12px;color:var(--muted);line-height:1.6;" aria-live="polite" role="log">
+      <div id="netLog" class="demo-hash" style="margin-top:10px;height:110px;overflow-y:auto;font-size:13px;color:var(--muted);line-height:1.6;" aria-live="polite" role="log">
         <div>[ Network ready. Click a node to broadcast. ]</div>
       </div>`,
 
@@ -1432,16 +1429,16 @@ function getModalContent(section){
         <div class="demo-desc" style="margin-top:0;margin-bottom:14px;">A block is valid only when SHA-256(data + nonce) starts with enough zeros. There is no shortcut. The only way is to try nonce after nonce. That is proof of work.</div>
 
         <div style="margin-bottom:14px;">
-          <label class="demo-desc" style="margin:0 0 6px;display:block;font-size:12px;color:var(--muted);">Block data (transactions)</label>
+          <label class="demo-desc" style="margin:0 0 6px;display:block;font-size:13px;color:var(--muted);">Block data (transactions)</label>
           <input type="text" id="mineData" value="Alice pays Bob 0.5 BTC; Carol pays Dan 1.2 BTC" class="demo-input" aria-label="Block data"/>
         </div>
 
         <div style="margin-bottom:14px;">
-          <label class="demo-desc" style="margin:0 0 8px;display:block;font-size:12px;color:var(--muted);">Difficulty (leading zeros required)</label>
+          <label class="demo-desc" style="margin:0 0 8px;display:block;font-size:13px;color:var(--muted);">Difficulty (leading zeros required)</label>
           <div style="display:flex;gap:8px;" id="mineDiffBtns">
-            <div class="demo-diff-btn" data-d="3">000<br/><span style="font-size:12px;color:var(--muted);font-weight:400;">~4K tries</span></div>
-            <div class="demo-diff-btn active" data-d="4">0000<br/><span style="font-size:12px;color:var(--muted);font-weight:400;">~65K tries</span></div>
-            <div class="demo-diff-btn" data-d="5">00000<br/><span style="font-size:12px;color:var(--muted);font-weight:400;">~1M tries</span></div>
+            <div class="demo-diff-btn" data-d="3">000<br/><span style="font-size:13px;color:var(--muted);font-weight:400;">~4K tries</span></div>
+            <div class="demo-diff-btn active" data-d="4">0000<br/><span style="font-size:13px;color:var(--muted);font-weight:400;">~65K tries</span></div>
+            <div class="demo-diff-btn" data-d="5">00000<br/><span style="font-size:13px;color:var(--muted);font-weight:400;">~1M tries</span></div>
           </div>
           <input type="hidden" id="mineDiffSel" value="4"/>
         </div>
@@ -1488,10 +1485,10 @@ function getModalContent(section){
       <div class="demo-step active">
         <div class="demo-step-head"><div class="demo-num">1</div><div class="demo-step-label">Shock the network</div></div>
         <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr;margin-bottom:12px;">
-          <button id="diffBanBtn" class="demo-btn demo-btn-red" style="font-size:12px;padding:12px;">🚫 Mining ban<br/><span style="font-weight:400;font-size:12px;">hashrate -50%</span></button>
-          <button id="diffBoomBtn" class="demo-btn demo-btn-green" style="font-size:12px;padding:12px;">🚀 New ASICs ship<br/><span style="font-weight:400;font-size:12px;">hashrate +60%</span></button>
+          <button id="diffBanBtn" class="demo-btn demo-btn-red" style="font-size:13px;padding:12px;">🚫 Mining ban<br/><span style="font-weight:400;font-size:13px;">hashrate -50%</span></button>
+          <button id="diffBoomBtn" class="demo-btn demo-btn-green" style="font-size:13px;padding:12px;">🚀 New ASICs ship<br/><span style="font-weight:400;font-size:13px;">hashrate +60%</span></button>
         </div>
-        <label class="demo-desc" style="margin:0 0 6px;display:block;font-size:12px;">Or drag hashrate by hand</label>
+        <label class="demo-desc" style="margin:0 0 6px;display:block;font-size:13px;">Or drag hashrate by hand</label>
         <input type="range" id="minerSlider" min="10" max="300" value="100" class="w-full" style="accent-color:var(--orange);height:8px;" aria-label="Network hashrate percent"/>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
@@ -1502,7 +1499,7 @@ function getModalContent(section){
       <div class="demo-step" style="margin-top:12px;">
         <div class="demo-step-head"><div class="demo-num">2</div><div class="demo-step-label">Let the protocol respond</div></div>
         <button id="diffEpochBtn" class="demo-btn demo-btn-orange">⏩ Advance 2,016 blocks (one adjustment)</button>
-        <div id="diffLog" class="demo-hash" style="margin-top:10px;font-size:12px;max-height:150px;overflow-y:auto;color:var(--text2);line-height:1.7;">Shock the network above, then advance epochs and watch block time converge back to 10 minutes. Nobody votes. Nobody meets. The math just adjusts.</div>
+        <div id="diffLog" class="demo-hash" style="margin-top:10px;font-size:13px;max-height:150px;overflow-y:auto;color:var(--text2);line-height:1.7;">Shock the network above, then advance epochs and watch block time converge back to 10 minutes. Nobody votes. Nobody meets. The math just adjusts.</div>
       </div>`,
 
     transactions: `
@@ -1516,13 +1513,13 @@ function getModalContent(section){
         <div class="demo-step-head"><div class="demo-num">2</div><div class="demo-step-label">Set your outputs</div></div>
         <div class="demo-card" style="border-color:rgba(74,222,128,0.3);padding:14px;margin-bottom:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><div style="font-size:13px;font-weight:700;color:#4ade80;font-family:Syne,sans-serif;">To Carol</div><div style="font-size:12px;color:var(--muted);font-family:Space Mono,monospace;">bc1qcarol7x2f...</div></div>
+            <div><div style="font-size:13px;font-weight:700;color:#4ade80;font-family:Syne,sans-serif;">To Carol</div><div style="font-size:13px;color:var(--muted);font-family:Space Mono,monospace;">bc1qcarol7x2f...</div></div>
             <div style="font-size:18px;font-weight:700;color:#4ade80;font-family:Space Mono,monospace;">0.3000</div>
           </div>
         </div>
         <div class="demo-card" style="border-color:rgba(96,165,250,0.3);padding:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#60a5fa;font-family:Syne,sans-serif;">Change back to you</div><div style="font-size:12px;color:var(--muted);">You decide this. Anything left over is the fee.</div></div>
+            <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#60a5fa;font-family:Syne,sans-serif;">Change back to you</div><div style="font-size:13px;color:var(--muted);">You decide this. Anything left over is the fee.</div></div>
             <input type="number" id="txChange" value="0" step="0.0001" min="0" class="demo-input" style="width:150px;text-align:right;" aria-label="Change amount"/>
           </div>
         </div>
@@ -1545,7 +1542,7 @@ function getModalContent(section){
         <div class="demo-step-head"><div class="demo-num">2</div><div class="demo-step-label">Set your payment</div></div>
         <div style="display:flex;gap:10px;align-items:flex-end;">
           <div style="flex:1;">
-            <label for="utxoSend" style="font-size:12px;color:var(--muted);margin-bottom:6px;display:block;">Amount to send (BTC)</label>
+            <label for="utxoSend" style="font-size:13px;color:var(--muted);margin-bottom:6px;display:block;">Amount to send (BTC)</label>
             <input type="number" id="utxoSend" value="0.15" step="0.01" min="0.001" class="demo-input" aria-label="Amount to send"/>
           </div>
           <button id="spendUtxoBtn" class="demo-btn demo-btn-orange" style="width:auto;padding:12px 28px;white-space:nowrap;">Send →</button>
@@ -1575,14 +1572,14 @@ function getModalContent(section){
       <div class="demo-step active">
         <div class="demo-step-head"><div class="demo-num">1</div><div class="demo-step-label">Your seed phrase - edit it</div></div>
         <textarea id="seedInput" class="demo-input" rows="2" style="resize:none;line-height:1.9;" aria-label="Seed phrase"></textarea>
-        <button id="seedShuffleBtn" class="demo-btn demo-btn-ghost" style="margin-top:10px;font-size:12px;padding:10px;">🎲 Start over with a new random seed</button>
+        <button id="seedShuffleBtn" class="demo-btn demo-btn-ghost" style="margin-top:10px;font-size:13px;padding:10px;">🎲 Start over with a new random seed</button>
       </div>
       <div class="demo-step">
         <div class="demo-step-head"><div class="demo-num">2</div><div class="demo-step-label">What those words become</div></div>
         <div style="display:grid;gap:10px;">
-          <div><div style="font-size:12px;color:#f87171;font-weight:700;font-family:Syne,sans-serif;margin-bottom:4px;">PRIVATE KEY</div><div class="demo-hash" id="seedPriv" style="font-size:12px;"></div></div>
-          <div><div style="font-size:12px;color:#fbbf24;font-weight:700;font-family:Syne,sans-serif;margin-bottom:4px;">PUBLIC KEY</div><div class="demo-hash" id="seedPub" style="font-size:12px;"></div></div>
-          <div><div style="font-size:12px;color:#4ade80;font-weight:700;font-family:Syne,sans-serif;margin-bottom:4px;">ADDRESS</div><div class="demo-hash" id="seedAddr" style="font-size:13px;"></div></div>
+          <div><div style="font-size:13px;color:#f87171;font-weight:700;font-family:Syne,sans-serif;margin-bottom:4px;">PRIVATE KEY</div><div class="demo-hash" id="seedPriv" style="font-size:13px;"></div></div>
+          <div><div style="font-size:13px;color:#fbbf24;font-weight:700;font-family:Syne,sans-serif;margin-bottom:4px;">PUBLIC KEY</div><div class="demo-hash" id="seedPub" style="font-size:13px;"></div></div>
+          <div><div style="font-size:13px;color:#4ade80;font-weight:700;font-family:Syne,sans-serif;margin-bottom:4px;">ADDRESS</div><div class="demo-hash" id="seedAddr" style="font-size:13px;"></div></div>
         </div>
       </div>
       <div id="seedVerdict" class="demo-result" style="padding:16px;" aria-live="polite"></div>`,
@@ -1609,7 +1606,7 @@ function getModalContent(section){
       <div class="demo-step active">
         <div class="demo-step-head"><div class="demo-num">1</div><div class="demo-step-label">Forward: instant</div></div>
         <input type="text" id="pkSecret" class="demo-input" value="correct horse battery staple" aria-label="Secret to derive"/>
-        <div class="demo-chain-link">↓ <span style="font-size:12px;color:var(--muted);">private key → public key → address, all one-way</span></div>
+        <div class="demo-chain-link">↓ <span style="font-size:13px;color:var(--muted);">private key → public key → address, all one-way</span></div>
         <div class="demo-hash" id="pkForwardAddr" style="font-size:13px;border-color:rgba(74,222,128,0.35);"></div>
       </div>
       <div class="demo-step">
@@ -1617,7 +1614,7 @@ function getModalContent(section){
         <div class="demo-desc" style="margin:0 0 10px;">The address below was derived from a secret phrase. If you can type any secret that produces this exact address, the coins are yours. Go ahead.</div>
         <div class="demo-hash" id="pkTargetAddr" style="font-size:13px;border-color:rgba(248,113,113,0.45);color:#f87171;"></div>
         <input type="text" id="pkGuess" class="demo-input" placeholder="Type a guess..." style="margin-top:10px;" aria-label="Guess the secret"/>
-        <div id="pkGuessResult" class="demo-desc" style="min-height:48px;font-family:Space Mono,monospace;font-size:12px;" aria-live="polite"></div>
+        <div id="pkGuessResult" class="demo-desc" style="min-height:48px;font-family:Space Mono,monospace;font-size:13px;" aria-live="polite"></div>
       </div>`,
 
     signatures: `
@@ -1628,34 +1625,34 @@ function getModalContent(section){
         <div class="demo-step-head"><div class="demo-num">1</div><div class="demo-step-label">Your key pair (auto-generated)</div></div>
         <div style="display:grid;gap:10px;grid-template-columns:1fr 1fr;">
           <div class="demo-card" style="border-color:rgba(248,113,113,0.3);padding:14px;">
-            <div style="font-size:12px;font-weight:700;color:#f87171;font-family:'Syne',sans-serif;margin-bottom:6px;">🔴 Private Key</div>
-            <div id="sigPrivKey" style="color:#f87171;font-family:'Space Mono',monospace;word-break:break-all;font-size:12px;opacity:0.8;">generating...</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Never share this</div>
+            <div style="font-size:13px;font-weight:700;color:#f87171;font-family:'Syne',sans-serif;margin-bottom:6px;">🔴 Private Key</div>
+            <div id="sigPrivKey" style="color:#f87171;font-family:'Space Mono',monospace;word-break:break-all;font-size:13px;opacity:0.8;">generating...</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px;">Never share this</div>
           </div>
           <div class="demo-card" style="border-color:rgba(74,222,128,0.3);padding:14px;">
-            <div style="font-size:12px;font-weight:700;color:#4ade80;font-family:'Syne',sans-serif;margin-bottom:6px;">🟢 Public Key</div>
-            <div id="sigPubKey" style="color:#4ade80;font-family:'Space Mono',monospace;word-break:break-all;font-size:12px;opacity:0.8;">generating...</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">Share freely</div>
+            <div style="font-size:13px;font-weight:700;color:#4ade80;font-family:'Syne',sans-serif;margin-bottom:6px;">🟢 Public Key</div>
+            <div id="sigPubKey" style="color:#4ade80;font-family:'Space Mono',monospace;word-break:break-all;font-size:13px;opacity:0.8;">generating...</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:4px;">Share freely</div>
           </div>
         </div>
       </div>
 
       <div class="demo-step" id="sigStep2">
         <div class="demo-step-head"><div class="demo-num">2</div><div class="demo-step-label">Sign a message</div></div>
-        <label for="sigMessage" style="font-size:12px;color:var(--muted);margin-bottom:6px;display:block;">Transaction message</label>
+        <label for="sigMessage" style="font-size:13px;color:var(--muted);margin-bottom:6px;display:block;">Transaction message</label>
         <input type="text" id="sigMessage" value="Send 0.01 BTC to bc1q4x8..." class="demo-input" style="margin-bottom:12px;"/>
         <button id="signMsgBtn" class="demo-btn demo-btn-orange">✍️ Sign with Private Key</button>
       </div>
 
       <div id="sigOutput" class="demo-step hidden">
         <div style="font-size:14px;font-weight:700;color:var(--orange);font-family:'Syne',sans-serif;margin-bottom:8px;">📜 Digital Signature</div>
-        <div id="sigVal" class="demo-hash" style="font-size:12px;"></div>
+        <div id="sigVal" class="demo-hash" style="font-size:13px;"></div>
       </div>
 
       <div id="sigVerifyZone" class="hidden">
         <div class="demo-step" id="sigStep3">
           <div class="demo-step-head"><div class="demo-num">3</div><div class="demo-step-label">Now try to tamper</div></div>
-          <label for="sigVerifyMsg" style="font-size:12px;color:#fbbf24;margin-bottom:6px;display:block;">Change even one character in this message, then verify</label>
+          <label for="sigVerifyMsg" style="font-size:13px;color:#fbbf24;margin-bottom:6px;display:block;">Change even one character in this message, then verify</label>
           <input type="text" id="sigVerifyMsg" class="demo-input" style="border-color:rgba(251,191,36,0.4);margin-bottom:12px;"/>
           <div style="display:grid;gap:8px;grid-template-columns:1fr 1fr;">
             <button id="verifyBtn" class="demo-btn demo-btn-green" style="font-size:14px;padding:14px;">✅ Verify</button>
@@ -1742,13 +1739,13 @@ function getModalContent(section){
             </div>
             <div class="p-3 rounded-xl" style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);">
               <div style="color:var(--muted);">Future: 1 BTC buys</div>
-              <div id="goldFuture" style="color:var(--orange);font-family:'Space Mono',monospace;font-size:18px;font-weight:bold;">\u2014</div>
+              <div id="goldFuture" style="color:var(--orange);font-family:'Space Mono',monospace;font-size:18px;font-weight:bold;">...</div>
             </div>
           </div>
           <div id="goldBar" class="rounded-full overflow-hidden" style="height:10px;background:rgba(255,255,255,0.05);">
             <div id="goldBarFill" style="height:10px;background:linear-gradient(90deg,#fbbf24,#f59e0b);border-radius:9999px;width:15%;transition:width .5s;"></div>
           </div>
-          <div class="flex justify-between text-xs mt-1" style="color:var(--muted);"><span id="goldBarMin">18 oz</span><span id="goldBarMax">\u2014</span></div>
+          <div class="flex justify-between text-xs mt-1" style="color:var(--muted);"><span id="goldBarMin">18 oz</span><span id="goldBarMax">...</span></div>
         </div>
 
         <!-- Everyday prices in sats -->
@@ -1758,9 +1755,9 @@ function getModalContent(section){
             <label for="deflationRate" class="text-xs mb-1 block" style="color:var(--muted);">Productivity / deflation rate</label>
             <select id="deflationRate" class="w-full px-2 py-2 rounded-lg text-xs"
                     style="background:rgba(18,18,32,0.9);border:1px solid var(--glass-border);color:var(--text);outline:none;">
-              <option value="0.04">Mild (4%/yr \u2014 historical avg)</option>
-              <option value="0.08" selected>Moderate (8%/yr \u2014 tech acceleration)</option>
-              <option value="0.14">Aggressive (14%/yr \u2014 AI revolution)</option>
+              <option value="0.04">Mild (4%/yr - historical avg)</option>
+              <option value="0.08" selected>Moderate (8%/yr - tech acceleration)</option>
+              <option value="0.14">Aggressive (14%/yr - AI revolution)</option>
             </select>
           </div>
           <div id="futureGoods" class="space-y-2"></div>
@@ -1771,7 +1768,7 @@ function getModalContent(section){
 
         <!-- Jeff Booth quote -->
         <div class="text-xs p-3 rounded-xl" style="background:rgba(245,158,11,0.08);border:1px solid var(--glass-border);color:var(--text2);line-height:1.7;">
-          <strong style="color:var(--orange);">The Jeff Booth Thesis:</strong> Technology wants to make everything cheaper. Fiat money fights this with inflation, stealing the abundance technology is trying to give you. Bitcoin ends this war \u2014 it lets the natural deflation win, and savings grow in purchasing power forever.
+          <strong style="color:var(--orange);">The Jeff Booth Thesis:</strong> Technology wants to make everything cheaper. Fiat money fights this with inflation, stealing the abundance technology is trying to give you. Bitcoin ends this war - it lets the natural deflation win, and savings grow in purchasing power forever.
         </div>
       </div>`
     ,
@@ -1807,19 +1804,19 @@ function getModalContent(section){
             </div>
           </div>
           <div class="p-3 rounded-xl text-center" style="background:rgba(245,158,11,0.08);border:1px solid var(--glass-border);">
-            <div class="text-xs" style="color:var(--muted);">The hidden gap \u2014 stolen by methodology tricks</div>
+            <div class="text-xs" style="color:var(--muted);">The hidden gap - stolen by methodology tricks</div>
             <div id="cpiGap" style="color:var(--orange);font-family:'Space Mono',monospace;font-size:22px;font-weight:bold;">$0</div>
           </div>
         </div>
         <div class="glass p-4 rounded-xl">
-          <div class="text-sm font-bold mb-2" style="color:var(--orange);">\uD83C\uDFAD How They Hide It \u2014 Click Each Trick</div>
+          <div class="text-sm font-bold mb-2" style="color:var(--orange);">\uD83C\uDFAD How They Hide It - Click Each Trick</div>
           <div id="inflTricks" class="space-y-2"></div>
         </div>
       </div>`,
 
     deflation: `
       <div class="text-lg font-bold mb-1 glow-text" style="font-family:'Syne',sans-serif;">\u2696\uFE0F The Deflation vs Inflation Tug-of-War</div>
-      <p class="text-xs mb-4" style="color:var(--muted);">See how technology's natural deflation is hidden by fiat money printing \u2014 and how Bitcoin changes the equation.</p>
+      <p class="text-xs mb-4" style="color:var(--muted);">See how technology's natural deflation is hidden by fiat money printing - and how Bitcoin changes the equation.</p>
       <div class="space-y-4">
         <div class="glass p-4 rounded-xl">
           <div class="text-sm font-bold mb-3" style="color:var(--orange);">\u2699\uFE0F Adjust the Forces</div>
@@ -1830,7 +1827,7 @@ function getModalContent(section){
               <div class="flex justify-between text-xs mt-1" style="color:var(--muted);"><span>1%</span><span id="techDeflLabel" style="color:#4ade80;">5%</span><span>15%</span></div>
             </div>
             <div>
-              <label for="monetaryInflation" class="text-xs mb-1 block" style="color:#f87171;">\uD83C\uDFE6 Fiat Monetary Inflation <span style="color:var(--muted);font-size:12px;">(auto-adjusts \u2014 debt system must respond)</span></label>
+              <label for="monetaryInflation" class="text-xs mb-1 block" style="color:#f87171;">\uD83C\uDFE6 Fiat Monetary Inflation <span style="color:var(--muted);font-size:13px;">(auto-adjusts - debt system must respond)</span></label>
               <input type="range" id="monetaryInflation" min="1" max="20" value="7" class="w-full" style="accent-color:#f87171;"/>
               <div class="flex justify-between text-xs mt-1" style="color:var(--muted);"><span>1%</span><span id="monInflLabel" style="color:#f87171;">7%</span><span>20%</span></div>
             </div>
@@ -1865,11 +1862,11 @@ function getModalContent(section){
 
     digimoney: `
       <div class="text-lg font-bold mb-1 glow-text" style="font-family:'Syne',sans-serif;">\uD83D\uDCBB The Path to Bitcoin</div>
-      <p class="text-xs mb-4" style="color:var(--muted);">Click each project to see what it pioneered \u2014 and why it failed.</p>
+      <p class="text-xs mb-4" style="color:var(--muted);">Click each project to see what it pioneered - and why it failed.</p>
       <div id="digiTimeline" class="space-y-2"></div>
       <div class="mt-4 glass p-4 rounded-xl text-center">
         <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--orange);margin-bottom:6px;">\u20BF Bitcoin (2009)</div>
-        <div class="text-xs" style="color:var(--text2);line-height:1.7;max-width:500px;margin:0 auto;">Combined ALL the lessons: Proof of Work (HashCash), chained blocks (Bit Gold), peer-to-peer network, difficulty adjustment, and \u2014 crucially \u2014 <strong style="color:var(--orange);">no central point of failure</strong>. The first system that can't be shut down because there's no one to shut down.</div>
+        <div class="text-xs" style="color:var(--text2);line-height:1.7;max-width:500px;margin:0 auto;">Combined ALL the lessons: Proof of Work (HashCash), chained blocks (Bit Gold), peer-to-peer network, difficulty adjustment, and - crucially - <strong style="color:var(--orange);">no central point of failure</strong>. The first system that can't be shut down because there's no one to shut down.</div>
       </div>`,
 
     satoshi: `
@@ -1925,13 +1922,13 @@ function getModalContent(section){
       </div>
       <div class="glass p-4 rounded-xl text-center">
         <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--orange);margin-bottom:6px;">The Scorecard</div>
-        <div class="text-xs" style="color:var(--text2);line-height:1.7;max-width:500px;margin:0 auto;">Every other cryptocurrency has a founder, a foundation, a company, or a small group that controls it. Bitcoin has none. That's not a bug \u2014 it's the entire point.</div>
+        <div class="text-xs" style="color:var(--text2);line-height:1.7;max-width:500px;margin:0 auto;">Every other cryptocurrency has a founder, a foundation, a company, or a small group that controls it. Bitcoin has none. That's not a bug - it's the entire point.</div>
       </div>`
 ,
 
     pizza: `
       <div class="text-lg font-bold mb-1 glow-text" style="font-family:'Syne',sans-serif;">\uD83C\uDF55 The Divisibility Calculator</div>
-      <p class="text-xs mb-4" style="color:var(--muted);">See how Bitcoin can serve any price level \u2014 from a cup of coffee to a country's GDP.</p>
+      <p class="text-xs mb-4" style="color:var(--muted);">See how Bitcoin can serve any price level - from a cup of coffee to a country's GDP.</p>
       <div class="space-y-4">
         <div class="glass p-4 rounded-xl">
           <div class="text-sm font-bold mb-3" style="color:var(--orange);">\u20BF If Bitcoin were worth...</div>
@@ -1946,13 +1943,13 @@ function getModalContent(section){
           <div class="text-sm font-bold mb-2" style="color:var(--orange);">\uD83C\uDF0D Per-Person Supply</div>
           <div style="font-family:'Space Mono',monospace;font-size:28px;font-weight:700;color:var(--orange);">262,500 sats</div>
           <div class="text-xs mt-1" style="color:var(--muted);">If 21M BTC divided equally among 8 billion people</div>
-          <div class="text-xs mt-2" style="color:var(--text3);">At <span id="pizzaPerPersonUSD" style="color:var(--orange);">$2,625</span> per person's share \u2014 and each sat is worth <span id="pizzaPerSat" style="color:var(--orange);">$0.01</span></div>
+          <div class="text-xs mt-2" style="color:var(--text3);">At <span id="pizzaPerPersonUSD" style="color:var(--orange);">$2,625</span> per person's share - and each sat is worth <span id="pizzaPerSat" style="color:var(--orange);">$0.01</span></div>
         </div>
       </div>`,
 
     myths: `
       <div class="text-lg font-bold mb-1 glow-text" style="font-family:'Syne',sans-serif;">\uD83D\uDCA5 The Myth Buster</div>
-      <p class="text-xs mb-4" style="color:var(--muted);">For each myth, try the strongest attack \u2014 then see why it fails.</p>
+      <p class="text-xs mb-4" style="color:var(--muted);">For each myth, try the strongest attack - then see why it fails.</p>
       <div id="mythCards" class="space-y-3"></div>`,
 
     tulips: `
@@ -1965,10 +1962,10 @@ function getModalContent(section){
 
     fiatgraveyard: `
       <div class="text-lg font-bold mb-1 glow-text" style="font-family:'Syne',sans-serif;">\uD83D\uDC80 The Dollar Collapse Simulator</div>
-      <p class="text-xs mb-4" style="color:var(--muted);">What would the US government actually do as the dollar fails? Click each stage to see the playbook \u2014 the same one every collapsing government has used.</p>
+      <p class="text-xs mb-4" style="color:var(--muted);">What would the US government actually do as the dollar fails? Click each stage to see the playbook - the same one every collapsing government has used.</p>
       <div class="space-y-3">
         <div class="glass p-4 rounded-xl">
-          <div class="text-sm font-bold mb-3" style="color:#f87171;">\u26A0\uFE0F The Collapse Playbook \u2014 Click Each Stage</div>
+          <div class="text-sm font-bold mb-3" style="color:#f87171;">\u26A0\uFE0F The Collapse Playbook - Click Each Stage</div>
           <div id="collapseStages" class="space-y-2"></div>
         </div>
         <div class="glass p-4 rounded-xl">
@@ -1981,7 +1978,7 @@ function getModalContent(section){
         </div>
         <div class="glass p-4 rounded-xl text-center">
           <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--orange);margin-bottom:6px;">The One Asset That Survives Every Collapse</div>
-          <div class="text-xs" style="color:var(--text2);line-height:1.7;max-width:500px;margin:0 auto;">In every historical collapse, the people who held <strong style="color:var(--orange);">hard assets outside the system</strong> survived. Gold worked for millennia. Bitcoin works better \u2014 it can't be confiscated (if held properly), can't be frozen, crosses borders invisibly, and has a supply no government can inflate. It was literally designed for this scenario.</div>
+          <div class="text-xs" style="color:var(--text2);line-height:1.7;max-width:500px;margin:0 auto;">In every historical collapse, the people who held <strong style="color:var(--orange);">hard assets outside the system</strong> survived. Gold worked for millennia. Bitcoin works better - it can't be confiscated (if held properly), can't be frozen, crosses borders invisibly, and has a supply no government can inflate. It was literally designed for this scenario.</div>
         </div>
       </div>`,
 
@@ -2031,8 +2028,8 @@ modalInitFns.money = function(){
     {era:'~1200 BCE', name:'Salt', icon:'\uD83E\uDDC2', why:'Scarce, preserves food', fail:'Mining improved. Supply expanded.', color:'#cbd5e1'},
     {era:'~600 BCE', name:'Gold & Silver Coins', icon:'\uD83E\uDE99', why:'Rare, durable, divisible', fail:'Governments debased coins secretly.', color:'#fbbf24'},
     {era:'~1700 CE', name:'Gold-Backed Paper', icon:'\uD83D\uDCDC', why:'Portable receipt for gold', fail:'Banks printed more receipts than gold. Nixon ended convertibility in 1971.', color:'#f59e0b'},
-    {era:'1971\u2013Now', name:'Fiat Currency', icon:'\uD83D\uDCB5', why:'Government decree', fail:'Lost 97%+ purchasing power since 1913. Over 85% since 1971. Backed by nothing.', color:'#f87171'},
-    {era:'2009\u2013\u221E', name:'Bitcoin \u20BF', icon:'\u20BF', why:'Mathematically scarce, decentralized', fail:'Not failed. 21M cap. Running 24/7 for 17 years.', color:'#f59e0b', success:true}
+    {era:'1971-Now', name:'Fiat Currency', icon:'\uD83D\uDCB5', why:'Government decree', fail:'Lost 97%+ purchasing power since 1913. Over 85% since 1971. Backed by nothing.', color:'#f87171'},
+    {era:'2009-\u221E', name:'Bitcoin \u20BF', icon:'\u20BF', why:'Mathematically scarce, decentralized', fail:'Not failed. 21M cap. Running 24/7 for 17 years.', color:'#f59e0b', success:true}
   ];
   const el = document.getElementById('moneyTimeline');
   if(!el) return;
@@ -2043,7 +2040,7 @@ modalInitFns.money = function(){
     div.setAttribute('role', 'button');
     div.setAttribute('tabindex', '0');
     div.style.cssText = `border:1px solid ${t.color}44;background:${t.color}0a;transition:all .2s;`;
-    div.innerHTML = `<div class="flex items-center gap-2 mb-1"><span style="font-size:18px;">${t.icon}</span><span style="color:${t.color};font-size:12px;font-weight:700;font-family:'Space Mono',monospace;">${t.era}</span><span style="color:var(--text);font-size:12px;font-weight:600;">${t.name}</span>${t.success ? '<span style="font-size:12px;padding:2px 6px;background:rgba(245,158,11,0.2);border:1px solid #f59e0b;border-radius:4px;color:#f59e0b;">SOUND MONEY</span>' : ''}</div><div style="display:none;font-size:12px;color:var(--muted);line-height:1.5;" class="tl-detail"><span style="color:#4ade80;">\u2713 Why it worked: </span>${t.why}<br><span style="color:${t.success?'#f59e0b':'#f87171'};">${t.success?'\u20BF Status: ':'\u2717 Why it failed: '}</span>${t.fail}</div>`;
+    div.innerHTML = `<div class="flex items-center gap-2 mb-1"><span style="font-size:18px;">${t.icon}</span><span style="color:${t.color};font-size:13px;font-weight:700;font-family:'Space Mono',monospace;">${t.era}</span><span style="color:var(--text);font-size:13px;font-weight:600;">${t.name}</span>${t.success ? '<span style="font-size:13px;padding:2px 6px;background:rgba(245,158,11,0.2);border:1px solid #f59e0b;border-radius:4px;color:#f59e0b;">SOUND MONEY</span>' : ''}</div><div style="display:none;font-size:13px;color:var(--muted);line-height:1.5;" class="tl-detail"><span style="color:#4ade80;">\u2713 Why it worked: </span>${t.why}<br><span style="color:${t.success?'#f59e0b':'#f87171'};">${t.success?'\u20BF Status: ':'\u2717 Why it failed: '}</span>${t.fail}</div>`;
     const toggle = function(){
       const d = this.querySelector('.tl-detail');
       const vis = d.style.display === 'none';
@@ -2077,9 +2074,9 @@ function runCantillon(){
   const groups = [
     {who:'\uD83C\uDFE6 Megabanks', share:45, delay:'Immediately', outcome:'Buy assets before prices rise.', color:'#f87171'},
     {who:'\uD83C\uDFDB Government & Contractors', share:30, delay:'Within weeks', outcome:'Fund programs at today\'s prices.', color:'#f97316'},
-    {who:'\uD83C\uDFE2 Large Corporations', share:15, delay:'3\u20136 months', outcome:'Access cheap credit. Buy back stock.', color:'#fbbf24'},
-    {who:'\uD83D\uDC68\u200D\uD83D\uDCBC Small Business', share:7, delay:'6\u201318 months', outcome:'Credit available but rates rising.', color:'#a78bfa'},
-    {who:'\uD83D\uDC77 Workers & The Poor', share:3, delay:'2\u20134 years', outcome:'Wages rise last. Prices already up 20\u201340%.', color:'#60a5fa'}
+    {who:'\uD83C\uDFE2 Large Corporations', share:15, delay:'3-6 months', outcome:'Access cheap credit. Buy back stock.', color:'#fbbf24'},
+    {who:'\uD83D\uDC68\u200D\uD83D\uDCBC Small Business', share:7, delay:'6-18 months', outcome:'Credit available but rates rising.', color:'#a78bfa'},
+    {who:'\uD83D\uDC77 Workers & The Poor', share:3, delay:'2-4 years', outcome:'Wages rise last. Prices already up 20-40%.', color:'#60a5fa'}
   ];
   const el = document.getElementById('cantillonResult');
   if(!el) return;
@@ -2089,7 +2086,7 @@ function runCantillon(){
       const div = document.createElement('div');
       div.className = 'flex items-start gap-2 p-2 rounded-lg';
       div.style.cssText = `background:${g.color}12;border:1px solid ${g.color}44;opacity:0;transform:translateX(-10px);transition:all .4s;`;
-      div.innerHTML = `<div style="flex:1;"><div style="color:${g.color};font-size:12px;font-weight:700;">${g.who}</div><div style="color:var(--muted);font-size:12px;">~${g.share}% | Delay: ${g.delay}</div><div style="color:var(--text);font-size:12px;margin-top:2px;">${g.outcome}</div></div><div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:bold;color:${g.color};min-width:50px;text-align:right;">+${g.share}%</div>`;
+      div.innerHTML = `<div style="flex:1;"><div style="color:${g.color};font-size:13px;font-weight:700;">${g.who}</div><div style="color:var(--muted);font-size:13px;">~${g.share}% | Delay: ${g.delay}</div><div style="color:var(--text);font-size:13px;margin-top:2px;">${g.outcome}</div></div><div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:bold;color:${g.color};min-width:50px;text-align:right;">+${g.share}%</div>`;
       el.appendChild(div);
       requestAnimationFrame(() => { div.style.opacity='1'; div.style.transform='translateX(0)'; });
     }, i * 400);
@@ -2410,12 +2407,12 @@ function renderChain(){
     // Header with block number and badge
     const head = document.createElement('div');
     head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;';
-    head.innerHTML = '<div style="font-size:15px;font-weight:800;color:var(--orange);font-family:Syne,sans-serif;">Block #' + b.height + '</div><span class="cb-badge demo-badge" style="font-size:12px;"></span>';
+    head.innerHTML = '<div style="font-size:15px;font-weight:800;color:var(--orange);font-family:Syne,sans-serif;">Block #' + b.height + '</div><span class="cb-badge demo-badge" style="font-size:13px;"></span>';
     card.appendChild(head);
     // Editable data field
     const inputWrap = document.createElement('div');
     inputWrap.style.cssText = 'margin-bottom:12px;';
-    inputWrap.innerHTML = '<label style="font-size:12px;color:var(--muted);display:block;margin-bottom:4px;">Block data (edit to tamper)</label>';
+    inputWrap.innerHTML = '<label style="font-size:13px;color:var(--muted);display:block;margin-bottom:4px;">Block data (edit to tamper)</label>';
     const input = document.createElement('input');
     input.className = 'demo-input';
     input.value = b.data;
@@ -2426,9 +2423,9 @@ function renderChain(){
     const meta = document.createElement('div');
     meta.style.cssText = 'display:grid;gap:6px;';
     meta.innerHTML =
-      '<div style="display:flex;gap:8px;align-items:baseline;"><span style="font-size:12px;color:var(--muted);min-width:45px;">Nonce:</span><span class="cb-nonce" style="font-family:Space Mono,monospace;font-size:12px;color:var(--text2);"></span></div>' +
-      '<div style="display:flex;gap:8px;align-items:baseline;"><span style="font-size:12px;color:var(--muted);min-width:45px;">Prev:</span><span class="cb-prev" style="font-family:Space Mono,monospace;font-size:12px;word-break:break-all;"></span></div>' +
-      '<div style="display:flex;gap:8px;align-items:baseline;"><span style="font-size:12px;color:var(--muted);min-width:45px;">Hash:</span><span class="cb-hash" style="font-family:Space Mono,monospace;font-size:12px;word-break:break-all;"></span></div>';
+      '<div style="display:flex;gap:8px;align-items:baseline;"><span style="font-size:13px;color:var(--muted);min-width:45px;">Nonce:</span><span class="cb-nonce" style="font-family:Space Mono,monospace;font-size:13px;color:var(--text2);"></span></div>' +
+      '<div style="display:flex;gap:8px;align-items:baseline;"><span style="font-size:13px;color:var(--muted);min-width:45px;">Prev:</span><span class="cb-prev" style="font-family:Space Mono,monospace;font-size:13px;word-break:break-all;"></span></div>' +
+      '<div style="display:flex;gap:8px;align-items:baseline;"><span style="font-size:13px;color:var(--muted);min-width:45px;">Hash:</span><span class="cb-hash" style="font-family:Space Mono,monospace;font-size:13px;word-break:break-all;"></span></div>';
     card.appendChild(meta);
     // Re-mine button
     const remineBtn = document.createElement('button');
@@ -2539,7 +2536,7 @@ modalInitFns.blocks = function(){
     d.style.cssText = 'cursor:pointer;border-color:'+p.color+'33;transition:all .3s;';
     d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;">'
       + '<div style="font-size:14px;font-weight:700;color:'+p.color+';font-family:Syne,sans-serif;">'+p.name+'</div>'
-      + '<div style="font-family:Space Mono,monospace;font-size:12px;color:var(--muted);">'+p.val+'</div>'
+      + '<div style="font-family:Space Mono,monospace;font-size:13px;color:var(--muted);">'+p.val+'</div>'
       + '</div>'
       + '<div class="ba-desc" style="max-height:0;overflow:hidden;transition:max-height .3s;font-size:13px;color:var(--text2);line-height:1.6;"></div>';
     let open = false;
@@ -2663,7 +2660,7 @@ function updateTxMath(){
     + '<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">To Carol</span><span style="color:#4ade80;font-family:Space Mono,monospace;">-' + TX_GOAL.toFixed(4) + '</span></div>'
     + '<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Change to you</span><span style="color:#60a5fa;font-family:Space Mono,monospace;">-' + change.toFixed(4) + '</span></div>'
     + '<div style="display:flex;justify-content:space-between;border-top:1px solid var(--glass-border);padding-top:6px;margin-top:4px;"><span style="color:var(--muted);font-weight:700;">Miner fee (what is left)</span><span style="color:' + v.color + ';font-family:Space Mono,monospace;font-weight:700;">' + v.fee.toFixed(4) + '</span></div>'
-    + '<div style="color:' + v.color + ';font-size:12px;margin-top:4px;">' + v.msg + '</div>'
+    + '<div style="color:' + v.color + ';font-size:13px;margin-top:4px;">' + v.msg + '</div>'
     + '</div>';
 }
 modalInitFns.transactions = function(){
@@ -2736,7 +2733,7 @@ function updateSpendPlan(){
   const change = selectedTotal - sendAmt - fee;
   const enough = change >= 0;
   plan.innerHTML = '<div style="color:var(--orange);font-weight:700;font-family:Syne,sans-serif;font-size:14px;margin-bottom:8px;">Spending Plan</div>'
-    + selected.map(function(u){return '<div style="display:flex;gap:8px;align-items:center;"><span style="font-size:16px;">🪙</span><span style="color:var(--text);font-family:Space Mono,monospace;">'+u.amt.toFixed(4)+' BTC</span><span style="color:var(--muted);font-size:12px;">('+u.label+')</span></div>';}).join('')
+    + selected.map(function(u){return '<div style="display:flex;gap:8px;align-items:center;"><span style="font-size:16px;">🪙</span><span style="color:var(--text);font-family:Space Mono,monospace;">'+u.amt.toFixed(4)+' BTC</span><span style="color:var(--muted);font-size:13px;">('+u.label+')</span></div>';}).join('')
     + '<div style="border-top:1px solid var(--glass-border);margin:10px 0;padding-top:10px;display:grid;gap:4px;">'
     + '<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Input total:</span><span style="color:var(--orange);font-family:Space Mono,monospace;font-weight:700;">'+selectedTotal.toFixed(4)+' BTC</span></div>'
     + '<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Send:</span><span style="color:#4ade80;font-family:Space Mono,monospace;">'+sendAmt.toFixed(4)+' BTC</span></div>'
@@ -2814,7 +2811,7 @@ modalInitFns.locks = function(){
     d.style.cssText='cursor:pointer;text-align:center;transition:all .3s;';
     d.innerHTML='<div style="font-size:36px;margin-bottom:6px;">🔒</div>'
       +'<div style="font-size:16px;font-weight:700;color:var(--orange);font-family:Space Mono,monospace;">'+v.name+'</div>'
-      +'<div style="font-size:12px;color:var(--muted);margin-top:4px;">'+v.lockType+'</div>';
+      +'<div style="font-size:13px;color:var(--muted);margin-top:4px;">'+v.lockType+'</div>';
     d.addEventListener('click',function(){
       const r=document.getElementById('lockResult');r.classList.remove('hidden');
       if(selectedKey===null){
@@ -2940,7 +2937,7 @@ modalInitFns.publickeys = function(){
     }
     let msg = 'Attempt ' + pkAttempts.toLocaleString() + ': ' + derived.substring(0, 24) + '... <span style="color:#f87171;">no match</span>';
     if(pkAttempts >= 8){
-      msg += '<br/><span style="color:var(--text2);font-family:Inter,sans-serif;font-size:12px;">Keep going. At a billion guesses per second it takes about 10<sup>60</sup> years to search the space. The universe is 10<sup>10</sup> years old. This impossibility is what secures two trillion dollars.</span>';
+      msg += '<br/><span style="color:var(--text2);font-family:Inter,sans-serif;font-size:13px;">Keep going. At a billion guesses per second it takes about 10<sup>60</sup> years to search the space. The universe is 10<sup>10</sup> years old. This impossibility is what secures two trillion dollars.</span>';
     }
     result.innerHTML = msg;
   });
@@ -3031,9 +3028,9 @@ modalInitFns.caseagainst = function(){
     card.className = 'demo-step' + (i === 0 ? ' active' : '');
     card.innerHTML = '<div style="font-size:14px;font-weight:600;color:var(--text);line-height:1.6;margin-bottom:12px;">"' + cl.c + '"</div>'
       + '<div style="display:grid;gap:8px;grid-template-columns:1fr 1fr 1fr;">'
-      + '<button class="sk-opt demo-btn demo-btn-ghost" data-v="overstated" style="font-size:12px;padding:10px;">Overstated</button>'
-      + '<button class="sk-opt demo-btn demo-btn-ghost" data-v="fair" style="font-size:12px;padding:10px;">Fair</button>'
-      + '<button class="sk-opt demo-btn demo-btn-ghost" data-v="understated" style="font-size:12px;padding:10px;">Understated</button>'
+      + '<button class="sk-opt demo-btn demo-btn-ghost" data-v="overstated" style="font-size:13px;padding:10px;">Overstated</button>'
+      + '<button class="sk-opt demo-btn demo-btn-ghost" data-v="fair" style="font-size:13px;padding:10px;">Fair</button>'
+      + '<button class="sk-opt demo-btn demo-btn-ghost" data-v="understated" style="font-size:13px;padding:10px;">Understated</button>'
       + '</div>'
       + '<div class="sk-why demo-desc hidden" style="padding:12px;border-radius:10px;margin-top:10px;line-height:1.6;"></div>';
     card.querySelectorAll('.sk-opt').forEach(function(btn){
@@ -3072,7 +3069,7 @@ modalInitFns.consensus = function(){
     el.innerHTML='';
     parts.forEach(p=>{const d=document.createElement('div');d.style.cssText=`width:${(p.bytes/total*100).toFixed(1)}%;min-width:4px;height:24px;background:${p.color};display:inline-block;`;d.title=`${p.label}: ${p.bytes}B`;el.appendChild(d);});
     const lbl=document.createElement('div');lbl.className='flex flex-wrap gap-1 mt-2';
-    parts.forEach(p=>{const s=document.createElement('span');s.style.cssText='font-size:12px;color:var(--muted);display:flex;align-items:center;gap:3px;';s.innerHTML=`<span style="width:8px;height:8px;border-radius:2px;background:${p.color};display:inline-block;"></span>${p.label} (${p.bytes}B)`;lbl.appendChild(s);});
+    parts.forEach(p=>{const s=document.createElement('span');s.style.cssText='font-size:13px;color:var(--muted);display:flex;align-items:center;gap:3px;';s.innerHTML=`<span style="width:8px;height:8px;border-radius:2px;background:${p.color};display:inline-block;"></span>${p.label} (${p.bytes}B)`;lbl.appendChild(s);});
     el.appendChild(lbl);
   }
   renderParts(document.getElementById('legacyBlocks'),legacyParts,250);
@@ -3099,7 +3096,7 @@ modalInitFns.lore = function(){
   questions.forEach((q,i)=>{
     const div=document.createElement('div');
     div.style.cssText='padding:10px 14px;border-radius:10px;background:rgba(245,158,11,0.04);border:1px solid rgba(245,158,11,0.15);';
-    div.innerHTML=`<div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:6px;">${q.q}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${q.opts.map(o=>`<button class="lore-opt" data-qi="${i}" data-val="${o}" style="padding:6px 14px;border-radius:8px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:var(--text2);font-size:12px;font-family:'Space Mono',monospace;cursor:pointer;">${o}</button>`).join('')}</div>`;
+    div.innerHTML=`<div style="font-size:13px;font-weight:700;color:var(--orange);margin-bottom:6px;">${q.q}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${q.opts.map(o=>`<button class="lore-opt" data-qi="${i}" data-val="${o}" style="padding:6px 14px;border-radius:8px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:var(--text2);font-size:13px;font-family:'Space Mono',monospace;cursor:pointer;">${o}</button>`).join('')}</div>`;
     quiz.appendChild(div);
   });
   const answers={};
@@ -3170,10 +3167,10 @@ function runFutureSim(){
     const fmtToday = g.satsToday >= 1000000 ? (g.satsToday/1000000).toFixed(1)+'M' : g.satsToday >= 1000 ? (g.satsToday/1000).toFixed(0)+'k' : g.satsToday;
     const fmtFuture = futureSats >= 1000000 ? (futureSats/1000000).toFixed(1)+'M' : futureSats >= 1000 ? (futureSats/1000).toFixed(0)+'k' : futureSats;
     d.innerHTML = '<div style="font-size:20px;flex-shrink:0;">' + g.icon + '</div>' +
-      '<div style="flex:1;"><div style="font-size:12px;color:var(--text);">' + g.name + '</div>' +
-      '<div style="font-size:12px;color:var(--muted);">Today: <span style="color:var(--orange);font-family:Space Mono,monospace;">' + fmtToday + ' sats</span></div></div>' +
+      '<div style="flex:1;"><div style="font-size:13px;color:var(--text);">' + g.name + '</div>' +
+      '<div style="font-size:13px;color:var(--muted);">Today: <span style="color:var(--orange);font-family:Space Mono,monospace;">' + fmtToday + ' sats</span></div></div>' +
       '<div style="text-align:right;"><div style="font-family:Space Mono,monospace;font-size:13px;font-weight:bold;color:#4ade80;">' + fmtFuture + ' sats</div>' +
-      '<div style="font-size:12px;color:#4ade80;">\u2193 ' + pctDrop + '% cheaper</div></div>';
+      '<div style="font-size:13px;color:#4ade80;">\u2193 ' + pctDrop + '% cheaper</div></div>';
     el.appendChild(d);
   });
 
@@ -3212,7 +3209,7 @@ modalInitFns.inflation = function(){
     {name:'Hedonic Adjustment', icon:'\uD83D\uDCF1\u2728', desc:'Your $1,200 phone costs the same as last year, but the BLS says it\'s "cheaper" because the camera improved. Your wallet disagrees.'},
     {name:'Geometric Weighting', icon:'\uD83D\uDCC9\u2696\uFE0F', desc:'Items that rise in price automatically get less weight in the index. Rising costs literally shrink in the statistics.'},
     {name:'Owner\'s Equiv. Rent', icon:'\uD83C\uDFE0\uD83D\uDCA8', desc:'Instead of measuring actual home prices (which soared 100%+), CPI uses a fictional "rental equivalent" that barely moved.'},
-    {name:'Excluding Energy & Food', icon:'\u26FD\uD83C\uDF3D', desc:'"Core CPI" strips out the two things you spend the most on \u2014 food and energy \u2014 because they\'re "too volatile." Convenient.'}
+    {name:'Excluding Energy & Food', icon:'\u26FD\uD83C\uDF3D', desc:'"Core CPI" strips out the two things you spend the most on - food and energy - because they\'re "too volatile." Convenient.'}
   ];
   const el = document.getElementById('inflTricks');
   if(!el) return;
@@ -3223,7 +3220,7 @@ modalInitFns.inflation = function(){
     div.setAttribute('role','button');
     div.setAttribute('tabindex','0');
     div.style.cssText = 'border:1px solid var(--glass-border);transition:all .2s;';
-    div.innerHTML = '<div class="flex items-center gap-2 mb-1"><span style="font-size:16px;">' + t.icon + '</span><span style="color:var(--orange);font-size:12px;font-weight:700;">' + t.name + '</span></div><div style="display:none;font-size:12px;color:var(--muted);line-height:1.5;" class="trick-detail">' + t.desc + '</div>';
+    div.innerHTML = '<div class="flex items-center gap-2 mb-1"><span style="font-size:16px;">' + t.icon + '</span><span style="color:var(--orange);font-size:13px;font-weight:700;">' + t.name + '</span></div><div style="display:none;font-size:13px;color:var(--muted);line-height:1.5;" class="trick-detail">' + t.desc + '</div>';
     const toggle = function(){ const d = this.querySelector('.trick-detail'); const vis = d.style.display === 'none'; d.style.display = vis?'block':'none'; this.style.background = vis?'var(--orange-dim)':''; this.style.borderColor = vis?'var(--orange)':'var(--glass-border)'; };
     div.addEventListener('click', toggle);
     div.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle.call(this); }});
@@ -3258,11 +3255,11 @@ function runDeflSim(){
   if(forceEl){
     const forced = calcForcedInflation(techDefl);
     if(monInfl <= forced){
-      forceEl.innerHTML = '\u26a0\ufe0f <span style="color:#f87171;font-weight:600;">Debt system response:</span> At ' + techDefl + '% tech deflation, central banks <em>must</em> print at least ' + forced + '% to prevent the $300T debt pyramid from collapsing. They have no choice \u2014 deflation kills debt-based money.';
+      forceEl.innerHTML = '\u26a0\ufe0f <span style="color:#f87171;font-weight:600;">Debt system response:</span> At ' + techDefl + '% tech deflation, central banks <em>must</em> print at least ' + forced + '% to prevent the $300T debt pyramid from collapsing. They have no choice - deflation kills debt-based money.';
       forceEl.style.display = 'block';
       forceEl.style.borderColor = 'rgba(248,113,113,0.4)';
     } else {
-      forceEl.innerHTML = '\uD83D\uDD0D The system is printing ' + monInfl + '% \u2014 more than the ' + forced + '% minimum needed. The excess (' + (monInfl - forced) + '%) is pure hidden wealth transfer from savers to money printers.';
+      forceEl.innerHTML = '\uD83D\uDD0D The system is printing ' + monInfl + '% - more than the ' + forced + '% minimum needed. The excess (' + (monInfl - forced) + '%) is pure hidden wealth transfer from savers to money printers.';
       forceEl.style.display = 'block';
       forceEl.style.borderColor = 'rgba(245,158,11,0.3)';
     }
@@ -3270,7 +3267,7 @@ function runDeflSim(){
 
   const exp = document.getElementById('deflExplanation');
   if(cpi > 0) exp.innerHTML = '<span style="color:#f87171;">Money printing wins.</span> Technology reduced costs by ' + techDefl + '%, but ' + monInfl + '% money printing overwhelmed it. You experience ' + cpi + '% price increases. The ' + techDefl + '% productivity gain was stolen.';
-  else if(cpi === 0) exp.innerHTML = '<span style="color:var(--orange);">Perfect balance \u2014 on paper.</span> Prices appear stable, but technology created ' + techDefl + '% deflation that you should be enjoying as cheaper goods. Instead, money printing absorbed it entirely.';
+  else if(cpi === 0) exp.innerHTML = '<span style="color:var(--orange);">Perfect balance - on paper.</span> Prices appear stable, but technology created ' + techDefl + '% deflation that you should be enjoying as cheaper goods. Instead, money printing absorbed it entirely.';
   else exp.innerHTML = '<span style="color:#4ade80;">Technology wins!</span> Even with ' + monInfl + '% money printing, technology\u2019s ' + techDefl + '% deflation is strong enough to push prices down ' + Math.abs(cpi) + '%. This rarely happens under fiat.';
 
   // Winners/losers
@@ -3282,7 +3279,7 @@ function runDeflSim(){
     const d = document.createElement('div');
     d.className = 'flex items-center gap-3 p-2 rounded-lg';
     d.style.cssText = 'border:1px solid ' + g.color + '44;background:' + g.color + '0a;';
-    d.innerHTML = '<div style="flex:1;"><div style="color:' + g.color + ';font-size:12px;font-weight:bold;">' + g.who + '</div><div style="font-size:12px;color:var(--muted);">' + g.why + '</div></div><div style="font-family:Space Mono,monospace;font-size:12px;font-weight:bold;color:' + g.color + ';">' + g.verdict + '</div>';
+    d.innerHTML = '<div style="flex:1;"><div style="color:' + g.color + ';font-size:13px;font-weight:bold;">' + g.who + '</div><div style="font-size:13px;color:var(--muted);">' + g.why + '</div></div><div style="font-family:Space Mono,monospace;font-size:13px;font-weight:bold;color:' + g.color + ';">' + g.verdict + '</div>';
     wl.appendChild(d);
   });
 }
@@ -3354,9 +3351,9 @@ document.getElementById('main-content').addEventListener('click', function handl
 // ── Digital Money Timeline Modal ──
 modalInitFns.digimoney = function(){
   const projects = [
-    {year:'1989',name:'DigiCash (eCash)',icon:'\uD83D\uDCB3',pioneer:'David Chaum',innovation:'Blind signatures \u2014 anonymous digital payments',fatal:'Centralized company. DigiCash went bankrupt in 1998. System died.',lesson:'Digital money can\u2019t depend on a single company.',color:'#94a3b8'},
+    {year:'1989',name:'DigiCash (eCash)',icon:'\uD83D\uDCB3',pioneer:'David Chaum',innovation:'Blind signatures - anonymous digital payments',fatal:'Centralized company. DigiCash went bankrupt in 1998. System died.',lesson:'Digital money can\u2019t depend on a single company.',color:'#94a3b8'},
     {year:'1996',name:'e-gold',icon:'\uD83E\uDE99',pioneer:'Douglas Jackson',innovation:'Digital accounts backed by physical gold in vaults',fatal:'Centralized vault. US government shut it down in 2007.',lesson:'Even gold-backed money fails if there\u2019s a single throat to choke.',color:'#fbbf24'},
-    {year:'1997',name:'HashCash',icon:'\u26CF',pioneer:'Adam Back',innovation:'Proof of Work \u2014 requiring computational work to earn something',fatal:'Not a currency. Only anti-spam tool. No ledger, no money.',lesson:'Proof of Work is a powerful primitive, but needs a full system around it.',color:'#60a5fa'},
+    {year:'1997',name:'HashCash',icon:'\u26CF',pioneer:'Adam Back',innovation:'Proof of Work - requiring computational work to earn something',fatal:'Not a currency. Only anti-spam tool. No ledger, no money.',lesson:'Proof of Work is a powerful primitive, but needs a full system around it.',color:'#60a5fa'},
     {year:'1998',name:'b-money',icon:'\uD83D\uDCDD',pioneer:'Wei Dai',innovation:'Proposed decentralized ledger + proof of work for money creation',fatal:'Never built. Remained a theoretical proposal.',lesson:'Brilliant concept, but code beats theory. You have to ship it.',color:'#a78bfa'},
     {year:'1998',name:'Bit Gold',icon:'\u2728',pioneer:'Nick Szabo',innovation:'Chained proof-of-work puzzles creating digital scarcity',fatal:'Never implemented. Couldn\u2019t solve the double-spending problem without a trusted party.',lesson:'Bitcoin\u2019s closest ancestor. Needed one more breakthrough.',color:'#f59e0b'},
     {year:'2004',name:'RPOW',icon:'\uD83D\uDD17',pioneer:'Hal Finney',innovation:'First working proof-of-work currency. Reusable tokens.',fatal:'Central server. Single point of failure.',lesson:'Proof of work can create value, but the server problem remained unsolved.',color:'#4ade80'},
@@ -3371,7 +3368,7 @@ modalInitFns.digimoney = function(){
     div.setAttribute('role','button');
     div.setAttribute('tabindex','0');
     div.style.cssText = 'border:1px solid '+p.color+'44;background:'+p.color+'08;transition:all .2s;';
-    div.innerHTML = '<div class="flex items-center gap-2 mb-1"><span style="font-size:18px;">'+p.icon+'</span><span style="color:'+p.color+';font-size:12px;font-weight:700;font-family:Space Mono,monospace;">'+p.year+'</span><span style="color:var(--text);font-size:12px;font-weight:600;">'+p.name+'</span><span style="font-size:12px;color:var(--muted);">by '+p.pioneer+'</span></div><div style="display:none;font-size:12px;color:var(--muted);line-height:1.6;" class="digi-detail"><span style="color:#4ade80;">\u2713 Innovation: </span>'+p.innovation+'<br><span style="color:#f87171;">\u2717 Fatal flaw: </span>'+p.fatal+'<br><span style="color:var(--orange);">\uD83D\uDCA1 Lesson: </span>'+p.lesson+'</div>';
+    div.innerHTML = '<div class="flex items-center gap-2 mb-1"><span style="font-size:18px;">'+p.icon+'</span><span style="color:'+p.color+';font-size:13px;font-weight:700;font-family:Space Mono,monospace;">'+p.year+'</span><span style="color:var(--text);font-size:13px;font-weight:600;">'+p.name+'</span><span style="font-size:13px;color:var(--muted);">by '+p.pioneer+'</span></div><div style="display:none;font-size:13px;color:var(--muted);line-height:1.6;" class="digi-detail"><span style="color:#4ade80;">\u2713 Innovation: </span>'+p.innovation+'<br><span style="color:#f87171;">\u2717 Fatal flaw: </span>'+p.fatal+'<br><span style="color:var(--orange);">\uD83D\uDCA1 Lesson: </span>'+p.lesson+'</div>';
     const toggle = function(){ const d=this.querySelector('.digi-detail'); const vis=d.style.display==='none'; d.style.display=vis?'block':'none'; this.style.borderColor=vis?p.color:p.color+'44'; };
     div.addEventListener('click', toggle);
     div.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle.call(this); }});
@@ -3395,7 +3392,7 @@ modalInitFns.satoshi = function(){
   skills.forEach(s=>{
     const d=document.createElement('div');
     d.style.cssText='padding:12px 14px;border-radius:10px;background:rgba(245,158,11,0.04);border:1px solid rgba(245,158,11,0.15);cursor:pointer;';
-    d.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><div style="font-size:18px;">${s.icon}</div><div><div style="font-size:12px;font-weight:700;color:var(--orange);">${s.skill}</div><div class="skill-why" style="font-size:12px;color:var(--text3);line-height:1.5;margin-top:4px;display:none;">${s.why}</div></div></div>`;
+    d.innerHTML=`<div style="display:flex;align-items:center;gap:10px;"><div style="font-size:18px;">${s.icon}</div><div><div style="font-size:13px;font-weight:700;color:var(--orange);">${s.skill}</div><div class="skill-why" style="font-size:13px;color:var(--text3);line-height:1.5;margin-top:4px;display:none;">${s.why}</div></div></div>`;
     d.addEventListener('click',()=>{const w=d.querySelector('.skill-why');w.style.display=w.style.display==='none'?'block':'none';});
     el.appendChild(d);
   });
@@ -3449,7 +3446,7 @@ modalInitFns.whitepaper = function(){
       return;
     }
     const d = quizData[current];
-    container.innerHTML = `<div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:6px;">Question ${current+1}/${quizData.length} - Section: ${d.section}</div><div style="font-size:14px;font-weight:600;margin-bottom:14px;">${d.q}</div><div id="wpOpts" style="display:flex;flex-direction:column;gap:6px;"></div>`;
+    container.innerHTML = `<div style="font-family:'Space Mono',monospace;font-size:13px;color:var(--muted);margin-bottom:6px;">Question ${current+1}/${quizData.length} - Section: ${d.section}</div><div style="font-size:14px;font-weight:600;margin-bottom:14px;">${d.q}</div><div id="wpOpts" style="display:flex;flex-direction:column;gap:6px;"></div>`;
     const opts = document.getElementById('wpOpts');
     d.options.forEach((opt, i) => {
       const btn = document.createElement('button');
@@ -3488,75 +3485,75 @@ modalInitFns.whitepaper = function(){
 modalInitFns.altcoins = function(){
   const cryptos = [
     {name:'Ethereum',icon:'\u25C7',ticker:'ETH',
-     supply:'No hard cap \u2014 changed 5+ times',supplyBtc:'21M forever \u2014 never changed',
+     supply:'No hard cap - changed 5+ times',supplyBtc:'21M forever - never changed',
      founder:'Vitalik Buterin (known, active, influential)',founderBtc:'Satoshi Nakamoto (pseudonymous, disappeared 2011)',
      premine:'72M ETH pre-mined (~60% of initial supply)',premineBtc:'0 pre-mine. Satoshi mined alongside everyone else.',
      control:'Ethereum Foundation + core devs decide roadmap',controlBtc:'No foundation. Consensus of ~60,000 independent nodes.',
-     outages:'Rolled back entire blockchain (DAO hack, 2016)',outagesBtc:'Zero rollbacks. Zero downtime since Jan 3, 2009.',
-     consensus:'Proof of Stake \u2014 rich get richer',consensusBtc:'Proof of Work \u2014 real-world energy cost'},
+     outages:'Rolled back entire blockchain (DAO hack, 2016)',outagesBtc:'Two brief outages (2010, 2013). About 99.98% uptime.',
+     consensus:'Proof of Stake - rich get richer',consensusBtc:'Proof of Work - real-world energy cost'},
     {name:'Solana',icon:'\u25CE',ticker:'SOL',
-     supply:'No hard cap. ~4.6% annual inflation.',supplyBtc:'21M forever \u2014 never changed',
+     supply:'No hard cap. ~4.6% annual inflation.',supplyBtc:'21M forever - never changed',
      founder:'Anatoly Yakovenko (known, active)',founderBtc:'Satoshi Nakamoto (pseudonymous, disappeared)',
      premine:'~48% to insiders & VCs at deep discounts',premineBtc:'0 pre-mine. Fair launch.',
      control:'Solana Labs + Solana Foundation',controlBtc:'No company. No foundation. Pure decentralization.',
      outages:'7+ total network outages (chain literally stopped)',outagesBtc:'Zero outages in 17 years.',
-     consensus:'Proof of Stake + Proof of History',consensusBtc:'Proof of Work \u2014 battle-tested 17 years'},
+     consensus:'Proof of Stake + Proof of History',consensusBtc:'Proof of Work - battle-tested 17 years'},
     {name:'XRP (Ripple)',icon:'\u25C9',ticker:'XRP',
      supply:'100B pre-created. Company holds ~40B+',supplyBtc:'21M mined over 131 years via proof of work',
      founder:'Chris Larsen, Jed McCaleb, Arthur Britto',founderBtc:'Satoshi Nakamoto (unknown, gone)',
      premine:'100% pre-mined. All tokens created at genesis by company.',premineBtc:'0 pre-mine. Every coin earned through work.',
      control:'Ripple Labs (private company)',controlBtc:'No company. Open-source, community-governed.',
      outages:'Validators controlled by Ripple-approved list',outagesBtc:'Anyone can run a node. Permissionless.',
-     consensus:'Ripple Protocol \u2014 trusted validator list',consensusBtc:'Proof of Work \u2014 trustless, permissionless'},
+     consensus:'Ripple Protocol - trusted validator list',consensusBtc:'Proof of Work - trustless, permissionless'},
     {name:'BNB',icon:'\u25C6',ticker:'BNB',
      supply:'Fixed but controlled by Binance (quarterly burns)',supplyBtc:'21M forever. No one controls the schedule.',
      founder:'Changpeng Zhao (CZ) / Binance',founderBtc:'Satoshi Nakamoto (pseudonymous, disappeared)',
      premine:'100% created by Binance. 40% to team/founders.',premineBtc:'0 pre-mine. Fair launch.',
      control:'Binance (single company, single CEO)',controlBtc:'No company. ~60,000 independent node operators.',
      outages:'Chain halted multiple times by Binance decision',outagesBtc:'Never halted. Cannot be halted.',
-     consensus:'Proof of Staked Authority \u2014 21 validators chosen by Binance',consensusBtc:'Proof of Work \u2014 open to anyone'},
+     consensus:'Proof of Staked Authority - 21 validators chosen by Binance',consensusBtc:'Proof of Work - open to anyone'},
     {name:'Cardano',icon:'\u25CB',ticker:'ADA',
      supply:'45B cap, but controlled by 3 organizations',supplyBtc:'21M cap enforced by code, not organizations',
      founder:'Charles Hoskinson (Ethereum co-founder)',founderBtc:'Satoshi Nakamoto (pseudonymous, disappeared)',
      premine:'~16% to IOHK/Emurgo/Foundation insiders',premineBtc:'0 pre-mine. No insider allocation.',
      control:'IOHK, Emurgo, Cardano Foundation (3 entities)',controlBtc:'No entity. Decentralized consensus.',
      outages:'No major outages, but minimal real-world usage after 8+ years',outagesBtc:'Processes billions in value daily for 17 years.',
-     consensus:'Proof of Stake (Ouroboros)',consensusBtc:'Proof of Work \u2014 real energy, real security'},
+     consensus:'Proof of Stake (Ouroboros)',consensusBtc:'Proof of Work - real energy, real security'},
     {name:'Tether (USDT)',icon:'\u20AE',ticker:'USDT',
-     supply:'Unlimited \u2014 Tether Ltd mints at will',supplyBtc:'21M forever \u2014 never changed',
+     supply:'Unlimited - Tether Ltd mints at will',supplyBtc:'21M forever - never changed',
      founder:'Brock Pierce, Reeve Collins, Craig Sellars / iFinex',founderBtc:'Satoshi Nakamoto (pseudonymous, disappeared)',
      premine:'100% centrally issued. No mining, no distribution.',premineBtc:'0 pre-mine. Every coin earned through work.',
      control:'Tether Limited (single private company)',controlBtc:'No company. Open-source, community-governed.',
      outages:'Frozen $1.5B+ in user funds across hundreds of addresses',outagesBtc:'Zero funds frozen. No freeze capability exists.',
-     consensus:'None \u2014 centrally issued IOU, not a blockchain',consensusBtc:'Proof of Work \u2014 trustless, permissionless'},
+     consensus:'None - centrally issued IOU, not a blockchain',consensusBtc:'Proof of Work - trustless, permissionless'},
     {name:'USDC',icon:'\u25C9',ticker:'USDC',
-     supply:'Unlimited \u2014 Circle mints and burns at will',supplyBtc:'21M forever \u2014 never changed',
+     supply:'Unlimited - Circle mints and burns at will',supplyBtc:'21M forever - never changed',
      founder:'Jeremy Allaire / Circle (backed by Goldman Sachs)',founderBtc:'Satoshi Nakamoto (pseudonymous, disappeared)',
      premine:'100% centrally issued. Corporate stablecoin.',premineBtc:'0 pre-mine. Fair launch.',
      control:'Circle (single company). Can freeze any address.',controlBtc:'No company. No one can freeze funds.',
-     outages:'De-pegged to $0.87 during SVB collapse (2023). $3.3B stuck.',outagesBtc:'Zero outages. Zero de-pegs. 17 years uptime.',
-     consensus:'None \u2014 centralized ledger with blockchain wrappers',consensusBtc:'Proof of Work \u2014 real energy, real security'},
+     outages:'De-pegged to $0.87 during SVB collapse (2023). $3.3B stuck.',outagesBtc:'Last outage: 2013. Nothing to de-peg.',
+     consensus:'None - centralized ledger with blockchain wrappers',consensusBtc:'Proof of Work - real energy, real security'},
     {name:'Dogecoin',icon:'\u00D0',ticker:'DOGE',
      supply:'No cap. ~5B new DOGE minted per year, forever.',supplyBtc:'21M hard cap. Supply decreases every 4 years.',
      founder:'Billy Markus & Jackson Palmer (created as a joke)',founderBtc:'Satoshi Nakamoto (pseudonymous, disappeared)',
      premine:'No pre-mine, but infinite inflation by design.',premineBtc:'0 pre-mine. Disinflationary by design.',
      control:'No active development team. Price driven by Elon Musk tweets.',controlBtc:'Thousands of developers. Price driven by fundamentals.',
      outages:'No major outages, but no meaningful usage either.',outagesBtc:'Processes billions in value daily for 17 years.',
-     consensus:'Proof of Work (Scrypt) \u2014 merge-mined with Litecoin',consensusBtc:'Proof of Work (SHA-256) \u2014 most secure network on Earth'},
+     consensus:'Proof of Work (Scrypt) - merge-mined with Litecoin',consensusBtc:'Proof of Work (SHA-256) - most secure network on Earth'},
     {name:'TRON',icon:'\u25D3',ticker:'TRX',
-     supply:'~88B total. Controlled by Justin Sun.',supplyBtc:'21M forever \u2014 never changed',
+     supply:'~88B total. Controlled by Justin Sun.',supplyBtc:'21M forever - never changed',
      founder:'Justin Sun (SEC charged with fraud, 2023)',founderBtc:'Satoshi Nakamoto (pseudonymous, disappeared)',
      premine:'~34% to foundation & insiders at ICO.',premineBtc:'0 pre-mine. Fair launch.',
      control:'Justin Sun controls foundation, validators, and direction.',controlBtc:'No single person. Decentralized consensus.',
-     outages:'27 Super Representatives \u2014 most tied to Sun or allies.',outagesBtc:'~60,000 independent nodes worldwide.',
-     consensus:'Delegated Proof of Stake \u2014 27 block producers',consensusBtc:'Proof of Work \u2014 open to anyone'},
+     outages:'27 Super Representatives - most tied to Sun or allies.',outagesBtc:'~60,000 independent nodes worldwide.',
+     consensus:'Delegated Proof of Stake - 27 block producers',consensusBtc:'Proof of Work - open to anyone'},
     {name:'Litecoin',icon:'\u0141',ticker:'LTC',
-     supply:'84M cap (Bitcoin copy with 4x supply)',supplyBtc:'21M cap \u2014 the original.',
+     supply:'84M cap (Bitcoin copy with 4x supply)',supplyBtc:'21M cap - the original.',
      founder:'Charlie Lee (sold all LTC at 2017 peak)',founderBtc:'Satoshi Nakamoto (never sold, disappeared)',
      premine:'No pre-mine (fair launch).',premineBtc:'0 pre-mine. Fair launch.',
      control:'Litecoin Foundation, but largely abandoned by founder.',controlBtc:'No foundation. Active global community.',
      outages:'No major outages, but declining relevance & hashrate.',outagesBtc:'Growing hashrate. All-time highs year after year.',
-     consensus:'Proof of Work (Scrypt)',consensusBtc:'Proof of Work (SHA-256) \u2014 most secure network on Earth'}
+     consensus:'Proof of Work (Scrypt)',consensusBtc:'Proof of Work (SHA-256) - most secure network on Earth'}
   ];
   const btnsEl = document.getElementById('altcoinBtns');
   const compareEl = document.getElementById('altcoinCompare');
@@ -3566,7 +3563,7 @@ modalInitFns.altcoins = function(){
   cryptos.forEach(cr => {
     const btn = document.createElement('button');
     btn.className = 'seed-word cursor-pointer';
-    btn.style.cssText = 'padding:8px 14px;font-size:12px;border-color:rgba(248,113,113,0.3);color:#f87171;transition:all .2s;';
+    btn.style.cssText = 'padding:8px 14px;font-size:13px;border-color:rgba(248,113,113,0.3);color:#f87171;transition:all .2s;';
     btn.textContent = cr.icon + ' ' + cr.name;
     btn.addEventListener('click', function(){
       compareEl.classList.remove('hidden');
@@ -3585,7 +3582,7 @@ modalInitFns.altcoins = function(){
         const row = document.createElement('div');
         row.className = 'p-3 rounded-xl';
         row.style.cssText = 'background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);';
-        row.innerHTML = '<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">'+f.label+'</div><div class="grid grid-cols-2 gap-3 text-xs"><div style="color:#4ade80;">\u2705 '+f.btc+'</div><div style="color:#f87171;">\u274C '+f.alt+'</div></div>';
+        row.innerHTML = '<div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;">'+f.label+'</div><div class="grid grid-cols-2 gap-3 text-xs"><div style="color:#4ade80;">\u2705 '+f.btc+'</div><div style="color:#f87171;">\u274C '+f.alt+'</div></div>';
         rowsEl.appendChild(row);
       });
       btnsEl.querySelectorAll('button').forEach(b => b.style.opacity = '0.4');
@@ -3618,7 +3615,7 @@ function runPizzaSim(){
     const d = document.createElement('div');
     d.className = 'flex items-center justify-between p-2 rounded-lg';
     d.style.cssText = 'border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);';
-    d.innerHTML = '<div style="font-size:13px;color:var(--text);">' + g.name + ' <span style="color:var(--muted);font-size:12px;">($' + g.usd.toLocaleString() + ')</span></div><div style="font-family:Space Mono,monospace;font-size:13px;font-weight:bold;color:var(--orange);">' + fmt + ' sats</div>';
+    d.innerHTML = '<div style="font-size:13px;color:var(--text);">' + g.name + ' <span style="color:var(--muted);font-size:13px;">($' + g.usd.toLocaleString() + ')</span></div><div style="font-family:Space Mono,monospace;font-size:13px;font-weight:bold;color:var(--orange);">' + fmt + ' sats</div>';
     el.appendChild(d);
   });
 }
@@ -3642,7 +3639,7 @@ modalInitFns.tulips = function(){
     {text:'The underlying asset physically rotted within weeks.',answer:'tulip'},
     {text:'Adopted as legal tender by a sovereign nation.',answer:'bitcoin'},
     {text:'Trading was limited to a handful of Dutch cities.',answer:'tulip'},
-    {text:'Runs 24/7 on a decentralized global network with 99.99% uptime.',answer:'bitcoin'}
+    {text:'Runs 24/7 on a decentralized global network with 99.98% uptime.',answer:'bitcoin'}
   ];
   const container = document.getElementById('tulipQuiz');
   if(!container) return;
@@ -3653,7 +3650,7 @@ modalInitFns.tulips = function(){
       return;
     }
     const f = facts[idx];
-    container.innerHTML = `<div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:6px;">${idx+1}/${facts.length}</div><div style="font-size:14px;font-weight:600;margin-bottom:14px;line-height:1.6;">"${f.text}"</div><div style="display:flex;gap:10px;justify-content:center;"><button id="tulipBtn" style="padding:12px 24px;border-radius:8px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);color:#f87171;font-size:13px;cursor:pointer;font-weight:600;">\uD83C\uDF37 Tulip</button><button id="btcBtn" style="padding:12px 24px;border-radius:8px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:var(--orange);font-size:13px;cursor:pointer;font-weight:600;">\u20BF Bitcoin</button></div>`;
+    container.innerHTML = `<div style="font-family:'Space Mono',monospace;font-size:13px;color:var(--muted);margin-bottom:6px;">${idx+1}/${facts.length}</div><div style="font-size:14px;font-weight:600;margin-bottom:14px;line-height:1.6;">"${f.text}"</div><div style="display:flex;gap:10px;justify-content:center;"><button id="tulipBtn" style="padding:12px 24px;border-radius:8px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.2);color:#f87171;font-size:13px;cursor:pointer;font-weight:600;">\uD83C\uDF37 Tulip</button><button id="btcBtn" style="padding:12px 24px;border-radius:8px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);color:var(--orange);font-size:13px;cursor:pointer;font-weight:600;">\u20BF Bitcoin</button></div>`;
     const handle = (choice) => {
       const correct = choice === f.answer;
       if(correct) score++;
@@ -3674,12 +3671,12 @@ modalInitFns.tulips = function(){
 
 modalInitFns.myths = function(){
   const myths = [
-    {myth:'No intrinsic value',attack:'It\'s just code! You can\'t hold it!',counter:'Nothing has intrinsic value \u2014 value is always subjective. A dollar bill is cotton with ink. Gold is a shiny metal. Value comes from useful properties + network agreement. Bitcoin has: provable scarcity, portability, divisibility, censorship resistance, and the largest computing network on Earth securing it.',verdict:'Bitcoin has more verifiable monetary properties than any asset in history.'},
-    {myth:'Only for criminals',attack:'Drug dealers and ransomware!',counter:'Less than 0.5% of crypto volume is illicit (Chainalysis 2024). Cash is used in far more crime \u2014 and is truly untraceable. Bitcoin is a public ledger. Every transaction is recorded forever. Law enforcement loves blockchain forensics.',verdict:'Bitcoin is the worst possible tool for crime and the best possible tool for transparency.'},
-    {myth:'Wastes energy',attack:'It uses as much electricity as a country!',counter:'Bitcoin uses ~150 TWh/year. The traditional financial system uses an estimated ~260 TWh/year \u2014 2-3x more when you count 80,000+ bank branches, millions of ATMs, armored truck fleets, and massive data centers. Over 50% of Bitcoin mining uses sustainable energy. Much mining captures stranded/wasted energy (methane flaring, hydro overflow). And that\'s before counting the military energy needed to enforce fiat reserve currency status.',verdict:'Bitcoin secures a $2T network with less energy than the system it replaces \u2014 and no employees.'},
-    {myth:'Too volatile',attack:'It dropped 80% in 2022!',counter:'Zoom out. Every 4-year cycle low > previous cycle high. $0 \u2192 $100K in 16 years. Volatility decreases over time as market cap grows. The dollar lost 97% since 1913 \u2014 that\'s not "stable," it\'s a slow crash in one direction.',verdict:'Bitcoin\'s volatility is the price of the fastest monetary adoption in history. It\'s temporary.'},
-    {myth:'Government will ban it',attack:'They\'ll just make it illegal!',counter:'China banned it twice \u2014 hash rate recovered in weeks. India reversed its ban. Nigeria\'s ban increased P2P adoption. The US approved spot Bitcoin ETFs. You can\'t ban math. Bitcoin is a protocol, like email.',verdict:'Governments that tried to ban the internet failed. Banning Bitcoin is harder.'},
-    {myth:'No yield',attack:'It just sits there! At least bonds pay interest!',counter:'Show me yield and I\'ll show you risk. Every yield is someone else\'s promise to repay \u2014 with money they may need to print. Bond yield? Gov\'t inflates it away. Bank savings? They lend 90% of your deposit. FTX "yield"? Fraud. Bitcoin has zero counterparty risk. No one can default on it, dilute it, or freeze it. Its ~55% CAGR over 10 years comes from adoption, not from someone else\'s liability.',verdict:'The absence of yield IS the feature. It means no one else has to keep a promise for your money to hold value.'}
+    {myth:'No intrinsic value',attack:'It\'s just code! You can\'t hold it!',counter:'Nothing has intrinsic value - value is always subjective. A dollar bill is cotton with ink. Gold is a shiny metal. Value comes from useful properties + network agreement. Bitcoin has: provable scarcity, portability, divisibility, censorship resistance, and the largest computing network on Earth securing it.',verdict:'Bitcoin has more verifiable monetary properties than any asset in history.'},
+    {myth:'Only for criminals',attack:'Drug dealers and ransomware!',counter:'Less than 0.5% of crypto volume is illicit (Chainalysis 2024). Cash is used in far more crime - and is truly untraceable. Bitcoin is a public ledger. Every transaction is recorded forever. Law enforcement loves blockchain forensics.',verdict:'Bitcoin is the worst possible tool for crime and the best possible tool for transparency.'},
+    {myth:'Wastes energy',attack:'It uses as much electricity as a country!',counter:'Bitcoin uses ~150 TWh/year. The traditional financial system uses an estimated ~260 TWh/year - 2-3x more when you count 80,000+ bank branches, millions of ATMs, armored truck fleets, and massive data centers. Over 50% of Bitcoin mining uses sustainable energy. Much mining captures stranded/wasted energy (methane flaring, hydro overflow). And that\'s before counting the military energy needed to enforce fiat reserve currency status.',verdict:'Bitcoin secures a $2T network with less energy than the system it replaces - and no employees.'},
+    {myth:'Too volatile',attack:'It dropped 80% in 2022!',counter:'Zoom out. It has fallen more than 75% four times and set a new high after each one. $0 \u2192 $100K in 16 years. Volatility decreases over time as market cap grows. The dollar lost 97% since 1913 - that\'s not "stable," it\'s a slow crash in one direction.',verdict:'Bitcoin\'s volatility is the price of the fastest monetary adoption in history. It\'s temporary.'},
+    {myth:'Government will ban it',attack:'They\'ll just make it illegal!',counter:'China banned it twice - hash rate recovered in weeks. India reversed its ban. Nigeria\'s ban increased P2P adoption. The US approved spot Bitcoin ETFs. You can\'t ban math. Bitcoin is a protocol, like email.',verdict:'Governments that tried to ban the internet failed. Banning Bitcoin is harder.'},
+    {myth:'No yield',attack:'It just sits there! At least bonds pay interest!',counter:'Show me yield and I\'ll show you risk. Every yield is someone else\'s promise to repay - with money they may need to print. Bond yield? Gov\'t inflates it away. Bank savings? They lend 90% of your deposit. FTX "yield"? Fraud. Bitcoin has zero counterparty risk. No one can default on it, dilute it, or freeze it. Its ~55% CAGR over 10 years comes from adoption, not from someone else\'s liability.',verdict:'The absence of yield IS the feature. It means no one else has to keep a promise for your money to hold value.'}
   ];
   const el = document.getElementById('mythCards');
   if(!el) return;
@@ -3687,7 +3684,7 @@ modalInitFns.myths = function(){
   myths.forEach((m, i) => {
     const div = document.createElement('div');
     div.className = 'glass p-4 rounded-xl';
-    div.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="background:rgba(248,113,113,0.15);color:#f87171;font-size:12px;font-weight:700;padding:3px 8px;border-radius:4px;">MYTH #'+(i+1)+'</span><span style="font-weight:700;font-size:13px;color:var(--text);">"'+m.myth+'"</span></div><div style="display:flex;gap:8px;margin-bottom:8px;"><div style="flex:1;padding:8px;border-radius:8px;background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.2);font-size:12px;color:#f87171;"><strong>\uD83D\uDDE3 Attack:</strong> '+m.attack+'</div></div><button class="btn-orange text-xs py-2 px-4 w-full myth-reveal-btn" style="font-size:12px;">Debunk This Myth \u2192</button><div class="myth-reveal hidden mt-3"><div style="padding:10px;border-radius:8px;background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.2);font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:8px;"><strong style="color:#4ade80;">\u2705 Reality:</strong> '+m.counter+'</div><div style="padding:8px;border-radius:8px;background:rgba(245,158,11,0.08);border:1px solid var(--glass-border);font-size:12px;color:var(--orange);font-weight:600;text-align:center;">'+m.verdict+'</div></div>';
+    div.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="background:rgba(248,113,113,0.15);color:#f87171;font-size:13px;font-weight:700;padding:3px 8px;border-radius:4px;">MYTH #'+(i+1)+'</span><span style="font-weight:700;font-size:13px;color:var(--text);">"'+m.myth+'"</span></div><div style="display:flex;gap:8px;margin-bottom:8px;"><div style="flex:1;padding:8px;border-radius:8px;background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.2);font-size:13px;color:#f87171;"><strong>\uD83D\uDDE3 Attack:</strong> '+m.attack+'</div></div><button class="btn-orange text-xs py-2 px-4 w-full myth-reveal-btn" style="font-size:13px;">Debunk This Myth \u2192</button><div class="myth-reveal hidden mt-3"><div style="padding:10px;border-radius:8px;background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.2);font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:8px;"><strong style="color:#4ade80;">\u2705 Reality:</strong> '+m.counter+'</div><div style="padding:8px;border-radius:8px;background:rgba(245,158,11,0.08);border:1px solid var(--glass-border);font-size:13px;color:var(--orange);font-weight:600;text-align:center;">'+m.verdict+'</div></div>';
     const btn = div.querySelector('.myth-reveal-btn');
     const reveal = div.querySelector('.myth-reveal');
     btn.addEventListener('click', function(){ reveal.classList.toggle('hidden'); this.textContent = reveal.classList.contains('hidden') ? 'Debunk This Myth \u2192' : 'Hide \u2191'; });
@@ -3729,7 +3726,7 @@ modalInitFns.fiatgraveyard = function(){
     d.className = 'p-3 rounded-xl cursor-pointer';
     d.setAttribute('role','button');d.setAttribute('tabindex','0');
     d.style.cssText = 'border:1px solid rgba(248,113,113,'+(0.15+i*0.05)+');background:rgba(248,113,113,'+(0.02+i*0.015)+');transition:all .2s;';
-    d.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="font-size:16px;">'+s.icon+'</span><span style="color:#f87171;font-size:12px;font-weight:700;">'+s.stage+'</span></div><div style="display:none;font-size:12px;color:var(--muted);line-height:1.6;" class="stage-detail"><div style="margin-bottom:6px;"><strong style="color:var(--text);">What they do:</strong> '+s.action+'</div><div style="margin-bottom:6px;"><strong style="color:#f87171;">What happens:</strong> '+s.consequence+'</div><div><strong style="color:var(--orange);">Historical precedent:</strong> '+s.historical+'</div></div>';
+    d.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><span style="font-size:16px;">'+s.icon+'</span><span style="color:#f87171;font-size:13px;font-weight:700;">'+s.stage+'</span></div><div style="display:none;font-size:13px;color:var(--muted);line-height:1.6;" class="stage-detail"><div style="margin-bottom:6px;"><strong style="color:var(--text);">What they do:</strong> '+s.action+'</div><div style="margin-bottom:6px;"><strong style="color:#f87171;">What happens:</strong> '+s.consequence+'</div><div><strong style="color:var(--orange);">Historical precedent:</strong> '+s.historical+'</div></div>';
     const toggle = function(){ const det=this.querySelector('.stage-detail'); const vis=det.style.display==='none'; det.style.display=vis?'block':'none'; };
     d.addEventListener('click',toggle);
     d.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle.call(this);}});
@@ -3744,7 +3741,7 @@ modalInitFns.fiatgraveyard = function(){
     {name:'Gold',icon:'\uD83E\uDE99',fiat:'Historically strong but confiscatable (FDR 1933). Heavy, hard to verify, hard to divide, hard to transport across borders.',btc:'Same scarcity thesis but digital: weightless, verifiable, divisible to 8 decimals, borderless.',color:'#f59e0b'}
   ];
   const aEl = document.getElementById('collapseAssets');
-  if(aEl){ aEl.innerHTML=''; assets.forEach(a=>{ const d=document.createElement('div'); d.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--glass-border);'; d.innerHTML='<div style="padding:8px;border-radius:8px;background:rgba(248,113,113,0.05);"><div style="font-size:12px;font-weight:700;color:'+a.color+';">'+a.icon+' '+a.name+' (Fiat Collapse)</div><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">'+a.fiat+'</div></div><div style="padding:8px;border-radius:8px;background:rgba(245,158,11,0.05);"><div style="font-size:12px;font-weight:700;color:var(--orange);">\u20BF Same Asset in Bitcoin</div><div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">'+a.btc+'</div></div>'; aEl.appendChild(d); }); }
+  if(aEl){ aEl.innerHTML=''; assets.forEach(a=>{ const d=document.createElement('div'); d.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--glass-border);'; d.innerHTML='<div style="padding:8px;border-radius:8px;background:rgba(248,113,113,0.05);"><div style="font-size:13px;font-weight:700;color:'+a.color+';">'+a.icon+' '+a.name+' (Fiat Collapse)</div><div style="font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5;">'+a.fiat+'</div></div><div style="padding:8px;border-radius:8px;background:rgba(245,158,11,0.05);"><div style="font-size:13px;font-weight:700;color:var(--orange);">\u20BF Same Asset in Bitcoin</div><div style="font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5;">'+a.btc+'</div></div>'; aEl.appendChild(d); }); }
 
   // Historical comparisons
   const comps = [
@@ -3753,7 +3750,7 @@ modalInitFns.fiatgraveyard = function(){
     {name:'Venezuela',year:'2018',whatHappened:'Oil revenue collapsed. Printed to fill gap. 1,000,000%+ inflation. Citizens fled or turned to Bitcoin/USD.',usdParallel:'If US loses reserve currency status (petrodollar weakening, BRICS alternatives), the same dynamic applies.'}
   ];
   const cEl = document.getElementById('collapseCompare');
-  if(cEl){ cEl.innerHTML=''; comps.forEach(co=>{ const d=document.createElement('div'); d.className='p-3 rounded-xl'; d.style.cssText='border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);'; d.innerHTML='<div style="font-size:12px;font-weight:700;color:#f87171;margin-bottom:4px;">'+co.name+' ('+co.year+')</div><div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:6px;">'+co.whatHappened+'</div><div style="font-size:12px;color:var(--orange);line-height:1.5;padding:6px 8px;border-radius:6px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);"><strong>USD parallel:</strong> '+co.usdParallel+'</div>'; cEl.appendChild(d); }); }
+  if(cEl){ cEl.innerHTML=''; comps.forEach(co=>{ const d=document.createElement('div'); d.className='p-3 rounded-xl'; d.style.cssText='border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);'; d.innerHTML='<div style="font-size:13px;font-weight:700;color:#f87171;margin-bottom:4px;">'+co.name+' ('+co.year+')</div><div style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:6px;">'+co.whatHappened+'</div><div style="font-size:13px;color:var(--orange);line-height:1.5;padding:6px 8px;border-radius:6px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);"><strong>USD parallel:</strong> '+co.usdParallel+'</div>'; cEl.appendChild(d); }); }
 };
 
 // ── Mint Bitcoin Button ──
@@ -3762,12 +3759,12 @@ document.getElementById('main-content').addEventListener('click', function(e){
     const r = document.getElementById('mintBtcResult');
     r.classList.remove('hidden');
     const msgs = [
-      {title:'Oops! You need:',items:['~143,000,000 TH/s of SHA-256 hashing power','A warehouse of Antminer S21 Pro ASICs (~$7,000 each)','~$35,000\u2013$50,000 in electricity per block','Approximately 1.8 megawatts of continuous power','10 minutes of thermodynamic work competing against the entire planet']},
-      {title:'Nice try! To create just ONE Bitcoin you\'d need:',items:['The equivalent electricity of powering 900 US homes for 10 minutes','~$40,000 in energy costs at current rates','Specialized chips that do nothing but calculate SHA-256 hashes','To win a global lottery against miners spending $50+ billion/year','And even then, you can\u2019t create "extra" \u2014 only mine the next scheduled block reward']},
+      {title:'Oops! You need:',items:['~143,000,000 TH/s of SHA-256 hashing power','A warehouse of Antminer S21 Pro ASICs (~$7,000 each)','~$35,000-$50,000 in electricity per block','Approximately 1.8 megawatts of continuous power','10 minutes of thermodynamic work competing against the entire planet']},
+      {title:'Nice try! To create just ONE Bitcoin you\'d need:',items:['The equivalent electricity of powering 900 US homes for 10 minutes','~$40,000 in energy costs at current rates','Specialized chips that do nothing but calculate SHA-256 hashes','To win a global lottery against miners spending $50+ billion/year','And even then, you can\u2019t create "extra" - only mine the next scheduled block reward']},
       {title:'Sorry! Bitcoin doesn\'t work like fiat:',items:['No CEO can vote to "mint more"','No emergency meeting can change the supply','No government can pressure anyone to create extra','The code enforces 21 million. Period. Forever.','You\u2019d need to convince 60,000+ independent node operators worldwide to change their software. Good luck.']}
     ];
     const msg = msgs[Math.floor(Math.random()*msgs.length)];
-    r.innerHTML = '<div style="font-family:\'Syne\',sans-serif;font-weight:800;font-size:15px;color:#f87171;margin-bottom:10px;">\u274C '+msg.title+'</div>' + msg.items.map(item => '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:4px;"><span style="color:var(--orange);font-size:12px;flex-shrink:0;">\u26A1</span><span style="font-size:12px;color:var(--text2);line-height:1.5;">'+item+'</span></div>').join('') + '<div style="margin-top:12px;padding:10px;border-radius:8px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);text-align:center;font-size:12px;color:var(--orange);"><strong>The Fed creates $1 trillion with a keystroke. Creating 1 Bitcoin requires more energy than a small town uses in a day.</strong> That\u2019s the difference.</div>';
+    r.innerHTML = '<div style="font-family:\'Syne\',sans-serif;font-weight:800;font-size:15px;color:#f87171;margin-bottom:10px;">\u274C '+msg.title+'</div>' + msg.items.map(item => '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:4px;"><span style="color:var(--orange);font-size:13px;flex-shrink:0;">\u26A1</span><span style="font-size:13px;color:var(--text2);line-height:1.5;">'+item+'</span></div>').join('') + '<div style="margin-top:12px;padding:10px;border-radius:8px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);text-align:center;font-size:13px;color:var(--orange);"><strong>The Fed creates $1 trillion with a keystroke. Creating 1 Bitcoin requires more energy than a small town uses in a day.</strong> That\u2019s the difference.</div>';
   }
 });
 
@@ -3925,7 +3922,7 @@ document.getElementById('main-content').addEventListener('click', function(e){
   let selected = new Set();
   items.forEach((item,i) => {
     const btn = document.createElement('button');
-    btn.style.cssText = 'padding:8px 14px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);font-size:12px;color:var(--text3);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;';
+    btn.style.cssText = 'padding:8px 14px;border-radius:10px;border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);font-size:13px;color:var(--text3);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;';
     btn.innerHTML = '<span>'+item.icon+'</span><span>'+item.name+'</span>';
     btn.addEventListener('click', function(){
       if(selected.has(i)){ selected.delete(i); this.style.borderColor='var(--glass-border)'; this.style.background='rgba(0,0,0,0.2)'; this.style.color='var(--text3)'; }
@@ -3949,7 +3946,7 @@ document.getElementById('main-content').addEventListener('click', function(e){
     sel.forEach(s => {
       const d = document.createElement('div');
       d.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--glass-border);background:rgba(0,0,0,0.2);';
-      d.innerHTML = '<span style="font-size:16px;">'+s.icon+'</span><div style="flex:1;"><div style="font-size:12px;color:var(--text);">'+s.name+'</div><div style="font-size:12px;color:var(--muted);">'+s.note+'</div></div><div style="text-align:right;"><div style="font-size:12px;color:#60a5fa;">CPI: '+s.cpi+'%</div><div style="font-size:12px;font-weight:700;color:#f87171;">Real: '+s.real+'%</div></div>';
+      d.innerHTML = '<span style="font-size:16px;">'+s.icon+'</span><div style="flex:1;"><div style="font-size:13px;color:var(--text);">'+s.name+'</div><div style="font-size:13px;color:var(--muted);">'+s.note+'</div></div><div style="text-align:right;"><div style="font-size:13px;color:#60a5fa;">CPI: '+s.cpi+'%</div><div style="font-size:13px;font-weight:700;color:#f87171;">Real: '+s.real+'%</div></div>';
       breakdown.appendChild(d);
     });
   }
@@ -3977,10 +3974,10 @@ function openPriceChart(type){
   _chartData = null;
 
   if(type === 'btcusd'){
-    titleEl.textContent = 'BTC / USD - Full History';
+    titleEl.textContent = 'BTC / USD';
     fetchChartData(cvs, infoEl, loadEl, 'usd', 'USD', titleEl);
   } else {
-    titleEl.textContent = 'BTC / Gold (oz) - Full History';
+    titleEl.textContent = 'BTC / Gold (oz)';
     fetchChartData(cvs, infoEl, loadEl, 'gold', 'oz Gold', titleEl);
   }
 }
@@ -3997,86 +3994,22 @@ async function fetchChartData(cvs, infoEl, loadEl, vsCurrency, label, titleEl){
   try {
     var prices = null;
 
-    // Strategy 1: CoinGecko days=max (weekly data points for full history)
+    // Source 1: mempool.space, full daily history in one keyless request.
+    // Times are in seconds and newest first.
     try {
-      var r1 = await fetch('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=max&interval=daily');
+      var r1 = await fetch('https://mempool.space/api/v1/historical-price?currency=USD');
       if(r1.ok){
         var p1 = await r1.json();
-        if(p1.prices && p1.prices.length > 500) prices = p1.prices;
+        var rows = (p1.prices || []).filter(function(d){ return d.USD > 0 && d.time > 0; })
+          .map(function(d){ return [d.time * 1000, d.USD]; })
+          .sort(function(a, b){ return a[0] - b[0]; });
+        if(rows.length > 100) prices = rows;
       }
-    } catch(e){ console.warn('CoinGecko max failed:', e); }
+    } catch(e){ console.warn('mempool.space price history failed:', e); }
 
-    // Strategy 2: CoinCap weekly interval (single request, full history)
+    // Source 2: CoinGecko. Its free tier only serves the last 365 days.
     if(!prices){
       try {
-        await new Promise(function(resolve){ setTimeout(resolve, 400); });
-        var startMs = new Date('2010-07-01').getTime();
-        var endMs = Date.now();
-        var r2 = await fetch('https://api.coincap.io/v2/assets/bitcoin/history?interval=d1&start=' + startMs + '&end=' + endMs);
-        if(r2.ok){
-          var p2 = await r2.json();
-          if(p2.data && p2.data.length > 500){
-            prices = p2.data.map(function(d){ return [d.time, parseFloat(d.priceUsd)]; });
-          }
-        }
-      } catch(e){ console.warn('CoinCap full failed:', e); }
-    }
-
-    // Strategy 3: CoinCap in 4-year chunks with weekly interval
-    if(!prices){
-      try {
-        var allData = [];
-        var chunks = [
-          ['2010-07-01','2014-01-01'],['2014-01-01','2018-01-01'],
-          ['2018-01-01','2022-01-01'],['2022-01-01','2030-01-01']
-        ];
-        for(var ci = 0; ci < chunks.length; ci++){
-          var cs = new Date(chunks[ci][0]).getTime();
-          var ce = Math.min(new Date(chunks[ci][1]).getTime(), Date.now());
-          var cr = await fetch('https://api.coincap.io/v2/assets/bitcoin/history?interval=d1&start=' + cs + '&end=' + ce);
-          if(cr.ok){
-            var cp = await cr.json();
-            if(cp.data) allData = allData.concat(cp.data);
-          }
-          if(ci < chunks.length - 1) await new Promise(function(resolve){ setTimeout(resolve, 500); });
-        }
-        if(allData.length > 200){
-          prices = allData.map(function(d){ return [d.time, parseFloat(d.priceUsd)]; });
-        }
-      } catch(e){ console.warn('CoinCap chunked failed:', e); }
-    }
-
-    // Strategy 4: CoinCap 10-year with weekly interval (smaller payload)
-    if(!prices){
-      try {
-        var tenYrStart = Date.now() - (10 * 365.25 * 24 * 60 * 60 * 1000);
-        var tenYrEnd = Date.now();
-        var r4w = await fetch('https://api.coincap.io/v2/assets/bitcoin/history?interval=w1&start=' + Math.floor(tenYrStart) + '&end=' + Math.floor(tenYrEnd));
-        if(r4w.ok){
-          var p4w = await r4w.json();
-          if(p4w.data && p4w.data.length > 100){
-            prices = p4w.data.map(function(d){ return [d.time, parseFloat(d.priceUsd)]; });
-          }
-        }
-      } catch(e){ console.warn('CoinCap weekly 10yr failed:', e); }
-    }
-
-    // Strategy 5: CoinGecko 3650 days (~10 years) as fallback
-    if(!prices){
-      try {
-        await new Promise(function(resolve){ setTimeout(resolve, 500); });
-        var r4 = await fetch('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=3650&interval=daily');
-        if(r4.ok){
-          var p4 = await r4.json();
-          if(p4.prices && p4.prices.length > 50) prices = p4.prices;
-        }
-      } catch(e){ console.warn('CoinGecko 3650 fallback failed:', e); }
-    }
-
-    // Strategy 5: CoinGecko 365 days as absolute last resort
-    if(!prices){
-      try {
-        await new Promise(function(resolve){ setTimeout(resolve, 500); });
         var r5 = await fetch('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=365');
         if(r5.ok){
           var p5 = await r5.json();
@@ -4112,7 +4045,7 @@ async function fetchChartData(cvs, infoEl, loadEl, vsCurrency, label, titleEl){
     var startYear = new Date(first[0]).getFullYear();
     if(titleEl){
       var prefix = label === 'oz Gold' ? 'BTC / Gold (oz)' : 'BTC / USD';
-      titleEl.textContent = prefix + ' \u2014 Since ' + startYear;
+      titleEl.textContent = prefix + ' - Since ' + startYear;
     }
     var change = ((last[1] - first[1]) / first[1] * 100);
     var fmtV = function(v){ return label === 'oz Gold' ? v.toFixed(1) + ' oz' : '$' + v.toLocaleString('en-US',{maximumFractionDigits:0}); };
@@ -4133,7 +4066,7 @@ async function fetchChartData(cvs, infoEl, loadEl, vsCurrency, label, titleEl){
 
   } catch(e){
     console.warn('Chart fetch failed:', e);
-    loadEl.innerHTML = 'Chart data unavailable.<br><span style="font-size:12px;color:var(--muted);margin-top:8px;display:block;">Try refreshing in 60 seconds.</span>';
+    loadEl.innerHTML = 'Chart data unavailable.<br><span style="font-size:13px;color:var(--muted);margin-top:8px;display:block;">Try refreshing in 60 seconds.</span>';
   }
 }
 
@@ -4816,38 +4749,38 @@ function slDissectRender(tx, hex, segs){
   const feeRate = (tx.fee / (tx.weight / 4)).toFixed(1);
   let h = '';
   // Overview
-  h += '<div class="demo-plan" style="margin-bottom:12px;"><div style="color:var(--orange);font-weight:700;font-family:Syne,sans-serif;margin-bottom:8px;">Transaction overview</div><div style="display:grid;gap:5px;font-size:12px;">'
-    + '<div><span style="color:var(--muted);">TXID:</span> <span style="font-family:Space Mono,monospace;word-break:break-all;">' + tx.txid + '</span><br/><span style="color:var(--muted);font-size:12px;">This is the double SHA-256 of the transaction (without witnesses) - its fingerprint, not a serial number nobody assigned it.</span></div>'
+  h += '<div class="demo-plan" style="margin-bottom:12px;"><div style="color:var(--orange);font-weight:700;font-family:Syne,sans-serif;margin-bottom:8px;">Transaction overview</div><div style="display:grid;gap:5px;font-size:13px;">'
+    + '<div><span style="color:var(--muted);">TXID:</span> <span style="font-family:Space Mono,monospace;word-break:break-all;">' + tx.txid + '</span><br/><span style="color:var(--muted);font-size:13px;">This is the double SHA-256 of the transaction (without witnesses) - its fingerprint, not a serial number nobody assigned it.</span></div>'
     + '<div><span style="color:var(--muted);">Size:</span> ' + tx.size + ' bytes raw, but only <strong style="color:#4ade80;">' + Math.ceil(tx.weight/4) + ' vbytes</strong> for fees - witnesses are 75% discounted. That discount is SegWit\'s fee cut in action.</div>'
     + '<div><span style="color:var(--muted);">Fee:</span> <strong style="color:#fbbf24;">' + slFmtSats(tx.fee) + '</strong> (' + feeRate + ' sat/vB) - the difference between what went in and what came out. Nobody set it; it is simply the remainder, claimed by the miner.</div>'
     + '</div></div>';
   // Inputs
   h += '<div class="demo-plan" style="margin-bottom:12px;border-color:rgba(245,158,11,0.35);"><div style="color:var(--orange);font-weight:700;font-family:Syne,sans-serif;margin-bottom:8px;">Inputs - the coins you melted down (' + tx.vin.length + ')</div>';
   tx.vin.forEach(function(vin, i){
-    h += '<div style="font-size:12px;padding:10px 0;' + (i ? 'border-top:1px solid var(--glass-border);' : '') + '">'
+    h += '<div style="font-size:13px;padding:10px 0;' + (i ? 'border-top:1px solid var(--glass-border);' : '') + '">'
       + '<div><span style="color:var(--muted);">Coin ' + (i+1) + ':</span> <strong style="color:var(--orange);">' + slFmtSats(vin.prevout.value) + '</strong> created by tx <span style="font-family:Space Mono,monospace;">' + vin.txid.substring(0,16) + '...</span> output #' + vin.vout + '</div>'
-      + '<div style="color:var(--muted);font-size:12px;margin-top:4px;">This coin is now destroyed forever. Its full value flowed into this transaction, and the network marks it spent - the same coin can never fund two transactions. That single rule is what "solving double-spending" means.</div>'
+      + '<div style="color:var(--muted);font-size:13px;margin-top:4px;">This coin is now destroyed forever. Its full value flowed into this transaction, and the network marks it spent - the same coin can never fund two transactions. That single rule is what "solving double-spending" means.</div>'
       + '</div>';
   });
   h += '</div>';
   // Outputs
   h += '<div class="demo-plan" style="margin-bottom:12px;border-color:rgba(74,222,128,0.35);"><div style="color:#4ade80;font-weight:700;font-family:Syne,sans-serif;margin-bottom:8px;">Outputs - the brand-new coins you minted (' + tx.vout.length + ')</div>';
   tx.vout.forEach(function(vout, i){
-    h += '<div style="font-size:12px;padding:10px 0;' + (i ? 'border-top:1px solid var(--glass-border);' : '') + '">'
+    h += '<div style="font-size:13px;padding:10px 0;' + (i ? 'border-top:1px solid var(--glass-border);' : '') + '">'
       + '<div><strong style="color:#4ade80;">' + slFmtSats(vout.value) + '</strong> locked to <span style="font-family:Space Mono,monospace;word-break:break-all;">' + (vout.scriptpubkey_address || vout.scriptpubkey) + '</span></div>'
-      + '<div style="color:var(--muted);font-size:12px;margin-top:4px;">Script: <span style="font-family:Space Mono,monospace;">' + vout.scriptpubkey + '</span> - OP_0 plus a 20-byte hash. Not "an account balance" - a padlock. Only a public key hashing to those exact 20 bytes, plus a valid signature, ever opens it.</div>'
+      + '<div style="color:var(--muted);font-size:13px;margin-top:4px;">Script: <span style="font-family:Space Mono,monospace;">' + vout.scriptpubkey + '</span> - OP_0 plus a 20-byte hash. Not "an account balance" - a padlock. Only a public key hashing to those exact 20 bytes, plus a valid signature, ever opens it.</div>'
       + '</div>';
   });
   h += '</div>';
   // Raw bytes
   if(segs){
     h += '<div class="demo-plan" style="margin-bottom:12px;"><div style="color:var(--orange);font-weight:700;font-family:Syne,sans-serif;margin-bottom:8px;">The raw bytes - all ' + (hex.length/2) + ' of them</div>'
-      + '<div style="font-family:Space Mono,monospace;font-size:12px;word-break:break-all;line-height:1.8;background:rgba(0,0,0,0.45);padding:12px;border-radius:10px;">'
+      + '<div style="font-family:Space Mono,monospace;font-size:13px;word-break:break-all;line-height:1.8;background:rgba(0,0,0,0.45);padding:12px;border-radius:10px;">'
       + segs.map(function(g){ return '<span style="color:' + g.color + ';">' + g.hex + '</span>'; }).join('')
       + '</div>'
       + '<div style="margin-top:12px;display:grid;gap:8px;">'
       + segs.filter(function(g){ return g.note; }).map(function(g){
-          return '<div style="font-size:12px;line-height:1.6;"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + g.color + ';margin-right:6px;"></span><strong style="color:' + g.color + ';">' + g.label + ':</strong> <span style="color:var(--text2);">' + g.note + '</span></div>';
+          return '<div style="font-size:13px;line-height:1.6;"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + g.color + ';margin-right:6px;"></span><strong style="color:' + g.color + ';">' + g.label + ':</strong> <span style="color:var(--text2);">' + g.note + '</span></div>';
         }).join('')
       + '</div></div>';
   }
@@ -4855,7 +4788,7 @@ function slDissectRender(tx, hex, segs){
 }
 function slBlockRender(block, txIndex){
   let h = '<div class="demo-plan" style="border-color:rgba(96,165,250,0.4);"><div style="color:#60a5fa;font-weight:700;font-family:Syne,sans-serif;margin-bottom:8px;">The block that sealed it: #' + block.height.toLocaleString() + '</div>';
-  h += '<div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:10px;">Your transaction is ' + (txIndex >= 0 ? 'number <strong style="color:#60a5fa;">' + (txIndex + 1) + ' of ' + block.tx_count + '</strong>' : 'one of ' + block.tx_count) + ' in this block. The 80-byte header below is what the miner actually hashed ' + '- everything else hangs off it.</div>';
+  h += '<div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:10px;">Your transaction is ' + (txIndex >= 0 ? 'number <strong style="color:#60a5fa;">' + (txIndex + 1) + ' of ' + block.tx_count + '</strong>' : 'one of ' + block.tx_count) + ' in this block. The 80-byte header below is what the miner actually hashed ' + '- everything else hangs off it.</div>';
   const rows = [
     ['Block hash', block.id, 'The double SHA-256 of the 80-byte header. Count the leading zeros - that IS the proof of work, the same game you played in the mining demo, at incomprehensible difficulty.'],
     ['1. Version', '0x' + (block.version >>> 0).toString(16), 'Header field one. Modern miners also use spare version bits to signal readiness for protocol upgrades (BIP 9).'],
@@ -4866,7 +4799,7 @@ function slBlockRender(block, txIndex){
     ['6. Nonce', block.nonce.toLocaleString(), 'The winning lottery ticket. The miner churned through nonces until the header hashed under the target - your Auto-Mine button, industrialized.']
   ];
   h += '<div style="display:grid;gap:9px;">' + rows.map(function(r){
-    return '<div style="font-size:12px;line-height:1.6;"><strong style="color:#60a5fa;">' + r[0] + ':</strong> <span style="font-family:Space Mono,monospace;word-break:break-all;color:var(--text);">' + r[1] + '</span><br/><span style="color:var(--muted);">' + r[2] + '</span></div>';
+    return '<div style="font-size:13px;line-height:1.6;"><strong style="color:#60a5fa;">' + r[0] + ':</strong> <span style="font-family:Space Mono,monospace;word-break:break-all;color:var(--text);">' + r[1] + '</span><br/><span style="color:var(--muted);">' + r[2] + '</span></div>';
   }).join('') + '</div></div>';
   return h;
 }
@@ -4904,7 +4837,7 @@ async function slDissect(){
         html += '<div class="demo-desc" style="color:#fbbf24;">Could not load the block details (' + e.message + ') - try again in a moment.</div>';
       }
     } else {
-      html += '<div class="demo-plan" style="border-color:rgba(251,191,36,0.4);"><div style="font-size:12px;color:#fbbf24;line-height:1.7;">&#9203; Still unconfirmed - the block header dissection unlocks once a miner includes it. Check step 4, then pull it apart again.</div></div>';
+      html += '<div class="demo-plan" style="border-color:rgba(251,191,36,0.4);"><div style="font-size:13px;color:#fbbf24;line-height:1.7;">&#9203; Still unconfirmed - the block header dissection unlocks once a miner includes it. Check step 4, then pull it apart again.</div></div>';
     }
     out.innerHTML = html;
   } catch(e){
@@ -4983,7 +4916,7 @@ function examFinish(){
     const secs = Array.from(new Set(examMissed));
     r.innerHTML = '<div class="demo-result demo-result-fail"><div class="demo-result-title">' + examCorrect + ' / 25 - not yet</div><div class="demo-result-detail">You need 20. This is a study plan, not a verdict. Revisit the lessons below, then try again - unlimited attempts.</div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:12px;">'
-      + secs.map(function(sc){ return '<button class="demo-btn demo-btn-ghost" style="width:auto;font-size:12px;padding:8px 14px;" onclick="showSection(\'' + sc + '\')">' + (sectionNames[sc] || sc) + '</button>'; }).join('')
+      + secs.map(function(sc){ return '<button class="demo-btn demo-btn-ghost" style="width:auto;font-size:13px;padding:8px 14px;" onclick="showSection(\'' + sc + '\')">' + (sectionNames[sc] || sc) + '</button>'; }).join('')
       + '</div><button class="demo-btn demo-btn-orange" style="margin-top:14px;" onclick="examStart()">Try again</button></div>';
   }
 }
@@ -5089,7 +5022,7 @@ document.getElementById('certDownloadBtn')?.addEventListener('click', function()
     r.classList.remove('hidden');
     r.className = 'demo-result demo-result-ok';
     r.innerHTML = '<div class="demo-result-title" style="font-size:17px;">Recommended: ' + title + '</div><div class="demo-result-detail">' + body + '</div>'
-      + '<button class="demo-btn demo-btn-ghost" style="margin-top:12px;font-size:12px;" onclick="wdRestart()">Answer again</button>';
+      + '<button class="demo-btn demo-btn-ghost" style="margin-top:12px;font-size:13px;" onclick="wdRestart()">Answer again</button>';
   }
   let step = 0;
   function render(){
@@ -5157,7 +5090,7 @@ document.getElementById('certDownloadBtn')?.addEventListener('click', function()
   MSGS.forEach(function(m, i){
     const card = document.createElement('div');
     card.className = 'demo-step' + (i === 0 ? ' active' : '');
-    card.innerHTML = '<div style="font-size:12px;color:var(--muted);font-family:Space Mono,monospace;margin-bottom:6px;">' + m.from + '</div>'
+    card.innerHTML = '<div style="font-size:13px;color:var(--muted);font-family:Space Mono,monospace;margin-bottom:6px;">' + m.from + '</div>'
       + '<div style="padding:14px;border-radius:10px;background:rgba(0,0,0,0.35);border:1px solid var(--glass-border);font-size:13px;color:var(--text);line-height:1.7;margin-bottom:12px;">' + m.msg + '</div>'
       + '<div style="display:grid;gap:8px;grid-template-columns:1fr 1fr;">'
       + '<button class="sd-opt demo-btn demo-btn-red" data-v="scam" style="font-size:13px;padding:12px;">🚨 Scam</button>'
@@ -5214,19 +5147,19 @@ document.getElementById('certDownloadBtn')?.addEventListener('click', function()
     PRES.forEach(function(p, i){
       const v = vals[i];
       const row = document.createElement('div');
-      row.innerHTML = '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">'
-        + '<span><strong style="color:' + COLORS[p.party] + ';">' + p.name + '</strong> <span style="color:var(--muted);font-size:12px;">(' + (p.party === 'R' ? 'Republican' : 'Democrat') + ', ' + p.years + ')</span></span>'
-        + '<span style="font-family:Space Mono,monospace;color:' + COLORS[p.party] + ';font-weight:700;">+$' + v.toFixed(2) + 'T <span style="color:var(--muted);font-weight:400;font-size:12px;">(+' + p.pct + '%)</span></span></div>'
+      row.innerHTML = '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px;">'
+        + '<span><strong style="color:' + COLORS[p.party] + ';">' + p.name + '</strong> <span style="color:var(--muted);font-size:13px;">(' + (p.party === 'R' ? 'Republican' : 'Democrat') + ', ' + p.years + ')</span></span>'
+        + '<span style="font-family:Space Mono,monospace;color:' + COLORS[p.party] + ';font-weight:700;">+$' + v.toFixed(2) + 'T <span style="color:var(--muted);font-weight:400;font-size:13px;">(+' + p.pct + '%)</span></span></div>'
         + '<div style="height:14px;border-radius:7px;background:rgba(255,255,255,0.05);overflow:hidden;">'
         + '<div style="height:100%;border-radius:7px;width:' + (v / max * 100).toFixed(1) + '%;background:' + COLORS[p.party] + ';opacity:0.85;transition:width .5s cubic-bezier(.4,0,.2,1);"></div></div>'
-        + (adjusted && p.crisis ? '<div style="font-size:12px;color:var(--muted);margin-top:2px;">excludes ~$' + p.crisis.toFixed(1) + 'T ' + p.note + '</div>' : '');
+        + (adjusted && p.crisis ? '<div style="font-size:13px;color:var(--muted);margin-top:2px;">excludes ~$' + p.crisis.toFixed(1) + 'T ' + p.note + '</div>' : '');
       chart.appendChild(row);
     });
     // In-progress term
     const cur = document.createElement('div');
-    cur.innerHTML = '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">'
-      + '<span><strong style="color:' + COLORS.R + ';">Trump (2nd term)</strong> <span style="color:var(--muted);font-size:12px;">(Republican, 2025- )</span></span>'
-      + '<span style="font-family:Space Mono,monospace;color:var(--muted);font-size:12px;">in progress - watch the clock above</span></div>'
+    cur.innerHTML = '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px;">'
+      + '<span><strong style="color:' + COLORS.R + ';">Trump (2nd term)</strong> <span style="color:var(--muted);font-size:13px;">(Republican, 2025- )</span></span>'
+      + '<span style="font-family:Space Mono,monospace;color:var(--muted);font-size:13px;">in progress - watch the clock above</span></div>'
       + '<div style="height:14px;border-radius:7px;background:rgba(255,255,255,0.05);border:1px dashed rgba(248,113,113,0.5);"></div>';
     chart.appendChild(cur);
     // Party tallies over completed terms since 1981 (24 years each)
@@ -5234,10 +5167,10 @@ document.getElementById('certDownloadBtn')?.addEventListener('click', function()
     const dTotal = PRES.filter(function(p){ return p.party === 'D'; }).reduce(function(t, p){ return t + (adjusted ? p.added - p.crisis : p.added); }, 0);
     document.getElementById('debtPartyTally').innerHTML =
       '<div style="padding:14px;border-radius:12px;background:rgba(248,113,113,0.07);border:1px solid rgba(248,113,113,0.3);text-align:center;">'
-      + '<div style="font-size:12px;color:var(--muted);">Republican presidents, 24 years</div>'
+      + '<div style="font-size:13px;color:var(--muted);">Republican presidents, 24 years</div>'
       + '<div style="font-family:Space Mono,monospace;font-size:22px;font-weight:700;color:#f87171;">+$' + rTotal.toFixed(1) + 'T</div></div>'
       + '<div style="padding:14px;border-radius:12px;background:rgba(96,165,250,0.07);border:1px solid rgba(96,165,250,0.3);text-align:center;">'
-      + '<div style="font-size:12px;color:var(--muted);">Democratic presidents, 24 years</div>'
+      + '<div style="font-size:13px;color:var(--muted);">Democratic presidents, 24 years</div>'
       + '<div style="font-family:Space Mono,monospace;font-size:22px;font-weight:700;color:#60a5fa;">+$' + dTotal.toFixed(1) + 'T</div></div>';
   }
   const allBtn = document.getElementById('debtAllBtn');
@@ -5253,7 +5186,7 @@ document.getElementById('certDownloadBtn')?.addEventListener('click', function()
 // Back/forward navigation: re-render the section the hash points at
 window.addEventListener('popstate', function(){
   const sec = location.hash.slice(1);
-  if(sectionOrder.includes(sec) && sec !== currentSection && !isTransitioning){
+  if(sectionOrder.includes(sec) && sec !== currentSection){
     abcRoutingInitial = true; // hash already matches target - don't push a duplicate history entry
     showSection(sec);
   }

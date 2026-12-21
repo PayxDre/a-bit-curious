@@ -38,7 +38,7 @@
   <h1>Private Keys</h1>
   <p class="lede">What makes a private key safe: 256 bits of real entropy, and why bad randomness has been robbed before.</p>
   <a class="cta" href="/#privatekeys">Open the interactive lesson &#8594;</a>
-  <p>A Bitcoin private key is just a number between 1 and 2²&amp;sup5;&amp;sup6;. There are roughly 2²&amp;sup5;&amp;sup8; atoms in the observable universe. Your private key is a random point in a space almost as vast. It&#x27;s impossible to guess someone&#x27;s private key - even if every computer ever built worked on it together for longer than the universe has existed.</p>
+  <p>A Bitcoin private key is just a number between 1 and 2²&amp;sup5;&amp;sup6;. That is about 10⁷⁷ possibilities, far more than the number of atoms in our galaxy. Your private key is one random point in that space. It&#x27;s impossible to guess someone&#x27;s private key - even if every computer ever built worked on it together for longer than the universe has existed.</p>
   <p>Private keys are generated from entropy . The key is encoded in WIF for human readability.</p>
   <p>This is the part nobody checks and everybody depends on. Your key is only unguessable if the randomness behind it was genuine - and in July 2026 a firmware bug in Coldcard hardware wallets quietly replaced the chip&#x27;s true random number generator with a predictable one, leaving thousands of seeds guessable and around 1,367 BTC swept from wallets that were never otherwise touched.</p>
   <h2>🕶 The Size of the Keyspace</h2>
