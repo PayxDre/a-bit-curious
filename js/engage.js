@@ -45,7 +45,7 @@ const LABS = {
   outputs: {title:'Pay with coins, not a balance', q:'Your wallet holds two coins: 0.5 and 0.2 BTC. You pay 0.3. What does the wallet really do?', opts:['Subtracts 0.3 from your balance','Spends the whole 0.5 coin and sends 0.2 back to you as change','Shaves 0.3 off the 0.5 coin and keeps the rest in place'], a:1, why:'There is no balance on the blockchain, only unspent coins. Your wallet adds them up for display, then melts whole coins down and mints new ones every time you pay.'},
   locks: {title:'Build a 2-of-3 vault', q:'A wallet needs any 2 of 3 keys to spend. You lose one key in a fire. Are the coins gone?', opts:['Yes, all three are needed to recover','No, the two remaining keys still spend','Only if it was the first key'], a:1, why:'A lock is a small program, not just one key. Multisig removes the single point of failure: one lost key is survivable and one stolen key is useless.'},
   keys: {title:'Run the seed phrase experiment', q:'You change one word of a 12-word seed phrase. What do you get?', opts:['The same wallet with a slightly different address','A completely different wallet','An error, because seeds have a fixed order'], a:1, why:'The words are the wallet. Every key and address is computed from them, so the same words always rebuild the same wallet and any other words build a different one.'},
-  privatekeys: {title:'Make a key from pure randomness', q:'How many possible Bitcoin private keys are there?', opts:['About a trillion','About as many as grains of sand on Earth','Roughly as many as atoms in the visible universe'], a:2, why:'A private key is just a very large random number. Nobody guards the key space. It is safe only because it is too vast to search, which is why real randomness matters so much.'},
+  privatekeys: {title:'Make a key from pure randomness', q:'How many possible Bitcoin private keys are there?', opts:['About a trillion','About as many as grains of sand on Earth','More than the atoms in our galaxy'], a:2, why:'A private key is just a very large random number. Nobody guards the key space. It is safe only because it is too vast to search, which is why real randomness matters so much.'},
   publickeys: {title:'Go one way only', q:'Someone knows your public key. Can they work out your private key?', opts:['Yes, with a fast enough computer','No, the maths only runs in one direction','Only after you have spent from it'], a:1, why:'Multiplying on the curve is easy. Undoing it would take longer than the age of the universe. That one-way street is what lets you publish an address without risk.'},
   signatures: {title:'Sign it, then forge it', q:'You sign a message, then change one character of the message. Does the old signature still verify?', opts:['Yes','No','On some nodes but not others'], a:1, why:'A signature covers the exact message. It proves the key holder approved precisely this, without ever revealing the key. Change anything and it fails everywhere.'},
   consensus: {title:'Upgrade without a boss', q:'In 2017 Bitcoin gained a major upgrade, SegWit, without forcing anyone to update. How?', opts:['A soft fork: old nodes still see the new blocks as valid','Exchanges held a vote','Developers pushed an automatic update'], a:0, why:'Nobody can push an update to your node. Changes that tighten the rules stay compatible with old software, so upgrades spread only as fast as users choose to adopt them.'},
@@ -531,9 +531,7 @@ renderHome();
   const original = showSection;
   window.showSection = showSection = function(id){
     const before = currentSection;
-    const blocked = isTransitioning; // app.js ignores navigation mid-transition
     original(id);
-    if(blocked) return;
     if(id !== before) unmountLab();
     mountWhenVisible(id);
   };
@@ -574,12 +572,12 @@ function renderLiveFigures(){
   set('supplyM', (v.supply / 1e6).toFixed(2) + 'M');
   set('goldOz', 'about ' + Math.round(v.price / v.gold));
   set('goldOzShort', '~' + Math.round(v.price / v.gold) + ' oz');
-  const ms = document.getElementById('minedSupply'); if(ms) ms.textContent = Math.floor(v.supply).toLocaleString('en-US');
+  const ms = document.getElementById('minedSupply'); if(ms) ms.textContent = liveHeight ? Math.floor(v.supply).toLocaleString('en-US') : '~' + (v.supply / 1e6).toFixed(1) + 'M';
   if(typeof window.updateCaptureCalc === 'function') window.updateCaptureCalc();
 }
 (function(){
   const bh = document.getElementById('blockHeight');
-  const read = function(){ const n = bh ? parseInt(bh.textContent.replace(/[^\d]/g, ''), 10) : 0; if(n > 900000) liveHeight = n; renderLiveFigures(); };
+  const read = function(){ const n = bh ? parseInt(bh.textContent.replace(/[^\d]/g, ''), 10) || 0 : 0; if(n > 900000) liveHeight = n; renderLiveFigures(); };
   if(bh) new MutationObserver(read).observe(bh, {childList: true, characterData: true, subtree: true});
   const bp = document.getElementById('btcPrice');
   if(bp) new MutationObserver(renderLiveFigures).observe(bp, {childList: true, characterData: true, subtree: true});

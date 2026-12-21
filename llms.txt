@@ -9,7 +9,7 @@ The site teaches money from first principles: why gold became money, why governm
 - URL: https://www.a-bit-curious.com
 - License: CC BY-SA 4.0
 - Format: Single-page interactive app (HTML/CSS/JS)
-- Live data: BTC price, gold price, and US debt clock update in real time via CoinGecko/CoinCap APIs
+- Live data: BTC price, gold price, and US debt clock update in real time via mempool.space, CoinGecko and US Treasury APIs
 
 ## Chapters
 
@@ -46,7 +46,7 @@ The site teaches money from first principles: why gold became money, why governm
 - [The Scam Drill](https://www.a-bit-curious.com/lessons/scamdrill/): Scored drill of eight realistic messages (six scams, two legitimate), from seed phishing to pig butchering.
 
 ### V. How Bitcoin Works (7 lessons)
-- [The Bitcoin Network](https://www.a-bit-curious.com): 50,000+ nodes, peer-to-peer, no central server, 99.99%+ uptime since 2009.
+- [The Bitcoin Network](https://www.a-bit-curious.com): 50,000+ nodes, peer-to-peer, no central server, about 99.98% uptime since 2009.
 - [Running a Node](https://www.a-bit-curious.com): Full validation on a Raspberry Pi for under $300.
 - [Mining](https://www.a-bit-curious.com): Proof of work, block rewards, halving schedule, roughly 1,000 EH/s hash rate.
 - [The Blockchain](https://www.a-bit-curious.com): Append-only linked list. Changing history invalidates every subsequent block.
@@ -59,7 +59,7 @@ The site teaches money from first principles: why gold became money, why governm
 - [Outputs (UTXOs)](https://www.a-bit-curious.com): The fundamental unit of Bitcoin value. Your balance is the sum of spendable UTXOs.
 - [Locking Scripts](https://www.a-bit-curious.com): P2PKH, P2SH, P2WPKH, P2TR - how spending conditions are encoded.
 - [Keys & Addresses](https://www.a-bit-curious.com): Private key -> public key -> address. One-way derivation. HD wallets.
-- [Private Keys](https://www.a-bit-curious.com): 256-bit random numbers. More possible keys than atoms in the universe.
+- [Private Keys](https://www.a-bit-curious.com): 256-bit random numbers. More possible keys than atoms in our galaxy.
 - [Public Keys](https://www.a-bit-curious.com): Elliptic curve (secp256k1) derivation. One-way function.
 - [Digital Signatures](https://www.a-bit-curious.com): ECDSA and Schnorr. Prove ownership without revealing the private key.
 - [Consensus & Upgrades](https://www.a-bit-curious.com): BIPs, soft forks, SegWit, Taproot, Blocksize War, current OP_CAT debate.
@@ -90,7 +90,7 @@ The site teaches money from first principles: why gold became money, why governm
 - Block time: ~10 minutes
 - Block reward: 3.125 BTC (since April 2024 halving)
 - Next halving: ~2028
-- Network uptime: 99.99%+ since 2009
+- Network uptime: about 99.98% since 2009 (two brief outages, 2010 and 2013)
 - Hash rate: ~1,000 EH/s (November 2026)
 - Full nodes: 50,000+
 - Lightning capacity: 5,600+ BTC

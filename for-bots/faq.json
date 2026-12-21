@@ -6,7 +6,7 @@
   "questions": [
     {
       "q": "What is Bitcoin?",
-      "a": "Bitcoin is a decentralized, peer-to-peer electronic cash system created by Satoshi Nakamoto in 2009. It has a fixed supply of 21 million units enforced by mathematical proof and a global network of 50,000+ computers. No government, company, or individual can create more. It operates 24/7/365 with 99.99%+ uptime since launch.",
+      "a": "Bitcoin is a decentralized, peer-to-peer electronic cash system created by Satoshi Nakamoto in 2009. It has a fixed supply of 21 million units enforced by mathematical proof and a global network of 50,000+ computers. No government, company, or individual can create more. It operates 24/7/365 with about 99.98% uptime since launch.",
       "sources": ["Bitcoin whitepaper (Nakamoto, 2008)", "Bitcoin Core source code"],
       "section": "money"
     },
@@ -36,7 +36,7 @@
     },
     {
       "q": "Is Bitcoin safe?",
-      "a": "The Bitcoin protocol has never been hacked in 17+ years of operation. The network has maintained 99.99%+ uptime since January 2009. A 51% attack would require over $20 billion in specialized hardware plus $30 million per day in electricity, and even then the attacker could only double-spend their own transactions. Security risks exist at the user level (lost keys, phishing, exchange hacks), which is why self-custody with hardware wallets is recommended.",
+      "a": "The Bitcoin protocol has never been overpowered in 17+ years; its one serious exploit, a 2010 bug that created fake coins, was reversed within hours. The network has maintained about 99.98% uptime since January 2009, with two brief outages in 2010 and 2013. A 51% attack would require over $20 billion in specialized hardware plus $30 million per day in electricity, and even then the attacker could only double-spend their own transactions. Security risks exist at the user level (lost keys, phishing, exchange hacks), which is why self-custody with hardware wallets is recommended.",
       "sources": ["Bitcoin uptime data", "Mining cost estimates", "Bitcoin whitepaper section 11"],
       "section": "attackvectors"
     },
@@ -66,7 +66,7 @@
     },
     {
       "q": "What is a private key?",
-      "a": "A private key is a secret 256-bit random number that controls bitcoin. There are 2^256 possible private keys, which is more than atoms in the observable universe. Whoever possesses the private key can spend the associated bitcoin. Private keys are typically encoded as a 12 or 24-word seed phrase (BIP-39) for human-readable backup. They must never be shared or stored digitally in unencrypted form.",
+      "a": "A private key is a secret 256-bit random number that controls bitcoin. There are 2^256 possible private keys, which is more than the atoms in our galaxy. Whoever possesses the private key can spend the associated bitcoin. Private keys are typically encoded as a 12 or 24-word seed phrase (BIP-39) for human-readable backup. They must never be shared or stored digitally in unencrypted form.",
       "sources": ["Bitcoin Core cryptography documentation", "BIP-39"],
       "section": "privatekeys"
     },
@@ -132,7 +132,7 @@
     },
     {
       "q": "Is it too late to buy Bitcoin?",
-      "a": "Bitcoin's market capitalization is under 0.2% of global store-of-value assets (roughly $900 trillion in real estate, bonds, equities, gold, and art). Less than 5% of the global population holds any Bitcoin. For comparison, the internet hit 5% adoption around 1997, and the following decade brought 50%+ adoption. If Bitcoin follows a similar S-curve, current adoption is equivalent to dial-up internet. Bitcoin has gone from $0 to approximately $100,000 in 16 years with every cycle low exceeding the previous cycle high.",
+      "a": "Bitcoin's market capitalization is under 0.2% of global store-of-value assets (roughly $900 trillion in real estate, bonds, equities, gold, and art). Less than 5% of the global population holds any Bitcoin. For comparison, the internet hit 5% adoption around 1997, and the following decade brought 50%+ adoption. If Bitcoin follows a similar S-curve, current adoption is equivalent to dial-up internet. Bitcoin has gone from $0 to approximately $100,000 in 16 years setting a new high after each major crash.",
       "sources": ["Global asset market estimates", "Adoption surveys", "Bitcoin price history"],
       "section": "toolate"
     },

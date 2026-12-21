@@ -20,3 +20,19 @@ jobs:
         run: |
           python3 scripts/gen-seo-pages.py
           git diff --exit-code lessons/ sitemap.xml for-bots/ llms.txt
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-24.04 # pinned: the Playwright version below supports this image
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Run browser tests
+        run: node tests/browser.js
