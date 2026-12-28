@@ -282,6 +282,7 @@ async function rabbitWalk(browser, base){
   const page = await ctx.newPage(); page.on('pageerror', e => check(false, 'rabbit hole error: ' + e.message));
   await page.goto(base + '/rabbit-hole/');
   check(await page.locator('.hole').count() === 1, 'rabbit hole: the surface should have one hole');
+  check(await page.evaluate(() => Object.keys(HOLES).length) >= 500 && await page.locator('.starts a').count() === 8, 'rabbit hole: thoughts or starting questions are missing');
   await page.keyboard.press('Escape'); check(await page.evaluate(() => location.hash) === '', 'rabbit hole: Escape did something on the surface');
   const fall = async id => { await page.click('.hole[data-id="' + id + '"]', { force: true }); await page.waitForFunction(i => location.hash.endsWith('/' + i) && !document.querySelector('.fallen'), id); };
   await fall('what-is-money');

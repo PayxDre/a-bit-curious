@@ -2,9 +2,11 @@
 // The address is the path: #/what-is-money/inflation/deflation. Empty means the surface.
 'use strict';
 const ROOT = 'what-is-money';
+// Other ways in, offered on the surface: the questions people arrive with
+const STARTS = ['should-i-buy', 'house', 'backed', 'ban', 'go-to-zero', 'scam-spot', 'altcoins', 'early-days'];
 const FALL_MS = 460;
 const SEEN_KEY = 'rabbit-hole-seen';
-const LESSONS = { money: 'Nature of Money', inflation: 'Monetary Inflation', faithcredit: 'Full Faith & Credit', year1971: '1971: The Year Money Broke', deflation: 'Deflation vs Fiat', fiatgraveyard: 'The Fiat Graveyard', pizza: 'The Pizza Dilemma', digimoney: 'Digital Money Before Bitcoin', satoshi: 'Who Is Satoshi?', whitepaper: 'The Whitepaper', powvpos: 'Proof of Work vs Proof of Stake', myths: '6 Myths Debunked', tulips: 'Bitcoin vs Tulip Mania', quantum: 'The Quantum Question', caseagainst: 'The Case Against Bitcoin', goldvsbtc: 'Bitcoin vs Gold', adoption: 'Bitcoin Adoption', wallets: 'Wallets', exchanges: 'Exchanges', sending: 'Sending', security: 'Security', scamdrill: 'The Scam Drill', network: 'Bitcoin Network', node: 'Node', mining: 'Mining', blockchain: 'Blockchain', blocks: 'Blocks', difficulty: 'Difficulty', attackvectors: 'Attack Vectors', transactions: 'Transactions', outputs: 'Outputs', locks: 'Locks', keys: 'Keys & Addresses', privatekeys: 'Private Keys', publickeys: 'Public Keys', signatures: 'Digital Signatures', consensus: 'Consensus & Upgrades', lightning: 'Lightning Network', toolate: 'Am I Too Late?', perspective: 'A \u20BFit New Perspective' };
+const LESSONS = { firstbitcoin: 'Your First $10, Safely', lore: 'Bitcoin Lore', altcoins: 'Bitcoin vs Other Cryptos', signetlab: 'The Lab: Use Real Bitcoin', money: 'Nature of Money', inflation: 'Monetary Inflation', faithcredit: 'Full Faith & Credit', year1971: '1971: The Year Money Broke', deflation: 'Deflation vs Fiat', fiatgraveyard: 'The Fiat Graveyard', pizza: 'The Pizza Dilemma', digimoney: 'Digital Money Before Bitcoin', satoshi: 'Who Is Satoshi?', whitepaper: 'The Whitepaper', powvpos: 'Proof of Work vs Proof of Stake', myths: '6 Myths Debunked', tulips: 'Bitcoin vs Tulip Mania', quantum: 'The Quantum Question', caseagainst: 'The Case Against Bitcoin', goldvsbtc: 'Bitcoin vs Gold', adoption: 'Bitcoin Adoption', wallets: 'Wallets', exchanges: 'Exchanges', sending: 'Sending', security: 'Security', scamdrill: 'The Scam Drill', network: 'Bitcoin Network', node: 'Node', mining: 'Mining', blockchain: 'Blockchain', blocks: 'Blocks', difficulty: 'Difficulty', attackvectors: 'Attack Vectors', transactions: 'Transactions', outputs: 'Outputs', locks: 'Locks', keys: 'Keys & Addresses', privatekeys: 'Private Keys', publickeys: 'Public Keys', signatures: 'Digital Signatures', consensus: 'Consensus & Upgrades', lightning: 'Lightning Network', toolate: 'Am I Too Late?', perspective: 'A \u20BFit New Perspective' };
 
 const page = document.getElementById('hole-page');
 const total = Object.keys(HOLES).length;
@@ -45,8 +47,9 @@ function surface(){
     + '<p class="dek">The course walks in a line. This wanders. Start at the widest question and follow whatever that thought opens.</p>'
     + holeHTML(ROOT, [], 340, 'Fall in', ' entrance')
     + '<p class="legend">' + (seen.size ? 'You have looked into ' + seen.size + ' of ' + total + ' thoughts. They have a green ring.' : 'There are ' + total + ' thoughts down there. A wider hole is one we think more people wonder about.') + '</p>'
+    + '<div class="starts"><h2>Or start from one of these</h2>' + STARTS.map(function(id){ return '<a href="' + address([id]) + '"' + (seen.has(id) ? ' class="seen"' : '') + '>' + esc(HOLES[id].q) + '</a>'; }).join('') + '</div>'
     + '<div class="row"><button type="button" class="btn" id="drop">Drop me somewhere</button></div>'
-    + '<div class="find"><label for="find">Or start from your own question</label><input id="find" type="search" autocomplete="off" placeholder="energy, gold, lost coins"><ul id="found" aria-live="polite"></ul></div></div>';
+    + '<div class="find"><label for="find">Or look for your own question</label><input id="find" type="search" autocomplete="off" placeholder="energy, gold, lost coins"><ul id="found" aria-live="polite"></ul></div></div>';
   document.getElementById('drop').addEventListener('click', function(){
     const all = Object.keys(HOLES), fresh = all.filter(function(id){ return !seen.has(id); }), from = fresh.length ? fresh : all;
     location.hash = address([from[Math.floor(Math.random() * from.length)]]);

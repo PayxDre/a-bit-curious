@@ -9,7 +9,7 @@ The site teaches money from first principles: why gold became money, why governm
 - URL: https://www.a-bit-curious.com
 - License: CC BY-SA 4.0
 - Format: Single-page interactive app (HTML/CSS/JS)
-- Down the Rabbit Hole: https://www.a-bit-curious.com/rabbit-hole/ (288 linked questions about money and Bitcoin, each answered in full; the text is in /rabbit-hole/holes-money.js, holes-system.js, holes-clock.js and holes-booth.js)
+- Down the Rabbit Hole: https://www.a-bit-curious.com/rabbit-hole/ (500 linked questions about money and Bitcoin, each answered in full; the text is in /rabbit-hole/holes-money.js, holes-system.js, holes-clock.js, holes-booth.js, holes-you.js, holes-world.js and holes-past.js)
 - Live data: BTC price, gold price, and US debt clock update in real time via mempool.space, CoinGecko and US Treasury APIs
 
 ## Chapters

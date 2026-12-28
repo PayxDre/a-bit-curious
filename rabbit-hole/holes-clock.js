@@ -786,7 +786,7 @@ That is frustrating if you have a good idea, and comforting if you have savings.
 hole('lost-coins', 34, 'What happens to lost coins?', `
 They stay exactly where they are. The ledger shows them, nobody can sign for them, and that never changes. A forgotten password or a drive in a landfill has the same effect as burning the coins.
 
-Estimates of how many are gone run from about 2 to 4 million, mostly from the early years when a coin was worth pennies and people did not bother with backups. They are guesses based on coins that have not moved for a very long time.
+Estimates of how many are gone run to about 3 or 4 million, mostly from the early years when a coin was worth pennies and people did not bother with backups. They are guesses based on coins that have not moved for a very long time.
 
 For everyone else, the supply is a little smaller. Satoshi once said that lost coins only make everyone else's worth slightly more, and to think of it as a donation.
 `, 'mark-lost twelve-words two-keys durable cap21', { lesson: 'security' });
