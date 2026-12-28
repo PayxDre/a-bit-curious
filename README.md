@@ -12,6 +12,7 @@ Cloudflare Workers (`wrangler.jsonc`).
 | `index.html` | All lesson markup and styles |
 | `app.js` | Core app: navigation, live data, the original demos, exam, Signet lab |
 | `js/live.js` | The fourteen live pictures in the lessons: one thing to touch, one sentence that changes |
+| `rabbit-hole/` | A standalone page: 500 linked questions. `holes-*.js` hold the text and links, `app.js` draws them. A link to a missing question throws |
 | `js/engage.js` | Mounts the live pictures, your payment, reading depth, progress, course completion |
 | `js/demos.js` | The sending practice, attack odds, and some exam questions |
 | `js/figures.js` | Phone versions of the lesson pictures |

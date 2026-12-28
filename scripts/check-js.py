@@ -38,7 +38,7 @@ def main():
             print(f'FAIL: index.html references missing script /{src}')
             return 1
 
-    files = sorted(set(srcs) | set(glob.glob('js/*.js')) | ({'sw.js'} if os.path.exists('sw.js') else set()))
+    files = sorted(set(srcs) | set(glob.glob('js/*.js')) | set(glob.glob('rabbit-hole/*.js')) | ({'sw.js'} if os.path.exists('sw.js') else set()))
     total = 0
     for path in files:
         result = subprocess.run(['node', '--check', path], capture_output=True, text=True)
