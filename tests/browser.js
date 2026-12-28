@@ -244,6 +244,64 @@ async function playMore(browser, base){
   await page.context().close();
 }
 
+// The rabbit hole: every thought opens, reads well on a phone, and leads somewhere
+async function rabbitAll(browser, base){
+  const page = await open(browser, base, { phone: true });
+  const course = await page.evaluate(() => ({ names: sectionNames, doors: HOLE_DOORS, recaps: Object.keys(HOLE_DOORS).filter(i => !document.querySelector('#sec-' + i + ' .lesson-recap')) }));
+  check(!course.recaps.length, 'rabbit hole: lessons with no place for the link: ' + course.recaps);
+  await page.evaluate(() => showSection('difficulty')); await page.click('#sec-difficulty .hole-door'); await page.waitForSelector('.window');
+  check(/^Is Bitcoin a clock/.test(await page.textContent('h1')), 'rabbit hole: the lesson link opened the wrong thought');
+  const bad = await page.evaluate(async function(c){
+    const out = [];
+    for(const id of Object.keys(c.doors)) if(!HOLES[c.doors[id][0]] || HOLES[c.doors[id][0]].q !== c.doors[id][1]) out.push('door on ' + id);
+    for(const id of Object.keys(HOLES)){
+      const h = HOLES[id];
+      if(h.lesson && c.names[h.lesson] !== LESSONS[h.lesson]) out.push(id + ': lesson ' + h.lesson);
+      if(/[\u2013\u2014]/.test(h.q + h.text)) out.push(id + ': long dash');
+      history.replaceState(null, '', '#/' + id); render();
+      const more = document.getElementById('more'); if(more) more.click();
+      if(document.querySelector('h1').textContent !== h.q) out.push(id + ': wrong title');
+      if(document.querySelectorAll('.hole').length !== h.next.length || !h.next.length) out.push(id + ': holes missing');
+      if(document.documentElement.scrollWidth > innerWidth) out.push(id + ': scrolls sideways');
+      if(/undefined/.test(document.body.innerText)) out.push(id + ': undefined');
+      document.querySelectorAll('.hole').forEach(function(e){
+        // The text block must sit inside the circle: check its corners against the radius
+        const r = e.offsetWidth / 2, q = e.querySelector('span'), w = e.querySelector('.ways'), top = r - q.offsetTop, low = w.offsetTop + w.offsetHeight - r;
+        if(Math.hypot(top, 0) > r || low > r || w.offsetHeight > 24) out.push(id + ' > ' + e.dataset.id + ': label does not fit');
+        const range = document.createRange(); range.selectNodeContents(q); const c0 = e.getBoundingClientRect(), cx = c0.left + r, cy = c0.top + r;
+        if(Array.from(range.getClientRects()).some(b => [[b.left, b.top + 3], [b.right, b.top + 3], [b.left, b.bottom - 3], [b.right, b.bottom - 3]].some(p => Math.hypot(p[0] - cx, p[1] - cy) > r))) out.push(id + ' > ' + e.dataset.id + ': words cross the edge');
+      });
+    }
+    return out;
+  }, course);
+  check(!bad.length, 'rabbit hole: ' + bad.length + ' problems: ' + Array.from(new Set(bad)).slice(0, 8).join('; '));
+  await page.context().close();
+}
+async function rabbitWalk(browser, base){
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage(); page.on('pageerror', e => check(false, 'rabbit hole error: ' + e.message));
+  await page.goto(base + '/rabbit-hole/');
+  check(await page.locator('.hole').count() === 1, 'rabbit hole: the surface should have one hole');
+  await page.keyboard.press('Escape'); check(await page.evaluate(() => location.hash) === '', 'rabbit hole: Escape did something on the surface');
+  const fall = async id => { await page.click('.hole[data-id="' + id + '"]', { force: true }); await page.waitForFunction(i => location.hash.endsWith('/' + i) && !document.querySelector('.fallen'), id); };
+  await fall('what-is-money');
+  const w = await page.evaluate(() => Array.from(document.querySelectorAll('.hole')).map(e => e.offsetWidth));
+  check(w.length === 6 && w.slice(0, 5).every((x, i) => !i || x <= w[i - 1]), 'rabbit hole: not widest first: ' + w);
+  for(const id of ['bitcoin-money', 'how-bitcoin', 'mining', 'difficulty', 'is-clock']) await fall(id);
+  check(/6 thoughts down/.test(await page.textContent('.depth')) && await page.locator('a[href*="unchained.com"]').count() === 1, 'rabbit hole: the clock window is not right');
+  for(const id of ['dead-reckoning', 'crowd-time', 'miners-lie']) check(await page.evaluate(i => HOLES['is-clock'].next.includes(i), id), 'rabbit hole: the clock does not open onto ' + id);
+  await page.keyboard.press('Escape'); await page.waitForFunction(() => location.hash.endsWith('/difficulty'));
+  await page.goBack(); await page.waitForFunction(() => location.hash.endsWith('/is-clock'));
+  await page.goto(base + '/rabbit-hole/#/inflation/saving/borrower/saving'); check(await page.textContent('.depth') === '2 thoughts down', 'rabbit hole: a loop made the path longer');
+  await page.goto(base + '/rabbit-hole/#/inflation/nonsense/saving'); check(await page.textContent('.depth') === 'One thought down', 'rabbit hole: an unknown thought did not stop the path');
+  await page.goto(base + '/rabbit-hole/#'); await page.fill('#find', 'lost coins');
+  check(/lost coins/.test(await page.textContent('#found a')), 'rabbit hole: search did not find lost coins');
+  await page.click('#drop'); await page.waitForSelector('.window');
+  await page.goto(base + '/rabbit-hole/#/retarget'); await page.click('.btn.solid'); await page.waitForSelector('#sec-difficulty.active');
+  check(await page.locator('#nav-rabbit-hole').count() === 1 && await page.locator('.hole-card').count() === 1, 'rabbit hole: no way in from the course');
+  await ctx.close();
+}
+
 async function content(browser, base){
   const page = await open(browser, base, {});
   const bad = await page.evaluate(function(){
@@ -263,7 +321,7 @@ async function content(browser, base){
   const base = 'http://localhost:' + server.address().port;
   const browser = await chromium.launch();
   // Each group has its own browser context, so they run side by side
-  const groups = { lessonsPhone: () => lessons(browser, base, true), lessonsDesktop: () => lessons(browser, base, false), picturesPhone: () => pictures(browser, base, true), picturesDesktop: () => pictures(browser, base, false), opening: () => opening(browser, base), payment: () => payment(browser, base), play: () => play(browser, base), playMore: () => playMore(browser, base), navigation: () => navigation(browser, base), figures: () => figures(browser, base), teacher: () => teacher(browser, base), content: () => content(browser, base) };
+  const groups = { lessonsPhone: () => lessons(browser, base, true), lessonsDesktop: () => lessons(browser, base, false), picturesPhone: () => pictures(browser, base, true), picturesDesktop: () => pictures(browser, base, false), opening: () => opening(browser, base), payment: () => payment(browser, base), play: () => play(browser, base), playMore: () => playMore(browser, base), navigation: () => navigation(browser, base), figures: () => figures(browser, base), teacher: () => teacher(browser, base), content: () => content(browser, base), rabbitAll: () => rabbitAll(browser, base), rabbitWalk: () => rabbitWalk(browser, base) };
   // node tests/browser.js payment play   runs only those groups
   const only = process.argv.slice(2);
   await Promise.all(Object.keys(groups).filter(n => !only.length || only.includes(n)).map(async function(n){

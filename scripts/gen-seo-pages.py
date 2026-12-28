@@ -146,7 +146,7 @@ def main():
         return names.get(slug, slug).replace("\\'", "'").replace('\\u20BF', 'B')
 
     n_lessons = len(order) - 1
-    urls = [SITE + '/']
+    urls = [SITE + '/', SITE + '/rabbit-hole/']
     for idx, slug in enumerate(order):
         name = esc(title(slug))
         desc = esc(DESCRIPTIONS[slug])

@@ -252,7 +252,27 @@ function renderFinish(){
     + row(s.passed, 'The final exam', s.passed ? 'Passed' : '20 of 25 to pass', '') + '</ul>'
     + '<p>' + (s.complete ? 'Your certificate carries your own key, payment and block.' : 'You can take the exam at any time. Do the rest and your certificate shows your own key, payment and block.') + '</p>';
 }
+// A way into the rabbit hole (rabbit-hole/) from the end of a lesson, at the thought it raises
+const HOLE_DOORS = {
+  money: ['salability', 'What is salability?'], inflation: ['cantillon', 'Who receives new money first?'], faithcredit: ['promise', 'What carries the promise?'],
+  year1971: ['gold-window', 'Who was allowed through the gold window?'], deflation: ['booth', 'Why does Jeff Booth say deflation is good?'], fiatgraveyard: ['hyperinflation', 'What breaks in a hyperinflation?'],
+  pizza: ['market-price', 'Was that a market price?'], digimoney: ['bitgold', 'What problem was bit gold actually stuck on?'], satoshi: ['living-founder', 'What would a living founder be asked to do?'],
+  whitepaper: ['timestamp-server', 'What does the timestamp server actually do?'], powvpos: ['nothing-stake', 'What is nothing at stake?'], myths: ['intrinsic', 'What is intrinsic value supposed to mean?'],
+  tulips: ['ponzi', 'What would make it a Ponzi, structurally?'], quantum: ['break-curve', 'What would it mean to break the curve?'], goldvsbtc: ['audit-supply', 'What does it cost to audit the whole supply?'],
+  wallets: ['descriptor', 'What is an output descriptor?'], exchanges: ['reserve-proof', 'What does a reserve proof fail to show?'], sending: ['fee-low', 'What if the fee was too small?'], security: ['two-keys', 'How much safer are two keys than one?'],
+  network: ['spread', 'How does a transaction spread?'], node: ['audit-supply', 'What does it cost to audit the whole supply?'], mining: ['what-bought', 'What did the miner actually buy?'], blockchain: ['rai-ledger', 'Can a story be a ledger?'],
+  blocks: ['nonce-out', 'What happens when the nonce runs out?'], difficulty: ['is-clock', 'Is Bitcoin a clock?'], attackvectors: ['time-warp', 'What is a time-warp?'], transactions: ['what-moves', 'What moves when the coins move?'],
+  outputs: ['set-and-chain', 'Why do nodes keep a set and a chain?'], locks: ['time-locks', 'How does a coin know what day it is?'], keys: ['checksum-word', 'How does the checksum catch a bad word?'], privatekeys: ['bad-random', 'What happens when the random number is not random?'],
+  publickeys: ['key-hashed', 'Why not put the public key in the address?'], signatures: ['which-bytes', 'Which bytes does the signature cover?'], consensus: ['who-can-stop', 'Who can stop a change, and who cannot start one?'], lightning: ['hashed-timelock', 'What is a hashed timelock?'],
+  perspective: ['sats-ruler', 'What if the ruler is sats?']
+};
+function renderHoleDoor(id){
+  const d = HOLE_DOORS[id], recap = document.querySelector('#sec-' + id + ' .lesson-recap');
+  if(!d || !recap || recap.querySelector('.hole-door')) return;
+  recap.insertAdjacentHTML('beforeend', '<a class="hole-door" href="/rabbit-hole/#/' + d[0] + '">Fall further: ' + d[1] + '</a>');
+}
 function onSectionShown(id){
+  renderHoleDoor(id);
   if(id === 'finalexam') renderFinish();
   renderDepthSwitch(id);
   renderProgress();
